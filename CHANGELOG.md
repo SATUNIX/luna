@@ -8,6 +8,8 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
 
 ## [Unreleased]
 
+## [0.4.0-beta.2]
+
 ### Added
 
 - **User profiles: review findings closed (DE-119, AUTHORITY).**

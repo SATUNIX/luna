@@ -491,6 +491,15 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   choosing one answered "No live run" or "No run". `status` and `panel` still complete every
   format, including autonomy, because they read it. Verified by `tests/run-query-smoke.ts`; see
   `docs/workflows.md`.
+- **A 402 credit clamp no longer cuts every later reply short.** Finding: after OpenRouter answered
+  "can only afford 2162" once, `finish-reason-retry` held the output maximum at 90% of that figure
+  for the rest of the session, so after the balance recovered each later reply with long reasoning
+  still stopped at about 2k tokens with pi's bare "Response was truncated before completion.", and no
+  note said why. Root cause: the clamp was cleared only on `session_start`. Fix: the clamp lasts for
+  the retry and the rest of that prompt's tool loop; it is released when the person sends the next
+  message (not an extension's steer) and when a reply stops at it, which is now named as the cause.
+  Verification: `npm run smoke:provider-resilience` (new case 1b fails without the fix),
+  `npm run smoke:finish-reason-retry`.
 
 - **AUTHORITY: `luna schedule` review fixes (DE-118).** Two independent reviews of V5-14 found it not
   safe as documented. The spec is no longer trusted at run time: `add` resolves the absolute `pi`,

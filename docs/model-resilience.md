@@ -13,7 +13,9 @@ the provider-router fallback list and by the autonomy runner (`packages/extensio
 - A 402 that says how many output tokens the account can still afford ("can only afford 1234") is
   retried with the output maximum held at 90% of that figure. Each retry needs a strictly lower
   figure, and below 256 tokens the failure is terminal, so it cannot loop. The clamp applies to that
-  model for the rest of the session.
+  model for the rest of that prompt (the retry and its tool loop). It is released when you send the
+  next message, and when a reply stops at it: that reply is labelled as cut off by the credit cap,
+  not by the model. If credit is still short, the next request is refused and clamped again.
 - Provider text shown to you is redacted: links (which can carry a key in the query string) and
   `key=`, `token=` and `secret=` parameters are removed.
 - **Fallback list.** `PI_KIT_ROUTING_POLICY` may name `"fallback": ["provider/model", ...]` (at most

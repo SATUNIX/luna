@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://github.com/SATUNIX/luna/actions/workflows/ci.yml"><img src="https://github.com/SATUNIX/luna/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://www.bestpractices.dev/projects/15949"><img src="https://www.bestpractices.dev/projects/15949/badge" alt="OpenSSF Best Practices"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.0--beta.1-blue" alt="version 0.4.0-beta.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.4.0--beta.2-blue" alt="version 0.4.0-beta.2"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="licence MIT"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/pi-%E2%89%A51.4.0-8A2BE2" alt="pi 1.4.0 or newer"></a>
   <a href="package.json"><img src="https://img.shields.io/badge/node-%E2%89%A524-339933?logo=nodedotjs&logoColor=white" alt="Node.js 24 or newer"></a> <br>
@@ -46,7 +46,7 @@ Requirements: Node.js 24 or newer, git, and pi 1.4.0 or newer.
 
 ```sh
 npm install -g @earendil-works/pi-coding-agent
-pi install git:github.com/SATUNIX/luna@v0.4.0-beta.1
+pi install git:github.com/SATUNIX/luna@v0.4.0-beta.2
 pi
 ```
 

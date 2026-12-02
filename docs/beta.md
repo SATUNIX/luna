@@ -22,7 +22,7 @@ plainly.
 | Node.js | 24 or newer | Luna's `engines` floor; CI runs the suite on Node 26 and the pi-compat lane on Node 24 |
 | pi | 1.4.0 or newer | The `peerDependencies` floor and the pinned version; the pi-compat lane runs the whole suite at the floor in CI |
 | Operating system | Linux | Every profile is also install-checked on Windows in CI; the full suite and interactive use are not. macOS has not been tested |
-| Delivery | `git` | `pi install git:github.com/SATUNIX/luna@v0.4.0-beta.1`. The npm package is not published |
+| Delivery | `git` | `pi install git:github.com/SATUNIX/luna@v0.4.0-beta.2`. The npm package is not published |
 
 ## What has been verified, and how
 

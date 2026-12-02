@@ -733,6 +733,15 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
 
 ### Security
 
+- **cross-spawn, minimatch and ws moved past new advisories.** Finding: the `dependencies` and
+  `osv-scanner` jobs failed on every pull request into `integration/luna` after GHSA-ghv9-86vm-4v8m
+  (cross-spawn 7.0.6, critical), GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4 (minimatch 11.0.1) and
+  GHSA-37g9-w4hg-h9qr (ws 8.22.0) were published against the production tree. Cause: pi pins
+  cross-spawn to exactly 7.0.6, and the earlier minimatch override pinned 11.0.1. Fix: the overrides in
+  the root, `packages/autonomy/image/tools` and `packages/container/tools` now pin minimatch 11.0.8 and
+  cross-spawn 7.1.2, and every lockfile resolves ws 8.23.1. Verification: `npm run security:audit`,
+  `npm run security:lockfile`, OSV-Scanner in CI.
+
 - **The autonomy CLI rule never lowers a rating (DE-115, round 2).** Finding (re-review of the first round):
   the word guard added there made `node packages/$X/autonomy/cli.ts promote --run r1 --yes` low and
   `node "$PWD/packages/autonomy/cli.ts" pause` medium, as with a path containing a space; a stdin script

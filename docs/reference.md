@@ -47,8 +47,9 @@ describes. Commands are for the operator: the model cannot call them.
 | `/orchestrate` | `orchestrator` | Control autonomous delegation: /orchestrate [on\|off\|auto\|status] | [agent-orchestration](agent-orchestration.md) |
 | `/orchestrate-implement-review` | `orchestrator` | Delegate the full plan → implement → review loop: /orchestrate-implement-review <task> | [agent-orchestration](agent-orchestration.md) |
 | `/orchestrate-plan` | `orchestrator` | Delegate planning only, no changes: /orchestrate-plan <task> | [agent-orchestration](agent-orchestration.md) |
+| `/packages` | `session-helpers` | Your own pi packages, outside the kit's reviewed companions: `/packages search [words]`, `/packages review <name>[@version]`, `/packages add <name>[@version]` and `/packages remove <name>` (show the review and the terminal command that asks you, pins the exact version and integrity, installs with scripts off; nothing changes from here), `/packages list`. | [control-center](control-center.md) |
 | `/plan` | `plan-mode` | Toggle plan mode (read-only exploration) | — |
-| `/profile` | `session-helpers` | Switch the Luna profile in place, all-or-nothing: `/profile` picker, `/profile <name>`, `/profile status` (effective configuration), `/profile list`. Rewrites the kit's settings entry (keeping overrides.json customisations), verifies the result, rolls back on any failure, then reloads - no restart. | [security](security.md) |
+| `/profile` | `session-helpers` | Switch the Luna profile in place, all-or-nothing: `/profile` picker, `/profile <name>`, `/profile status` (effective configuration), `/profile list`, `/profile create <name> <base\|blank>` (your own profile in pi-kit/profiles/). Rewrites the kit's settings entry (keeping overrides.json customisations), verifies the result, rolls back on any failure, then reloads - no restart. | [control-center](control-center.md) |
 | `/remember` | `memory-vault` | Save a memory: /remember <text>. Prefix with 'global:' for a memory that applies in every project. | [memory](memory.md) |
 | `/remote` | `remote-control` | Drive this pi from the pi remote Android app: share this session, link phones, manage the host | [remote-control](remote-control.md) |
 | `/review` | `dual-review` | Spawn a reviewer agent on the current git diff. Optionally pass a path argument. | [control-center](control-center.md) |
@@ -408,13 +409,13 @@ Extension `subagent`. Run subagent steps with a shared directory, gates and resu
 
 ### `workflow_status`
 
-Extension `subagent`. List runs of every format — workflow YAML, workflow script, subagent and autonomous container — live or finished. With id: YAML steps, script counters, a subagent's log tail, or an autonomous run's template, spend, blocker and liveness.
+Extension `subagent`. List runs of every format — workflow YAML, workflow script, subagent and autonomous container — live or finished. With id: YAML steps, script counters, a subagent's last message and tool, or an autonomous run's template, spend, blocker and liveness.
 
 | Parameter | Type | Description |
 |---|---|---|
 | `id?` | string | One run's id; without it, the newest runs of every format |
 | `limit?` | number | How many runs to list (default 20, max 100) |
-| `tail?` | number | Lines of a background subagent's log to show with id (default 40) |
+| `tail?` | number | Raw log lines instead of the summary (default 40) |
 
 ## Environment variables
 

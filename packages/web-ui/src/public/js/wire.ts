@@ -98,6 +98,30 @@ export interface SkillsResponse {
 	readonly skills: readonly KitEntry[];
 }
 
+/** GET /api/profiles: the shipped and user profiles, read-only. */
+export interface ProfileSummary {
+	readonly name: string;
+	readonly description: string;
+	readonly source: "shipped" | "user";
+	readonly base?: string;
+	readonly extensions: number;
+}
+export interface ProfilesResponse {
+	readonly profiles: readonly ProfileSummary[];
+}
+
+/** GET /api/packages: the pi packages settings.json registers, read-only. */
+export interface PackageSummary {
+	readonly source: string;
+	/** Filter list length; null means the entry has no filter, so every extension loads. */
+	readonly extensions: number | null;
+	readonly skills: number | null;
+	readonly prompts: number | null;
+}
+export interface PackagesResponse {
+	readonly packages: readonly PackageSummary[];
+}
+
 /** GET /api/cwds. */
 export interface CwdsResponse {
 	readonly cwds: readonly string[];
@@ -287,8 +311,19 @@ export interface AutonomyRun {
 	readonly spentUsd: number | null;
 	readonly budgetUsd: number | null;
 	readonly step: number | null;
-	readonly blocker: { readonly kind: string; readonly question: string } | null;
+	/** What the supervisor says the run is doing now (`state.phase`), or null when it records none. */
+	readonly phase: string | null;
+	/** `waiting` is what a parked run waits on; `since` when it parked; `options` are the answers it offers. */
+	readonly blocker: {
+		readonly kind: string;
+		readonly question: string;
+		readonly waiting?: "waiting_budget" | "waiting_provider";
+		readonly since?: string;
+		readonly options?: readonly string[];
+	} | null;
 	readonly lastEventAt: string | null;
+	/** Written by the previous (v0) supervisor: listed, but it cannot be driven. */
+	readonly legacy?: true;
 }
 
 export type AutonomyEventField = string | number | boolean | null | readonly string[];

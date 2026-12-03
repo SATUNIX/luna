@@ -142,11 +142,11 @@ async function autonomyChecks(api: typeof handleApi): Promise<void> {
     });
 
     writeState("r-good", {
-      schemaVersion: STATE_SCHEMA_VERSION, run: "r-good", template: "implement", status: "blocked", step: 3,
+      schemaVersion: STATE_SCHEMA_VERSION, run: "r-good", template: "implement", status: "blocked", step: 3, phase: "gate",
       updatedAt: at(30), usage: { usd: 1.5 }, limits: { budget: { totalUsd: 10 } }, outcome: null,
-      blocker: { kind: "question", question: "first\nsecond‮<img src=x onerror=alert(1)>", waiting: "waiting_provider" },
+      blocker: { kind: "question", question: "first\nsecond‮<img src=x onerror=alert(1)>", waiting: "waiting_provider", since: at(20), options: ["SQLite", "Postgres"] },
     });
-    writeState("r-legacy", { status: "succeeded", updatedAt: at(1), outcome: { status: "succeeded", reason: "done" } });
+    writeState("r-legacy", { status: "succeeded", updatedAt: at(1), phase: 7, outcome: { status: "succeeded", reason: "done" } });
     writeState("r-bad", "{not json");
     writeState("r-array", "[1]");
     fs.mkdirSync(path.join(home, "no-state"));
@@ -163,10 +163,12 @@ async function autonomyChecks(api: typeof handleApi): Promise<void> {
       assert.deepEqual(full.runs.map((r) => r.run), ["r-good", "r-legacy"]);
       assert.equal(full.runsTotal, 2);
       assert.deepEqual(
-        [good?.template, good?.status, good?.step, good?.spentUsd, good?.budgetUsd, good?.blocker?.kind, good?.lastEventAt],
-        ["implement", "blocked", 3, 1.5, 10, "question", at(29)],
+        [good?.template, good?.status, good?.step, good?.phase, good?.spentUsd, good?.budgetUsd, good?.blocker?.kind, good?.blocker?.waiting, good?.blocker?.since, good?.blocker?.options, good?.lastEventAt],
+        ["implement", "blocked", 3, "gate", 1.5, 10, "question", "waiting_provider", at(20), ["SQLite", "Postgres"], at(29)],
       );
       assert.equal(legacy?.legacy, true);
+      // The phase is what the supervisor records: a missing or non-string one is null, never a guess.
+      assert.equal(legacy?.phase, null);
       assert.deepEqual(legacy?.outcome, { status: "succeeded", reason: "done" });
       assert.equal(legacy?.lastEventAt, null);
     });
@@ -193,6 +195,16 @@ async function autonomyChecks(api: typeof handleApi): Promise<void> {
       assert.equal(badStatus.status, null);
       assert.equal(badStatus.skipped.status, 1);
       assert.equal(badStatus.runs.length, 2, "the rest of the answer is unaffected");
+    });
+
+    // A state that records neither updatedAt nor startedAt has no time. Compared as text, its
+    // "null" sorted above every dated run, so the one run that cannot say when it last moved was
+    // the first row of "what is running".
+    writeState("r-notime", { schemaVersion: STATE_SCHEMA_VERSION, run: "r-notime", status: "running", step: 0 });
+    const ordered = await view();
+    check("a run whose state records no time sorts last, not above the dated runs", () => {
+      assert.deepEqual(ordered.runs.map((r) => r.run), ["r-good", "r-legacy", "r-notime"]);
+      assert.equal(ordered.runs.at(-1)?.updatedAt, null);
     });
 
     // Worker text quoting a secret: the route redacts it as the status file and alerts do. The
@@ -384,6 +396,63 @@ try {
     assert.ok(!/[\r\u2028\u2029]/.test(frontmatter), "no raw line break survives in the frontmatter");
     assert.equal(getAgent("one-line", "user")?.model, undefined);
     deleteAgent("one-line", "user");
+  });
+
+  // The read-only profiles and packages view: GET answers the documented shape from the kit's
+  // profiles and this install's settings.json, and every other method is refused.
+  const profilesDir = path.join(agentDir, "pi-kit", "profiles");
+  fs.mkdirSync(profilesDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(profilesDir, "custom.json"),
+    JSON.stringify({ name: "custom", description: "a user profile", extends: "balanced", extensions: { add: ["x", "y"] } }),
+  );
+  fs.writeFileSync(
+    path.join(agentDir, "settings.json"),
+    JSON.stringify({ packages: [
+      "git:github.com/example/one",
+      { source: "git:github.com/example/two", skills: ["s"], prompts: ["p"] },
+      { source: "git:github.com/example/three", extensions: ["a", "b"] },
+    ] }),
+  );
+  const profilesRes = fakeRes();
+  await handleApi({ method: "GET", url: "/api/profiles", on() {} }, profilesRes, { pathname: "/api/profiles" });
+  check("GET /api/profiles answers shipped and user profiles with their source", () => {
+    assert.equal(profilesRes.statusCode, 200);
+    const { profiles } = JSON.parse(responseBody(profilesRes)) as {
+      profiles: Array<{ name: string; description: string; source: string; base?: string; extensions: number }>;
+    };
+    const shipped = profiles.find((p) => p.name === "balanced");
+    assert.ok(shipped, "a shipped profile is listed");
+    assert.equal(shipped?.source, "shipped");
+    assert.ok(typeof shipped?.description === "string" && shipped.description.length > 0);
+    const user = profiles.find((p) => p.name === "custom");
+    assert.deepEqual(user, { name: "custom", description: "a user profile", source: "user", base: "balanced", extensions: 2 });
+  });
+
+  const packagesRes = fakeRes();
+  await handleApi({ method: "GET", url: "/api/packages", on() {} }, packagesRes, { pathname: "/api/packages" });
+  check("GET /api/packages answers the registered packages with their filter counts", () => {
+    assert.equal(packagesRes.statusCode, 200);
+    const { packages } = JSON.parse(responseBody(packagesRes)) as {
+      packages: Array<{ source: string; extensions: number | null; skills: number | null; prompts: number | null }>;
+    };
+    assert.deepEqual(packages, [
+      { source: "git:github.com/example/one", extensions: null, skills: null, prompts: null },
+      { source: "git:github.com/example/two", extensions: null, skills: 1, prompts: 1 },
+      { source: "git:github.com/example/three", extensions: 2, skills: null, prompts: null }
+    ]);
+  });
+
+  const profileMutations: Array<[string, number | null]> = [];
+  const packageMutations: Array<[string, number | null]> = [];
+  for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
+    profileMutations.push([method, (await call(handleApi, method, "/api/profiles")).statusCode]);
+    packageMutations.push([method, (await call(handleApi, method, "/api/packages")).statusCode]);
+  }
+  check("the profiles and packages routes are read-only: every other method is 405", () => {
+    for (const refused of [profileMutations, packageMutations]) {
+      assert.deepEqual(refused, ["POST", "PUT", "DELETE", "PATCH"].map((m) => [m, 405]));
+    }
   });
 
   await autonomyChecks(handleApi);

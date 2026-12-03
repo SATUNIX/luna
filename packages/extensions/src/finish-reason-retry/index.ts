@@ -110,6 +110,22 @@ function fmt(n: number): string {
 
 const OVERFLOW_TAG = "[pi-kit context-exhausted]";
 
+/**
+ * Output at or above this share of a credit clamp means the clamp, not the model, ended the reply.
+ * Below 100% because providers count output a little differently from the clamp the request sent.
+ */
+export function creditClampHit(tokens: number): number {
+  return Math.floor(tokens * 0.8);
+}
+
+/** The operator-facing explanation for a reply the credit clamp cut short. Exported for tests. */
+export function creditClampNote(tokens: number): string {
+  return (
+    `Reply cut off at the ${fmt(tokens)}-token output cap set after the provider said the account could only afford that much (402). ` +
+    "The cap is now released: add credits or raise the key's limit if needed, then say \"continue\"."
+  );
+}
+
 /** The operator-facing explanation prepended to an overflow error when nothing can recover it. Exported for tests. */
 export function overflowExplanation(window: number | null, file: string | null): string {
   const size = window ? ` (${fmt(window)}-token window)` : "";
@@ -204,7 +220,10 @@ export default function (pi: ExtensionAPI) {
   let lastLengthNote = "";
   let emptySteers = 0;
   // After a 402 that says what the account can afford, the model's output maximum is held at that
-  // for the rest of the session (per model), so the retry and later turns cannot hit the same wall.
+  // (per model) for the retry and the rest of that prompt's tool loop, so the steps of one turn do not
+  // hit the same wall one by one. It is released when the person sends the next message and when a
+  // reply runs into it: credit walls are usually brief (in-flight reservations, a daily key limit, a
+  // top-up), and a clamp held for the whole session silently cut every later reply short.
   let clamp: { model: string; tokens: number } | null = null;
 
   pi.on("session_start", async () => {
@@ -214,7 +233,10 @@ export default function (pi: ExtensionAPI) {
 
   // A message the person (or a remote client) typed starts a fresh budget of steers.
   pi.on("input", async (event) => {
-    if (event.source !== "extension") emptySteers = 0;
+    if (event.source !== "extension") {
+      emptySteers = 0;
+      clamp = null;
+    }
     return undefined;
   });
 
@@ -254,6 +276,14 @@ export default function (pi: ExtensionAPI) {
     // so a clamped reply is not mistaken for the model choosing to stop; pi itself compacts and
     // retries once when auto-compaction is on and the stop is below the model's own maxTokens.
     if (message.stopReason === "length") {
+      // Cut short by the credit clamp, not by the model or the window: say so and let go of it.
+      const clampedModel = ctx?.model?.id ?? "";
+      if (clamp?.model === clampedModel && (message.usage?.output ?? 0) >= creditClampHit(clamp.tokens)) {
+        const tokens = clamp.tokens;
+        clamp = null;
+        tell(ctx, creditClampNote(tokens), "warning");
+        return undefined;
+      }
       const model = ctx?.model as { contextWindow?: number; maxTokens?: number } | undefined;
       const input = (message.usage?.input ?? 0) + (message.usage?.cacheRead ?? 0);
       const cap = derivedOutputCap(model, input);

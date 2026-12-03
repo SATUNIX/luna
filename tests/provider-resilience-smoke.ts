@@ -68,6 +68,38 @@ try {
     assert.ok(tiny === undefined || !isRetryableAssistantError(tiny), "an account that can afford almost nothing is terminal");
   }
 
+  // 1b. the clamp is not held for the whole session
+  {
+    const pi = fakePi();
+    frrFactory(pi.api);
+    const notes: string[] = [];
+    const ctx = { cwd: ws, hasUI: true, model: { id: "m1", contextWindow: 200_000, maxTokens: 32_768 }, ui: { notify: (m: string) => notes.push(m) } };
+    const sent = async (): Promise<number> => {
+      const request = { max_tokens: 32_768 };
+      await pi.handlers.get("before_provider_request")({ payload: request }, ctx);
+      return request.max_tokens;
+    };
+    await pi.handlers.get("message_end")({ message: errorTurn(afford(4000)) }, ctx);
+    assert.equal(await sent(), 3600, "clamped for the retry");
+    // A tool-loop step inside the same prompt stays clamped.
+    await pi.handlers.get("message_end")({ message: { role: "assistant", stopReason: "toolUse", content: [], usage: { output: 300, input: 1000 } } }, ctx);
+    assert.equal(await sent(), 3600, "and for the rest of that prompt's tool loop");
+    // A reply that runs into the clamp is explained and releases it.
+    const cut = { role: "assistant", stopReason: "length", content: [{ type: "thinking", thinking: "..." }], usage: { output: 3300, input: 20_000, cacheRead: 0 } };
+    assert.equal(await pi.handlers.get("message_end")({ message: cut }, ctx), undefined, "a length stop is never rewritten");
+    assert.ok(notes.some((n) => /output cap set after the provider said the account could only afford/.test(n)), "the clamp is named as the cause");
+    assert.equal(await sent(), 32_768, "and released");
+    // The next message the person sends starts unclamped too.
+    await pi.handlers.get("message_end")({ message: errorTurn(afford(4000)) }, ctx);
+    assert.equal(await sent(), 3600);
+    await pi.handlers.get("input")({ source: "interactive", text: "next" }, ctx);
+    assert.equal(await sent(), 32_768, "a new user message releases the clamp");
+    // A message an extension sends (a steer) does not.
+    await pi.handlers.get("message_end")({ message: errorTurn(afford(4000)) }, ctx);
+    await pi.handlers.get("input")({ source: "extension", text: "steer" }, ctx);
+    assert.equal(await sent(), 3600, "an extension's message keeps it");
+  }
+
   // 2. fallback list with cooldown and restore
   {
     const policy = path.join(ws, "policy.json");
@@ -194,7 +226,7 @@ try {
     assert.equal(await pi.handlers.get("tool_result")({ isError: true, content: [{ type: "text", text: "ENOENT: no such file" }] }), undefined, "other tool errors are untouched");
     assert.equal(await pi.handlers.get("tool_result")({ isError: false, content: [{ type: "text", text: raw }] }), undefined);
   }
-  console.log("PASS provider-resilience: 402 clamp-and-retry, fallback list, empty-turn steer, tool-argument errors");
+  console.log("PASS provider-resilience: 402 clamp-and-retry (released per prompt and on a clamp-hit), fallback list, empty-turn steer, tool-argument errors");
 } finally {
   rmWorkspace(ws);
   restoreIsolation();

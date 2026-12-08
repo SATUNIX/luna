@@ -23,3 +23,23 @@ It is not tied to a test runner. Typical sources:
 | `record_verdict` | Records a verdict with a summary and optional evidence. For results from a check or reviewer, not self-grading. |
 | `verdict_status` | Shows each verdict, the goal, todo and task progress, the latest `.pi/verify-report.md`, and the next step. |
 | `/verdicts` | Same view for the operator. `/verdicts clear` resets the board. |
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | execution |
+| Tools | `record_verdict` (verdict), `verdict_status` (read_only) |
+| Commands | `/verdicts` |
+| Hooks | none |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | none |
+| Tests | `tests/verifier-board-trust-smoke.ts` |
+<!-- /generated:interface -->

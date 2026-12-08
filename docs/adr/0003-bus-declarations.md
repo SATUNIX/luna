@@ -76,6 +76,11 @@ are not declared in manifests until three concrete failures justify it.
   `luna deps --check <profile>` and at install (a shipped profile that fails is refused; a
   selection the operator narrowed with `--only` or overrides is warned about, because a narrowed
   selection has always been allowed to be partial).
+- **The interface document is found by name, not by a table field.** A bus named `<name>` is
+  described in `docs/system/icd/bus-<name>.md`; `tests/conformance-smoke.ts` fails when a row has
+  no document or a document has no row.
+- **Check 2 is the conformance suite.** `packages/core/conformance.ts` loads every module alone,
+  so every bus it consumes is absent, and fails if it throws or reaches an undeclared bus.
 
 ## Consequences
 

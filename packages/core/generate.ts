@@ -19,6 +19,8 @@
  *                         (modules then carry it as a shared copy)
  *   bus accessor table    the marked block in packages/core/shared/bus.ts, from
  *                         packages/core/buses.json
+ *   module READMEs        the marked "Interface" block of <module>/README.md, from its manifest
+ *                         (a module without a README gets one: its summary and the block)
  *   inherited profiles    packages/kit/profiles/<name>.json for every authored
  *                         packages/kit/profile-sources/<name>.json (a profile that extends
  *                         another: its module list is resolved and written flat, so the
@@ -29,7 +31,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { loadBuses } from "./lib/buses.ts";
+import { loadBuses, parseBusRef } from "./lib/buses.ts";
 import { isRecord, parseJson } from "./lib/guard.ts";
 import { loadModules, TOOL_RISKS, type Module } from "./lib/manifests.ts";
 import { FIRST_PARTY_DIR, POLICIES_DIR, PROFILES_DIR, WORKSPACE_ROOT } from "./lib/paths.ts";
@@ -265,6 +267,61 @@ export function generatedProfiles(sourcesDir: string = PROFILE_SOURCES, profiles
   return { files, problems };
 }
 
+const README_OPEN = "<!-- generated:interface -->";
+const README_CLOSE = "<!-- /generated:interface -->";
+
+/** The interface block of a module's README: what its manifest declares, as one table. */
+export function readmeInterface(module: Module): string {
+  const text = (key: string): string => (typeof module.manifest[key] === "string" ? module.manifest[key] : "");
+  const list = (key: string): string[] => strings(module.manifest[key]) ?? [];
+  const code = (values: readonly string[]): string => (values.length === 0 ? "none" : values.map((value) => `\`${value}\``).join(", "));
+  const bus = (entry: string): string => {
+    const ref = parseBusRef(entry);
+    if (!ref) return entry;
+    return ref.whenAbsent === undefined ? `${ref.name} (required)` : `${ref.name} (when absent: ${ref.whenAbsent})`;
+  };
+  const rows: [string, string][] = [
+    ["Status", text("status")],
+    ["Category", text("category")],
+    ["Tools", module.tools.length === 0 ? "none" : module.tools.map((tool) => `\`${tool.name}\` (${tool.aliasOf === undefined ? tool.risk : `deprecated alias of \`${tool.aliasOf}\``})`).join(", ")],
+    ["Commands", code(module.commands.map((name) => `/${name}`))],
+    ["Hooks", code(list("hooks"))],
+    ["Provides", module.provides.length === 0 ? "none" : module.provides.map((entry) => parseBusRef(entry)?.name ?? entry).join(", ")],
+    ["Consumes", module.consumes.length === 0 ? "none" : module.consumes.map(bus).join(", ")],
+    ["Protection", module.protection.length === 0 ? "none" : module.protection.join(", ")],
+    ["Environment", code(list("env"))],
+    ["Tests", code(module.tests)],
+  ];
+  return [
+    README_OPEN,
+    "## Interface",
+    "",
+    "Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are",
+    "described in `docs/system/icd/`.",
+    "",
+    "| | |",
+    "|---|---|",
+    ...rows.map(([name, value]) => `| ${name} | ${value} |`),
+    README_CLOSE,
+  ].join("\n");
+}
+
+/** Every module's README with its interface block current: the block is replaced, or added to a README that has none, or the README is created. */
+export function generatedReadmes(modules: readonly Module[] = loadModules()): Generated[] {
+  return modules.map((module) => {
+    const file = path.join(module.dir, "README.md");
+    const block = readmeInterface(module);
+    const summary = typeof module.manifest.summary === "string" ? module.manifest.summary : "";
+    const existing = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : `# ${module.id}\n\n${summary}\n`;
+    const open = existing.indexOf(README_OPEN);
+    const close = existing.indexOf(README_CLOSE);
+    const text = open >= 0 && close > open
+      ? `${existing.slice(0, open)}${block}${existing.slice(close + README_CLOSE.length)}`
+      : `${existing.trimEnd()}\n\n${block}\n`;
+    return { file, text };
+  });
+}
+
 /** Every generated file whose content differs from what is on disk now. */
 export function pendingGeneration(): { pending: Generated[]; problems: string[] } {
   const modules = loadModules();
@@ -280,6 +337,7 @@ export function pendingGeneration(): { pending: Generated[]; problems: string[] 
     { file: POLICY_MIRROR, text: policy },
     { file: PROTECTIONS_OUT, text: generatedProtections(modules) },
     { file: BUS_ACCESSOR, text: generatedBusAccessor() },
+    ...generatedReadmes(modules),
     ...(scripts.text === null ? [] : [{ file: PACKAGE_JSON, text: scripts.text }]),
   ];
   const current = (file: string): string | null => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null);

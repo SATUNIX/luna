@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luna bus map</title>
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--fg:#1b1f24;--muted:#4b5563;--box:#f3f6fa;--stroke:#5b6b7e;--src:#e3effc;--gen:#e6f5e9;--run:#fff1d6;--op:#efe7fb;--trust:#ffe0b8;--trustline:#a24b00;--deny:#fde6e6;--denyline:#b42318;--line:#3d4a5a;--rule:#c9d1db}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1318;--fg:#e8edf3;--muted:#aab4c0;--box:#1c232c;--stroke:#8fa1b5;--src:#16304d;--gen:#173a24;--run:#43351a;--op:#2f2547;--trust:#5a3a0e;--trustline:#ffb55c;--deny:#4b1e1e;--denyline:#ff8f85;--line:#c3cdd8;--rule:#36404c}}
+html{background:var(--bg)}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+main{max-width:1500px;margin:0 auto}
+h1{font-size:1.6rem;margin:0 0 .4rem}
+h2{font-size:1.15rem;margin:2rem 0 .6rem}
+p.caption{max-width:70rem;margin:0 0 1rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--rule);border-radius:6px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:var(--fg)}
+svg text.h{font-weight:700}
+svg text.m{fill:var(--muted)}
+.b{fill:var(--box);stroke:var(--stroke);stroke-width:1.5}
+.src{fill:var(--src);stroke:var(--stroke);stroke-width:1.5}
+.gen{fill:var(--gen);stroke:var(--stroke);stroke-width:1.5}
+.run{fill:var(--run);stroke:var(--stroke);stroke-width:1.5}
+.op{fill:var(--op);stroke:var(--stroke);stroke-width:1.5}
+.trust{fill:var(--trust);stroke:var(--trustline);stroke-width:3}
+.deny{fill:var(--deny);stroke:var(--denyline);stroke-width:2;stroke-dasharray:6 4}
+.group{fill:none;stroke:var(--stroke);stroke-width:1.2;stroke-dasharray:3 4}
+.ln{fill:none;stroke:var(--line);stroke-width:1.6}
+.dash{fill:none;stroke:var(--line);stroke-width:1.6;stroke-dasharray:6 4}
+.dl{fill:none;stroke:var(--denyline);stroke-width:1.6;stroke-dasharray:6 4}
+.tl{fill:none;stroke:var(--trustline);stroke-width:2.4}
+marker path{fill:var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--rule);padding:.35rem .55rem;text-align:left;vertical-align:top}
+th{background:var(--box)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+</style>
+</head>
+<body>
+<main>
+<h1>Luna bus map</h1>
+<p class="caption">Every bus in the bus table, with the modules that provide it on the left and the modules that consume it on the right. A consumer's tag says what it does when no provider is loaded: required (a loadout without a provider is refused), refuse (the operation fails closed), hide (the feature is absent) or open (it proceeds unrestricted; only on a bus that allows it).</p>
+<svg viewBox="0 0 1480 1482" role="img" aria-labelledby="svg-title svg-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title">Luna bus map</title>
+<desc id="svg-desc">One row per bus: providers on the left, the bus with its cardinality, carrier and key in the middle, consumers with absence mode on the right.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="20" y="70" text-anchor="start" class="h">Providers</text>
+<text x="480" y="70" text-anchor="start" class="h">Bus (cardinality, carrier, key)</text>
+<text x="780" y="70" text-anchor="start" class="h">Consumers (tag = what it does without the bus)</text>
+<rect class="trust" x="780" y="8" width="81" height="32" rx="6"/>
+<text x="820.5" y="28.5" text-anchor="middle">required</text>
+<rect class="deny" x="869" y="8" width="66" height="32" rx="6"/>
+<text x="902" y="28.5" text-anchor="middle">refuse</text>
+<rect class="src" x="943" y="8" width="51" height="32" rx="6"/>
+<text x="968.5" y="28.5" text-anchor="middle">hide</text>
+<rect class="gen" x="1002" y="8" width="51" height="32" rx="6"/>
+<text x="1027.5" y="28.5" text-anchor="middle">open</text>
+<text x="20" y="28" text-anchor="start" class="m">Legend, consumer tags:</text>
+<rect class="run" x="480" y="100" width="280" height="152" rx="6"/>
+<text x="620" y="162.5" text-anchor="middle" class="h">effort</text>
+<text x="620" y="180.5" text-anchor="middle">exclusive, carrier global</text>
+<text x="620" y="198.5" text-anchor="middle">pi-kit.effort</text>
+<rect class="gen" x="20" y="100" width="62" height="32" rx="6"/>
+<text x="51" y="120.5" text-anchor="middle">effort</text>
+<path class="ln" d="M464 176 H480" marker-end="url(#arr)"/>
+<rect class="src" x="780" y="100" width="176" height="32" rx="6"/>
+<text x="868" y="120.5" text-anchor="middle">control-center · hide</text>
+<rect class="src" x="964" y="100" width="168" height="32" rx="6"/>
+<text x="1048" y="120.5" text-anchor="middle">custom-footer · hide</text>
+<rect class="deny" x="1140" y="100" width="206" height="32" rx="6"/>
+<text x="1243" y="120.5" text-anchor="middle">delegation-guard · refuse</text>
+<rect class="src" x="780" y="140" width="153" height="32" rx="6"/>
+<text x="856.5" y="160.5" text-anchor="middle">dual-review · hide</text>
+<rect class="src" x="941" y="140" width="161" height="32" rx="6"/>
+<text x="1021.5" y="160.5" text-anchor="middle">orchestrator · hide</text>
+<rect class="src" x="1110" y="140" width="176" height="32" rx="6"/>
+<text x="1198" y="160.5" text-anchor="middle">progress-guard · hide</text>
+<rect class="src" x="780" y="180" width="229" height="32" rx="6"/>
+<text x="894.5" y="200.5" text-anchor="middle">recovery-orchestrator · hide</text>
+<rect class="deny" x="1017" y="180" width="146" height="32" rx="6"/>
+<text x="1090" y="200.5" text-anchor="middle">subagent · refuse</text>
+<rect class="src" x="1171" y="180" width="168" height="32" rx="6"/>
+<text x="1255" y="200.5" text-anchor="middle">tool-firewall · hide</text>
+<rect class="src" x="780" y="220" width="153" height="32" rx="6"/>
+<text x="856.5" y="240.5" text-anchor="middle">verify-gate · hide</text>
+<path class="ln" d="M760 176 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="274" width="280" height="72" rx="6"/>
+<text x="620" y="296.5" text-anchor="middle" class="h">delegation</text>
+<text x="620" y="314.5" text-anchor="middle">exclusive, carrier global</text>
+<text x="620" y="332.5" text-anchor="middle">pi-kit.delegation</text>
+<rect class="gen" x="20" y="274" width="138" height="32" rx="6"/>
+<text x="89" y="294.5" text-anchor="middle">delegation-guard</text>
+<path class="ln" d="M464 310 H480" marker-end="url(#arr)"/>
+<rect class="deny" x="780" y="274" width="153" height="32" rx="6"/>
+<text x="856.5" y="294.5" text-anchor="middle">conductor · refuse</text>
+<rect class="src" x="941" y="274" width="176" height="32" rx="6"/>
+<text x="1029" y="294.5" text-anchor="middle">control-center · hide</text>
+<rect class="deny" x="1125" y="274" width="168" height="32" rx="6"/>
+<text x="1209" y="294.5" text-anchor="middle">dual-review · refuse</text>
+<rect class="deny" x="1301" y="274" width="146" height="32" rx="6"/>
+<text x="1374" y="294.5" text-anchor="middle">subagent · refuse</text>
+<rect class="deny" x="780" y="314" width="168" height="32" rx="6"/>
+<text x="864" y="334.5" text-anchor="middle">verify-gate · refuse</text>
+<path class="ln" d="M760 310 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="368" width="280" height="72" rx="6"/>
+<text x="620" y="390.5" text-anchor="middle" class="h">protections</text>
+<text x="620" y="408.5" text-anchor="middle">multi, carrier global</text>
+<text x="620" y="426.5" text-anchor="middle">pi-kit.protections</text>
+<rect class="gen" x="20" y="368" width="138" height="32" rx="6"/>
+<text x="89" y="388.5" text-anchor="middle">delegation-guard</text>
+<rect class="gen" x="166" y="368" width="62" height="32" rx="6"/>
+<text x="197" y="388.5" text-anchor="middle">effort</text>
+<rect class="gen" x="236" y="368" width="176" height="32" rx="6"/>
+<text x="324" y="388.5" text-anchor="middle">engagement-governance</text>
+<rect class="gen" x="20" y="408" width="130" height="32" rx="6"/>
+<text x="85" y="428.5" text-anchor="middle">protected-paths</text>
+<rect class="gen" x="158" y="408" width="108" height="32" rx="6"/>
+<text x="212" y="428.5" text-anchor="middle">secret-guard</text>
+<rect class="gen" x="274" y="408" width="115" height="32" rx="6"/>
+<text x="331.5" y="428.5" text-anchor="middle">tool-firewall</text>
+<path class="ln" d="M464 404 H480" marker-end="url(#arr)"/>
+<rect class="src" x="780" y="368" width="176" height="32" rx="6"/>
+<text x="868" y="388.5" text-anchor="middle">control-center · hide</text>
+<rect class="trust" x="964" y="368" width="138" height="32" rx="6"/>
+<text x="1033" y="388.5" text-anchor="middle">pylon · required</text>
+<path class="ln" d="M760 404 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="462" width="280" height="72" rx="6"/>
+<text x="620" y="484.5" text-anchor="middle" class="h">security</text>
+<text x="620" y="502.5" text-anchor="middle">exclusive, carrier global</text>
+<text x="620" y="520.5" text-anchor="middle">pi-kit.security</text>
+<rect class="gen" x="20" y="462" width="115" height="32" rx="6"/>
+<text x="77.5" y="482.5" text-anchor="middle">tool-firewall</text>
+<path class="ln" d="M464 498 H480" marker-end="url(#arr)"/>
+<rect class="src" x="780" y="462" width="176" height="32" rx="6"/>
+<text x="868" y="482.5" text-anchor="middle">control-center · hide</text>
+<rect class="src" x="964" y="462" width="168" height="32" rx="6"/>
+<text x="1048" y="482.5" text-anchor="middle">custom-footer · hide</text>
+<path class="ln" d="M760 498 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="556" width="280" height="72" rx="6"/>
+<text x="620" y="578.5" text-anchor="middle" class="h">unattended</text>
+<text x="620" y="596.5" text-anchor="middle">exclusive, carrier global</text>
+<text x="620" y="614.5" text-anchor="middle">pi-kit.unattended</text>
+<rect class="gen" x="20" y="556" width="115" height="32" rx="6"/>
+<text x="77.5" y="576.5" text-anchor="middle">tool-firewall</text>
+<path class="ln" d="M464 592 H480" marker-end="url(#arr)"/>
+<rect class="src" x="780" y="556" width="176" height="32" rx="6"/>
+<text x="868" y="576.5" text-anchor="middle">control-center · hide</text>
+<rect class="src" x="964" y="556" width="168" height="32" rx="6"/>
+<text x="1048" y="576.5" text-anchor="middle">custom-footer · hide</text>
+<path class="ln" d="M760 592 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="650" width="280" height="72" rx="6"/>
+<text x="620" y="672.5" text-anchor="middle" class="h">compaction</text>
+<text x="620" y="690.5" text-anchor="middle">exclusive, carrier global</text>
+<text x="620" y="708.5" text-anchor="middle">pi-kit.compaction</text>
+<rect class="gen" x="20" y="650" width="130" height="32" rx="6"/>
+<text x="85" y="670.5" text-anchor="middle">session-helpers</text>
+<path class="ln" d="M464 686 H480" marker-end="url(#arr)"/>
+<rect class="src" x="780" y="650" width="176" height="32" rx="6"/>
+<text x="868" y="670.5" text-anchor="middle">control-center · hide</text>
+<rect class="src" x="964" y="650" width="168" height="32" rx="6"/>
+<text x="1048" y="670.5" text-anchor="middle">custom-footer · hide</text>
+<path class="ln" d="M760 686 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="744" width="280" height="72" rx="6"/>
+<text x="620" y="766.5" text-anchor="middle" class="h">subagents</text>
+<text x="620" y="784.5" text-anchor="middle">exclusive, carrier global</text>
+<text x="620" y="802.5" text-anchor="middle">pi-kit.subagents</text>
+<rect class="gen" x="20" y="744" width="77" height="32" rx="6"/>
+<text x="58.5" y="764.5" text-anchor="middle">subagent</text>
+<path class="ln" d="M464 780 H480" marker-end="url(#arr)"/>
+<rect class="src" x="780" y="744" width="176" height="32" rx="6"/>
+<text x="868" y="764.5" text-anchor="middle">control-center · hide</text>
+<rect class="src" x="964" y="744" width="168" height="32" rx="6"/>
+<text x="1048" y="764.5" text-anchor="middle">custom-footer · hide</text>
+<path class="ln" d="M760 780 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="838" width="280" height="72" rx="6"/>
+<text x="620" y="860.5" text-anchor="middle" class="h">workflow-control</text>
+<text x="620" y="878.5" text-anchor="middle">exclusive, carrier global</text>
+<text x="620" y="896.5" text-anchor="middle">pi-kit.workflow-control</text>
+<rect class="gen" x="20" y="838" width="77" height="32" rx="6"/>
+<text x="58.5" y="858.5" text-anchor="middle">subagent</text>
+<path class="ln" d="M464 874 H480" marker-end="url(#arr)"/>
+<rect class="deny" x="780" y="838" width="184" height="32" rx="6"/>
+<text x="872" y="858.5" text-anchor="middle">human-console · refuse</text>
+<path class="ln" d="M760 874 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="932" width="280" height="72" rx="6"/>
+<text x="620" y="954.5" text-anchor="middle" class="h">controls</text>
+<text x="620" y="972.5" text-anchor="middle">multi, carrier global</text>
+<text x="620" y="990.5" text-anchor="middle">pi-kit.controls</text>
+<rect class="gen" x="20" y="932" width="123" height="32" rx="6"/>
+<text x="81.5" y="952.5" text-anchor="middle">control-center</text>
+<path class="ln" d="M464 968 H480" marker-end="url(#arr)"/>
+<text x="784" y="950" text-anchor="start" class="m">none declared (modules reach it through the accessor)</text>
+<rect class="run" x="480" y="1026" width="280" height="72" rx="6"/>
+<text x="620" y="1048.5" text-anchor="middle" class="h">input-owner</text>
+<text x="620" y="1066.5" text-anchor="middle">multi, carrier global</text>
+<text x="620" y="1084.5" text-anchor="middle">pi-kit.input-owner</text>
+<rect class="gen" x="20" y="1026" width="123" height="32" rx="6"/>
+<text x="81.5" y="1046.5" text-anchor="middle">control-center</text>
+<rect class="gen" x="151" y="1026" width="115" height="32" rx="6"/>
+<text x="208.5" y="1046.5" text-anchor="middle">human-console</text>
+<rect class="gen" x="274" y="1026" width="77" height="32" rx="6"/>
+<text x="312.5" y="1046.5" text-anchor="middle">subagent</text>
+<path class="ln" d="M464 1062 H480" marker-end="url(#arr)"/>
+<rect class="gen" x="780" y="1026" width="138" height="32" rx="6"/>
+<text x="849" y="1046.5" text-anchor="middle">conductor · open</text>
+<rect class="gen" x="926" y="1026" width="115" height="32" rx="6"/>
+<text x="983.5" y="1046.5" text-anchor="middle">effort · open</text>
+<rect class="gen" x="1049" y="1026" width="229" height="32" rx="6"/>
+<text x="1163.5" y="1046.5" text-anchor="middle">engagement-governance · open</text>
+<rect class="gen" x="1286" y="1026" width="168" height="32" rx="6"/>
+<text x="1370" y="1046.5" text-anchor="middle">tool-firewall · open</text>
+<path class="ln" d="M760 1062 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="1120" width="280" height="72" rx="6"/>
+<text x="620" y="1142.5" text-anchor="middle" class="h">remote-mirror</text>
+<text x="620" y="1160.5" text-anchor="middle">exclusive, carrier ui</text>
+<text x="620" y="1178.5" text-anchor="middle">pi-system.remote-control.mirror</text>
+<rect class="gen" x="20" y="1120" width="123" height="32" rx="6"/>
+<text x="81.5" y="1140.5" text-anchor="middle">remote-control</text>
+<path class="ln" d="M464 1156 H480" marker-end="url(#arr)"/>
+<rect class="src" x="780" y="1120" width="176" height="32" rx="6"/>
+<text x="868" y="1140.5" text-anchor="middle">control-center · hide</text>
+<rect class="src" x="964" y="1120" width="184" height="32" rx="6"/>
+<text x="1056" y="1140.5" text-anchor="middle">session-helpers · hide</text>
+<rect class="src" x="1156" y="1120" width="168" height="32" rx="6"/>
+<text x="1240" y="1140.5" text-anchor="middle">tool-firewall · hide</text>
+<path class="ln" d="M760 1156 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="1214" width="280" height="152" rx="6"/>
+<text x="620" y="1276.5" text-anchor="middle" class="h">context</text>
+<text x="620" y="1294.5" text-anchor="middle">exclusive, carrier file</text>
+<text x="620" y="1312.5" text-anchor="middle">.pi/ctx-contributions/</text>
+<rect class="gen" x="20" y="1214" width="115" height="32" rx="6"/>
+<text x="77.5" y="1234.5" text-anchor="middle">context-sieve</text>
+<path class="ln" d="M464 1290 H480" marker-end="url(#arr)"/>
+<rect class="trust" x="780" y="1214" width="214" height="32" rx="6"/>
+<text x="887" y="1234.5" text-anchor="middle">autonomous-loop · required</text>
+<rect class="trust" x="1002" y="1214" width="153" height="32" rx="6"/>
+<text x="1078.5" y="1234.5" text-anchor="middle">caveman · required</text>
+<rect class="trust" x="1163" y="1214" width="168" height="32" rx="6"/>
+<text x="1247" y="1234.5" text-anchor="middle">conductor · required</text>
+<rect class="trust" x="780" y="1254" width="168" height="32" rx="6"/>
+<text x="864" y="1274.5" text-anchor="middle">goal-core · required</text>
+<rect class="trust" x="956" y="1254" width="176" height="32" rx="6"/>
+<text x="1044" y="1274.5" text-anchor="middle">guidelines · required</text>
+<rect class="trust" x="1140" y="1254" width="191" height="32" rx="6"/>
+<text x="1235.5" y="1274.5" text-anchor="middle">memory-local · required</text>
+<rect class="trust" x="780" y="1294" width="191" height="32" rx="6"/>
+<text x="875.5" y="1314.5" text-anchor="middle">orchestrator · required</text>
+<rect class="trust" x="979" y="1294" width="168" height="32" rx="6"/>
+<text x="1063" y="1314.5" text-anchor="middle">plan-mode · required</text>
+<rect class="trust" x="1155" y="1294" width="206" height="32" rx="6"/>
+<text x="1258" y="1314.5" text-anchor="middle">progress-guard · required</text>
+<rect class="trust" x="780" y="1334" width="260" height="32" rx="6"/>
+<text x="910" y="1354.5" text-anchor="middle">recovery-orchestrator · required</text>
+<path class="ln" d="M760 1290 H776" marker-end="url(#arr)"/>
+<rect class="run" x="480" y="1388" width="280" height="72" rx="6"/>
+<text x="620" y="1410.5" text-anchor="middle" class="h">mounts</text>
+<text x="620" y="1428.5" text-anchor="middle">exclusive, carrier global</text>
+<text x="620" y="1446.5" text-anchor="middle">pi-kit.mounts</text>
+<rect class="gen" x="20" y="1388" width="54" height="32" rx="6"/>
+<text x="47" y="1408.5" text-anchor="middle">pylon</text>
+<path class="ln" d="M464 1424 H480" marker-end="url(#arr)"/>
+<rect class="src" x="780" y="1388" width="184" height="32" rx="6"/>
+<text x="872" y="1408.5" text-anchor="middle">session-helpers · hide</text>
+<rect class="gen" x="972" y="1388" width="168" height="32" rx="6"/>
+<text x="1056" y="1408.5" text-anchor="middle">tool-firewall · open</text>
+<path class="ln" d="M760 1424 H776" marker-end="url(#arr)"/>
+</svg>
+<h2>Text version</h2>
+<table>
+<thead><tr><th scope="col">Bus</th><th scope="col">Version</th><th scope="col">Carrier</th><th scope="col">Cardinality</th><th scope="col">Providers</th><th scope="col">Consumers (absence mode)</th></tr></thead>
+<tbody>
+<tr><td><code>effort</code></td><td>1</td><td>global</td><td>exclusive</td><td>effort</td><td>control-center (hide), custom-footer (hide), delegation-guard (refuse), dual-review (hide), orchestrator (hide), progress-guard (hide), recovery-orchestrator (hide), subagent (refuse), tool-firewall (hide), verify-gate (hide)</td></tr>
+<tr><td><code>delegation</code></td><td>1</td><td>global</td><td>exclusive</td><td>delegation-guard</td><td>conductor (refuse), control-center (hide), dual-review (refuse), subagent (refuse), verify-gate (refuse)</td></tr>
+<tr><td><code>protections</code></td><td>1</td><td>global</td><td>multi</td><td>delegation-guard, effort, engagement-governance, protected-paths, secret-guard, tool-firewall</td><td>control-center (hide), pylon (required)</td></tr>
+<tr><td><code>security</code></td><td>1</td><td>global</td><td>exclusive</td><td>tool-firewall</td><td>control-center (hide), custom-footer (hide)</td></tr>
+<tr><td><code>unattended</code></td><td>1</td><td>global</td><td>exclusive</td><td>tool-firewall</td><td>control-center (hide), custom-footer (hide)</td></tr>
+<tr><td><code>compaction</code></td><td>1</td><td>global</td><td>exclusive</td><td>session-helpers</td><td>control-center (hide), custom-footer (hide)</td></tr>
+<tr><td><code>subagents</code></td><td>1</td><td>global</td><td>exclusive</td><td>subagent</td><td>control-center (hide), custom-footer (hide)</td></tr>
+<tr><td><code>workflow-control</code></td><td>1</td><td>global</td><td>exclusive</td><td>subagent</td><td>human-console (refuse)</td></tr>
+<tr><td><code>controls</code></td><td>1</td><td>global</td><td>multi</td><td>control-center</td><td>none declared</td></tr>
+<tr><td><code>input-owner</code></td><td>1</td><td>global</td><td>multi, open allowed</td><td>control-center, human-console, subagent</td><td>conductor (open), effort (open), engagement-governance (open), tool-firewall (open)</td></tr>
+<tr><td><code>remote-mirror</code></td><td>1</td><td>ui</td><td>exclusive</td><td>remote-control</td><td>control-center (hide), session-helpers (hide), tool-firewall (hide)</td></tr>
+<tr><td><code>context</code></td><td>1</td><td>file</td><td>exclusive</td><td>context-sieve</td><td>autonomous-loop (required), caveman (required), conductor (required), goal-core (required), guidelines (required), memory-local (required), orchestrator (required), plan-mode (required), progress-guard (required), recovery-orchestrator (required)</td></tr>
+<tr><td><code>mounts</code></td><td>1</td><td>global</td><td>exclusive, open allowed</td><td>pylon</td><td>session-helpers (hide), tool-firewall (open)</td></tr>
+</tbody>
+</table>
+
+</main>
+</body>
+</html>

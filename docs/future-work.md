@@ -123,6 +123,10 @@ content screening, the OpenAPPA flow engine, intent ledger, detector, authentica
 events and verified off-boundary attestation remain unimplemented. Relaxed has no additional
 medium-tier routine admission set. Remaining proposal work is not a current guarantee.
 
+- **No outbound Model Context Protocol adapter.** `mcp-router` is a stub. An adapter needs a
+  decision on a client dependency, a firewall rule for its tools and argument scanning by
+  `secret-guard`, each with a test (`docs/adr/0007-orphan-modules.md`;
+  [where Luna meets MCP](system/icd/mcp.md)).
 - **A mounted tool cannot be allowed to run without asking.** Every call of a tool from a
   [mounted module](mounts.md) asks the operator. `docs/adr/0002-mounted-tool-allow-level.md`
   describes an approval for one tool pinned to the module's hash, stored with the firewall's other

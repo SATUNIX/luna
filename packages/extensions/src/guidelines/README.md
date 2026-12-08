@@ -23,3 +23,23 @@ On `session_start`, scans the project's working directory for a guidelines file 
 ## Profiles
 
 Profiles: see `docs/EXTENSIONS.md` (generated from `packages/kit/profiles/*.json`).
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | stable |
+| Category | workflow |
+| Tools | none |
+| Commands | none |
+| Hooks | `session_start` |
+| Provides | none |
+| Consumes | context (required) |
+| Protection | none |
+| Environment | `PI_KIT_GUIDELINES_PATH` |
+| Tests | none |
+<!-- /generated:interface -->

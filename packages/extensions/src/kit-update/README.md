@@ -85,3 +85,23 @@ for credentials). When something can be updated you get one notice, and the stat
 | `PI_OFFLINE` | pi's offline switch: no background check |
 
 State: `~/.pi/agent/pi-kit/update-check.json` (time of the last check, and its result).
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | ui |
+| Tools | none |
+| Commands | `/update` |
+| Hooks | `session_start` |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_NODE`, `PI_KIT_UPDATE_CHECK`, `PI_KIT_UPDATE_CHECK_HOURS`, `PI_KIT_DELIVERY`, `PI_SYSTEM_GIT_SOURCE`, `PI_KIT_NPM_REGISTRY`, `PI_KIT_ROOT`, `PI_OFFLINE` |
+| Tests | `tests/kit-update-channel-smoke.ts`, `tests/kit-update-local-smoke.ts`, `tests/kit-update-smoke.ts`, `tests/update-notice-smoke.ts` |
+<!-- /generated:interface -->

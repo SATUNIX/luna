@@ -75,6 +75,10 @@ nav:
       - Vulnerability Management: vulnerability-management.md
       - Incident Response: incident-response.md
       - Operator Checklist: operator-checklist.md
+  - System:
+      - System Description: system/SYSTEM_DESCRIPTION.md
+      - Operator Manual: system/OPERATOR_MANUAL.md
+      - Interface Documents: system/icd/index.md
   - Reference:
       - Interface Reference: reference.md
       - Capability Matrix: capability-matrix.md

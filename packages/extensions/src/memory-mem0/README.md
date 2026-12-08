@@ -40,3 +40,23 @@ host is refused unless `MEM0_ALLOW_INSECURE_HTTP=1` is set. A response larger th
 refused instead of being buffered. `tests/memory-mem0-smoke.ts` pins the REST path's redaction,
 the key rule and the size limit; nothing tests the MCP path's redaction separately (it stores the
 same redacted text).
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | experimental |
+| Category | memory |
+| Tools | `mem0_add` (memory_write), `mem0_search` (read_only) |
+| Commands | none |
+| Hooks | none |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_MEMORY_BACKEND`, `PI_KIT_MEMORY_MCP_COMMAND`, `PI_KIT_MEMORY_MCP_ARGS`, `MEM0_API_URL`, `MEM0_API_KEY`, `MEM0_USER_ID` |
+| Tests | `tests/memory-mem0-smoke.ts` |
+<!-- /generated:interface -->

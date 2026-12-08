@@ -46,3 +46,23 @@ Self-containment: it imports only `node:*` builtins and pi peers.
 
 `npm run smoke:remote-control` (`tests/remote-control-extension-smoke.ts`) loads the extension
 against the real host; `npm run smoke:remote-host` (`tests/remote-host-smoke.ts`) covers the host.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | ui |
+| Tools | none |
+| Commands | `/remote` |
+| Hooks | `session_start`, `session_shutdown`, `session_info_changed`, `session_compact`, `agent_start`, `agent_end`, `agent_settled`, `turn_start`, `turn_end`, `message_start`, `message_update`, `message_end`, `tool_execution_start`, `tool_execution_update`, `tool_execution_end`, `model_select`, `thinking_level_select`, `ui_prompt_start` |
+| Provides | remote-mirror |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_NODE`, `PI_KIT_WEBUI_ROOT`, `PI_REMOTE_STATE_DIR`, `PI_REMOTE_BIND`, `PI_REMOTE_PORT`, `PI_REMOTE_NAME`, `PI_REMOTE_ADVERTISE`, `PI_REMOTE_TOKEN_TTL_MIN`, `PI_REMOTE_AUTO_ATTACH` |
+| Tests | `tests/remote-control-extension-smoke.ts` |
+<!-- /generated:interface -->

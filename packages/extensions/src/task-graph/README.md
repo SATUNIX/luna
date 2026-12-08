@@ -14,3 +14,23 @@ completing a task's last open subgoal returns it to `pending`. `task_list` shows
 parent and each impasse's reason. Nothing happens without a graph and a claimed task, and no agent
 or workflow is started: the subgoal is work in the graph. Pinned by
 `tests/task-graph-invariants-smoke.ts`.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | planning |
+| Tools | `task_create` (task_state), `task_update` (task_state), `task_list` (read_only), `task_next` (read_only), `task_complete` (task_state), `task_clear` (task_state) |
+| Commands | none |
+| Hooks | `session_start` |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_TASK_GRAPH_LEASE_MS` |
+| Tests | `tests/task-graph-invariants-smoke.ts` |
+<!-- /generated:interface -->

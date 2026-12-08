@@ -17,3 +17,23 @@ checkout the tool reports the score as unavailable. See `tests/skill-archive-smo
 It never deletes an earlier archive: when `.pi/skill-archive/<name>` already exists, the new archive
 goes to `.pi/skill-archive/<name>-<epoch ms>` (with a `-2`, `-3`, ... suffix if that is taken too),
 and the result names the directory used. See `tests/skill-archive-smoke.ts`.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | execution |
+| Tools | `skill_synthesise` (skill_write), `skill_score` (skill_write), `skill_archive` (skill_write) |
+| Commands | none |
+| Hooks | none |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | none |
+| Tests | none |
+<!-- /generated:interface -->

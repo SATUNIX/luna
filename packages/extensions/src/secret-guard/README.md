@@ -93,3 +93,23 @@ tool, a SHA-256 digest of the command when the call carries one, and the session
 never the content itself. It never writes the command text or a secret value, and a failed write never
 breaks the refusal. tool-firewall and protected-paths write the same record through their own copies of
 the helper.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | safety |
+| Tools | none |
+| Commands | none |
+| Hooks | `tool_call` |
+| Provides | protections |
+| Consumes | none |
+| Protection | locked, child |
+| Environment | `PI_KIT_FIREWALL_POLICY`, `PI_KIT_FIREWALL_AUDIT_LOG`, `PI_KIT_FIREWALL_APPROVALS`, `PI_KIT_UNATTENDED_CONTRACT` |
+| Tests | `tests/secret-guard-smoke.ts` |
+<!-- /generated:interface -->

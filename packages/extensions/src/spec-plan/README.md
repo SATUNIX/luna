@@ -20,3 +20,23 @@ On `tool_call` for `write` or `edit` targeting a source file (`.ts`, `.py`, `.go
 ## Profiles
 
 Profiles: see `docs/EXTENSIONS.md` (generated from `packages/kit/profiles/*.json`).
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | stable |
+| Category | planning |
+| Tools | none |
+| Commands | none |
+| Hooks | `tool_call` |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_SPEC_PLAN_MIN_LINES`, `PI_KIT_SPEC_PLAN_STRICT` |
+| Tests | `tests/spec-plan-smoke.ts` |
+<!-- /generated:interface -->

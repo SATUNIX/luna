@@ -15,3 +15,23 @@ control and what is not covered are in `docs/mounts.md`; the decision is
   a mounted tool at "ask" or stricter and `session-helpers` reads for `/loadout`.
 - When it is absent: no mount loads, `mount_propose` does not exist, and the ledger is left alone.
 - Tests: `tests/mount-smoke.ts`, `tests/mount-redteam-smoke.ts`.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | experimental |
+| Category | execution |
+| Tools | `mount_propose` (skill_write) |
+| Commands | `/mount` |
+| Hooks | `session_start` |
+| Provides | mounts |
+| Consumes | protections (required) |
+| Protection | none |
+| Environment | none |
+| Tests | `tests/mount-smoke.ts`, `tests/mount-redteam-smoke.ts` |
+<!-- /generated:interface -->

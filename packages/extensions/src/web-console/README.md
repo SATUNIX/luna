@@ -89,3 +89,23 @@ service, not a convenience page.
   including an agent's shell, can read it), which is the same trust boundary as your other files.
 
 The server's own runtime state (pid file, log, token file) lives in `packages/web-ui/.runtime/`.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | ui |
+| Tools | none |
+| Commands | `/console` |
+| Hooks | none |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_NODE`, `PI_KIT_WEBUI_ROOT`, `PI_CONSOLE_HOST`, `PI_CONSOLE_PORT`, `PI_CONSOLE_TOKEN`, `PI_CONSOLE_TOKEN_FILE`, `PI_CONSOLE_AUTH`, `PI_CONSOLE_ALLOW_REMOTE`, `PI_CONSOLE_ALLOWED_HOSTS` |
+| Tests | `tests/web-console-open-smoke.ts` |
+<!-- /generated:interface -->

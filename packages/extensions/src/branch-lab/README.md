@@ -25,3 +25,23 @@ accepts a real git ref or commit (for example `origin/main`, `feature/my-branch`
 must be at most 200 characters, may not start with `-`, contain whitespace or any of
 `~ ^ : ? * [ \`, contain `..` or `//`, end with `/`, `.`, or `.lock`, or use a path
 component that starts or ends with `.`.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | execution |
+| Tools | `branch_create` (branch_write), `branch_list` (read_only), `branch_switch` (branch_write), `branch_discard` (branch_write), `branch_merge` (branch_write) |
+| Commands | none |
+| Hooks | `session_start` |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_BRANCH_LEASES_FILE`, `PI_KIT_MAX_BRANCHES` |
+| Tests | `tests/branch-lab-smoke.ts` |
+<!-- /generated:interface -->

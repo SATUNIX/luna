@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luna profile inheritance</title>
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--fg:#1b1f24;--muted:#4b5563;--box:#f3f6fa;--stroke:#5b6b7e;--src:#e3effc;--gen:#e6f5e9;--run:#fff1d6;--op:#efe7fb;--trust:#ffe0b8;--trustline:#a24b00;--deny:#fde6e6;--denyline:#b42318;--line:#3d4a5a;--rule:#c9d1db}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1318;--fg:#e8edf3;--muted:#aab4c0;--box:#1c232c;--stroke:#8fa1b5;--src:#16304d;--gen:#173a24;--run:#43351a;--op:#2f2547;--trust:#5a3a0e;--trustline:#ffb55c;--deny:#4b1e1e;--denyline:#ff8f85;--line:#c3cdd8;--rule:#36404c}}
+html{background:var(--bg)}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+main{max-width:1500px;margin:0 auto}
+h1{font-size:1.6rem;margin:0 0 .4rem}
+h2{font-size:1.15rem;margin:2rem 0 .6rem}
+p.caption{max-width:70rem;margin:0 0 1rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--rule);border-radius:6px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:var(--fg)}
+svg text.h{font-weight:700}
+svg text.m{fill:var(--muted)}
+.b{fill:var(--box);stroke:var(--stroke);stroke-width:1.5}
+.src{fill:var(--src);stroke:var(--stroke);stroke-width:1.5}
+.gen{fill:var(--gen);stroke:var(--stroke);stroke-width:1.5}
+.run{fill:var(--run);stroke:var(--stroke);stroke-width:1.5}
+.op{fill:var(--op);stroke:var(--stroke);stroke-width:1.5}
+.trust{fill:var(--trust);stroke:var(--trustline);stroke-width:3}
+.deny{fill:var(--deny);stroke:var(--denyline);stroke-width:2;stroke-dasharray:6 4}
+.group{fill:none;stroke:var(--stroke);stroke-width:1.2;stroke-dasharray:3 4}
+.ln{fill:none;stroke:var(--line);stroke-width:1.6}
+.dash{fill:none;stroke:var(--line);stroke-width:1.6;stroke-dasharray:6 4}
+.dl{fill:none;stroke:var(--denyline);stroke-width:1.6;stroke-dasharray:6 4}
+.tl{fill:none;stroke:var(--trustline);stroke-width:2.4}
+marker path{fill:var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--rule);padding:.35rem .55rem;text-align:left;vertical-align:top}
+th{background:var(--box)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+</style>
+</head>
+<body>
+<main>
+<h1>Profile inheritance</h1>
+<p class="caption">The five shipped profiles. balanced and lite are roots. engagement, long-horizon and self-improving are authored as changes to balanced: they remove modules, add modules and move modules, and inherit only the module list. Counts are computed from the profile files.</p>
+<svg viewBox="0 0 1040 700" role="img" aria-labelledby="svg-title svg-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title">Profile inheritance</title>
+<desc id="svg-desc">balanced is the parent of engagement, long-horizon and self-improving; lite is a separate root.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="run" x="40" y="250" width="260" height="90" rx="6"/>
+<text x="170" y="281.5" text-anchor="middle" class="h">balanced</text>
+<text x="170" y="299.5" text-anchor="middle">root, 34 modules</text>
+<text x="170" y="317.5" text-anchor="middle">the default profile</text>
+<path class="ln" d="M300 295 H420"/>
+<path class="ln" d="M420 120 V480"/>
+<rect class="gen" x="560" y="70" width="420" height="100" rx="6"/>
+<text x="770" y="97.5" text-anchor="middle" class="h">engagement</text>
+<text x="770" y="115.5" text-anchor="middle">extends balanced: 41 modules</text>
+<text x="770" y="133.5" text-anchor="middle">removes 2, adds 9, moves 2</text>
+<text x="770" y="151.5" text-anchor="middle">security guarded, firewall manual/engagement</text>
+<path class="ln" d="M420 120 H560" marker-end="url(#arr)"/>
+<rect class="gen" x="560" y="250" width="420" height="100" rx="6"/>
+<text x="770" y="277.5" text-anchor="middle" class="h">long-horizon</text>
+<text x="770" y="295.5" text-anchor="middle">extends balanced: 42 modules</text>
+<text x="770" y="313.5" text-anchor="middle">removes 0, adds 8, moves 2</text>
+<text x="770" y="331.5" text-anchor="middle">security balanced, firewall auto/coding</text>
+<path class="ln" d="M420 300 H560" marker-end="url(#arr)"/>
+<rect class="gen" x="560" y="430" width="420" height="100" rx="6"/>
+<text x="770" y="457.5" text-anchor="middle" class="h">self-improving</text>
+<text x="770" y="475.5" text-anchor="middle">extends balanced: 48 modules</text>
+<text x="770" y="493.5" text-anchor="middle">removes 1, adds 15, moves 2</text>
+<text x="770" y="511.5" text-anchor="middle">security balanced, firewall auto/coding</text>
+<path class="ln" d="M420 480 H560" marker-end="url(#arr)"/>
+<text x="310" y="285" text-anchor="start" class="m">extends</text>
+<rect class="run" x="40" y="580" width="260" height="90" rx="6"/>
+<text x="170" y="611.5" text-anchor="middle" class="h">lite</text>
+<text x="170" y="629.5" text-anchor="middle">root, 24 modules</text>
+<text x="170" y="647.5" text-anchor="middle">does not extend balanced</text>
+<rect class="b" x="560" y="580" width="420" height="90" rx="6"/>
+<text x="770" y="611.5" text-anchor="middle" class="h">Not inherited</text>
+<text x="770" y="629.5" text-anchor="middle">against balanced lite has 12 fewer</text>
+<text x="770" y="647.5" text-anchor="middle">and 2 extra modules</text>
+<path class="dash" d="M300 625 H560" marker-end="url(#arr)"/>
+</svg>
+<h2>Text version</h2>
+<table>
+<thead><tr><th scope="col">Profile</th><th scope="col">Role</th><th scope="col">Parent</th><th scope="col">Modules</th><th scope="col">Removes</th><th scope="col">Adds</th><th scope="col">Loads in a different place</th><th scope="col">Security level; firewall</th></tr></thead>
+<tbody>
+<tr><td>balanced</td><td>root</td><td>none</td><td>34</td><td>none</td><td>none</td><td>none</td><td>balanced; manual/coding</td></tr>
+<tr><td>engagement</td><td>extends balanced</td><td>balanced</td><td>41</td><td>2: secret-guard, remote-control</td><td>9: engagement-governance, trigger-compact, recovery-orchestrator, task-graph, branch-lab, verifier-board, provider-router, pi-readseek, conductor</td><td>2: goal-core, caveman</td><td>guarded; manual/engagement</td></tr>
+<tr><td>long-horizon</td><td>extends balanced</td><td>balanced</td><td>42</td><td>0: none</td><td>8: trigger-compact, recovery-orchestrator, task-graph, branch-lab, verifier-board, provider-router, pi-readseek, autonomy-run</td><td>2: goal-core, caveman</td><td>balanced; auto/coding</td></tr>
+<tr><td>self-improving</td><td>extends balanced</td><td>balanced</td><td>48</td><td>1: secret-guard</td><td>15: trigger-compact, recovery-orchestrator, task-graph, branch-lab, conductor, verifier-board, provider-router, memory-mem0, dual-review, dirty-repo-guard, plan-mode, skill-forge, self-improvement, pylon, pi-readseek</td><td>2: goal-core, caveman</td><td>balanced; auto/coding</td></tr>
+<tr><td>lite</td><td>root</td><td>none (own list)</td><td>24</td><td>none</td><td>none</td><td>none</td><td>balanced; manual/coding</td></tr>
+</tbody>
+</table>
+<p>Authored sources for the three children are in <code>packages/kit/profile-sources/</code>; the generator writes the flat files in <code>packages/kit/profiles/</code>. Only the module list is inherited. For lite, against balanced: 12 modules fewer (secret-guard, human-console, memory-vault, guidelines, spec-plan, autonomous-loop, web-console, remote-control, handoff, tool-capture, subagent, orchestrator) and 2 extra (verifier-board, pi-readseek); this is a comparison, not inheritance.</p>
+</main>
+</body>
+</html>

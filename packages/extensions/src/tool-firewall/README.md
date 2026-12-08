@@ -399,3 +399,23 @@ is a consistency check for a launcher, not a boundary against code in the same p
 `globalThis[Symbol.for("pi-kit.unattended")]` is a frozen
 `{ active: boolean, boundary: string | null, autoApprove: boolean, label: string }` (`label` is
 empty when unattended mode was never requested). The firewall never reads it back.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | safety |
+| Tools | none |
+| Commands | `/away`, `/firewall`, `/auto`, `/security` |
+| Hooks | `tool_call`, `session_start`, `session_shutdown`, `before_agent_start` |
+| Provides | security, unattended, protections |
+| Consumes | effort (when absent: hide), input-owner (when absent: open), mounts (when absent: open), remote-mirror (when absent: hide) |
+| Protection | locked, every-install, child |
+| Environment | `PI_KIT_SECURITY_CONFIG`, `PI_KIT_SECURITY_LEVEL`, `PI_KIT_AUTO_MODE`, `PI_KIT_AUTO_MODE_MODEL`, `PI_KIT_AUTO_MODE_STATE_DIR`, `PI_KIT_FIREWALL_CONFIG`, `PI_KIT_FIREWALL_PROFILE`, `PI_KIT_FIREWALL_POLICY`, `PI_KIT_FIREWALL_AUDIT_LOG`, `PI_KIT_FIREWALL_FEEDBACK`, `PI_KIT_FIREWALL_SESSIONS_DIR`, `PI_KIT_FIREWALL_JUDGEMENTS`, `PI_KIT_FIREWALL_LEARNED_PROFILE`, `PI_KIT_FIREWALL_ROOT_SESSION`, `PI_KIT_FIREWALL_APPROVALS`, `PI_KIT_FIREWALL_PROMPT_TIMEOUT_MS`, `PI_KIT_FIREWALL_JUDGE_TIMEOUT_MS`, `PI_KIT_HUMAN_CONSOLE_DIR`, `PI_KIT_HUMAN_CONSOLE_TIMEOUT_MS`, `PI_KIT_WORKFLOW_RUN_ID`, `PI_KIT_WORKFLOW_STEP`, `PI_KIT_UNATTENDED`, `PI_KIT_UNATTENDED_BOUNDARY`, `PI_KIT_UNATTENDED_CONTRACT`, `PI_LENS_DISABLE_LSP_INSTALL`, `PI_LENS_DISABLE_TOOL_INSTALL`, `PI_REMOTE_STATE_DIR` |
+| Tests | `tests/firewall-approvals-smoke.ts`, `tests/firewall-autoload-smoke.ts`, `tests/firewall-delegation-smoke.ts`, `tests/firewall-exec-oracle-smoke.ts`, `tests/firewall-gate-smoke.ts`, `tests/firewall-must-block-corpus-smoke.ts`, `tests/firewall-noeffect-smoke.ts`, `tests/firewall-outcomes-smoke.ts`, `tests/firewall-overlay-queue-smoke.ts`, `tests/firewall-path-fields-smoke.ts`, `tests/firewall-policy-warnings-smoke.ts`, `tests/firewall-preauth-smoke.ts`, `tests/firewall-shell-smoke.ts`, `tests/firewall-unattended-smoke.ts`, `tests/firewall-workflow-approvals-smoke.ts`, `tests/tool-firewall-smoke.ts` |
+<!-- /generated:interface -->

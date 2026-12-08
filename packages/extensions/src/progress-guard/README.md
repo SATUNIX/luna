@@ -95,3 +95,23 @@ self-reflection-and-recovery (skill the nudge points to)
       ▼
 docs/recovery-orchestration-mode.md  (deep multi-agent root-cause; design)
 ```
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | workflow |
+| Tools | none |
+| Commands | `/boost` |
+| Hooks | `session_start`, `tool_call`, `tool_result`, `turn_end` |
+| Provides | none |
+| Consumes | effort (when absent: hide), context (required) |
+| Protection | none |
+| Environment | `PI_KIT_GUARD_MODE`, `PI_KIT_GUARD_REPEAT`, `PI_KIT_GUARD_STALL`, `PI_KIT_GUARD_OSC`, `PI_KIT_GUARD_ESCALATE` |
+| Tests | `tests/progress-guard-agsix-smoke.ts` |
+<!-- /generated:interface -->

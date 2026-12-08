@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luna architecture</title>
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--fg:#1b1f24;--muted:#4b5563;--box:#f3f6fa;--stroke:#5b6b7e;--src:#e3effc;--gen:#e6f5e9;--run:#fff1d6;--op:#efe7fb;--trust:#ffe0b8;--trustline:#a24b00;--deny:#fde6e6;--denyline:#b42318;--line:#3d4a5a;--rule:#c9d1db}
+@media (prefers-color-scheme: dark){:root{--bg:#0f1318;--fg:#e8edf3;--muted:#aab4c0;--box:#1c232c;--stroke:#8fa1b5;--src:#16304d;--gen:#173a24;--run:#43351a;--op:#2f2547;--trust:#5a3a0e;--trustline:#ffb55c;--deny:#4b1e1e;--denyline:#ff8f85;--line:#c3cdd8;--rule:#36404c}}
+html{background:var(--bg)}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+main{max-width:1500px;margin:0 auto}
+h1{font-size:1.6rem;margin:0 0 .4rem}
+h2{font-size:1.15rem;margin:2rem 0 .6rem}
+p.caption{max-width:70rem;margin:0 0 1rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--rule);border-radius:6px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px;fill:var(--fg)}
+svg text.h{font-weight:700}
+svg text.m{fill:var(--muted)}
+.b{fill:var(--box);stroke:var(--stroke);stroke-width:1.5}
+.src{fill:var(--src);stroke:var(--stroke);stroke-width:1.5}
+.gen{fill:var(--gen);stroke:var(--stroke);stroke-width:1.5}
+.run{fill:var(--run);stroke:var(--stroke);stroke-width:1.5}
+.op{fill:var(--op);stroke:var(--stroke);stroke-width:1.5}
+.trust{fill:var(--trust);stroke:var(--trustline);stroke-width:3}
+.deny{fill:var(--deny);stroke:var(--denyline);stroke-width:2;stroke-dasharray:6 4}
+.group{fill:none;stroke:var(--stroke);stroke-width:1.2;stroke-dasharray:3 4}
+.ln{fill:none;stroke:var(--line);stroke-width:1.6}
+.dash{fill:none;stroke:var(--line);stroke-width:1.6;stroke-dasharray:6 4}
+.dl{fill:none;stroke:var(--denyline);stroke-width:1.6;stroke-dasharray:6 4}
+.tl{fill:none;stroke:var(--trustline);stroke-width:2.4}
+marker path{fill:var(--line)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--rule);padding:.35rem .55rem;text-align:left;vertical-align:top}
+th{background:var(--box)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+</style>
+</head>
+<body>
+<main>
+<h1>Luna architecture</h1>
+<p class="caption">The parts of the kit and the one-way flow of data. Module manifests and profile files are the sources; the generator writes every artefact that restates them; the installer writes pi's settings; pi loads the session. The verify command recomputes the artefacts and fails on drift. Mounted modules reach a session by a separate path that an operator approves.</p>
+<svg viewBox="0 0 1290 850" role="img" aria-labelledby="svg-title svg-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="svg-title">Luna architecture</title>
+<desc id="svg-desc">Boxes and arrows from module manifests through the generator to generated artefacts, the installer, pi settings and the pi session, with verify checking drift and a separate operator-approved mount path.</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="20" y="76" text-anchor="start" class="h">Sources (hand-written)</text>
+<text x="640" y="76" text-anchor="start" class="h">Generated artefacts (never hand-edited)</text>
+<rect class="group" x="610" y="50" width="350" height="440" rx="8"/>
+<rect class="src" x="20" y="100" width="270" height="60" rx="6"/>
+<text x="155" y="125.5" text-anchor="middle" class="h">Module manifests</text>
+<text x="155" y="143.5" text-anchor="middle">extension.json, one per module</text>
+<rect class="src" x="20" y="190" width="270" height="60" rx="6"/>
+<text x="155" y="215.5" text-anchor="middle" class="h">Profile files</text>
+<text x="155" y="233.5" text-anchor="middle">profiles/ and profile-sources/</text>
+<rect class="src" x="20" y="280" width="270" height="60" rx="6"/>
+<text x="155" y="305.5" text-anchor="middle" class="h">Bus table</text>
+<text x="155" y="323.5" text-anchor="middle">packages/core/buses.json</text>
+<rect class="src" x="20" y="370" width="270" height="60" rx="6"/>
+<text x="155" y="395.5" text-anchor="middle" class="h">Policy base</text>
+<text x="155" y="413.5" text-anchor="middle">tool-firewall/policy-base.json</text>
+<rect class="run" x="340" y="100" width="230" height="380" rx="6"/>
+<text x="455" y="249.5" text-anchor="middle" class="h">Generator</text>
+<text x="455" y="267.5" text-anchor="middle">npm run catalog</text>
+<text x="455" y="285.5" text-anchor="middle">generate.ts</text>
+<text x="455" y="303.5" text-anchor="middle">gen-shared.ts</text>
+<text x="455" y="321.5" text-anchor="middle">registry.ts, reference.ts</text>
+<text x="455" y="339.5" text-anchor="middle">and the page generators</text>
+<path class="ln" d="M290 130 H340" marker-end="url(#arr)"/>
+<path class="ln" d="M290 220 H340" marker-end="url(#arr)"/>
+<path class="ln" d="M290 310 H340" marker-end="url(#arr)"/>
+<path class="ln" d="M290 400 H340" marker-end="url(#arr)"/>
+<rect class="gen" x="630" y="90" width="310" height="62" rx="6"/>
+<text x="785" y="116.5" text-anchor="middle" class="h">Firewall policy entries</text>
+<text x="785" y="134.5" text-anchor="middle">default-policy.json and mirror</text>
+<path class="ln" d="M570 121 H630" marker-end="url(#arr)"/>
+<rect class="gen" x="630" y="168" width="310" height="62" rx="6"/>
+<text x="785" y="194.5" text-anchor="middle" class="h">Shared-helper copies</text>
+<text x="785" y="212.5" text-anchor="middle">module shared/, protections.ts</text>
+<path class="ln" d="M570 199 H630" marker-end="url(#arr)"/>
+<rect class="gen" x="630" y="246" width="310" height="62" rx="6"/>
+<text x="785" y="272.5" text-anchor="middle" class="h">Test scripts</text>
+<text x="785" y="290.5" text-anchor="middle">smoke:* entries in package.json</text>
+<path class="ln" d="M570 277 H630" marker-end="url(#arr)"/>
+<rect class="gen" x="630" y="324" width="310" height="62" rx="6"/>
+<text x="785" y="350.5" text-anchor="middle" class="h">Flattened profiles</text>
+<text x="785" y="368.5" text-anchor="middle">packages/kit/profiles/*.json</text>
+<path class="ln" d="M570 355 H630" marker-end="url(#arr)"/>
+<rect class="gen" x="630" y="402" width="310" height="62" rx="6"/>
+<text x="785" y="428.5" text-anchor="middle" class="h">Catalogue pages</text>
+<text x="785" y="446.5" text-anchor="middle">EXTENSIONS, matrix, reference</text>
+<path class="ln" d="M570 433 H630" marker-end="url(#arr)"/>
+<rect class="run" x="1020" y="90" width="250" height="78" rx="6"/>
+<text x="1145" y="115.5" text-anchor="middle" class="h">Installer</text>
+<text x="1145" y="133.5" text-anchor="middle">install.ts and /profile</text>
+<text x="1145" y="151.5" text-anchor="middle">applies profile + overrides</text>
+<path class="ln" d="M940 355 H990 V129 H1020" marker-end="url(#arr)"/>
+<rect class="b" x="1020" y="230" width="250" height="62" rx="6"/>
+<text x="1145" y="256.5" text-anchor="middle" class="h">pi settings and marker</text>
+<text x="1145" y="274.5" text-anchor="middle">settings.json, .pi-kit.json</text>
+<path class="ln" d="M1145 168 V230" marker-end="url(#arr)"/>
+<rect class="b" x="1020" y="354" width="250" height="96" rx="6"/>
+<text x="1145" y="388.5" text-anchor="middle" class="h">pi session</text>
+<text x="1145" y="406.5" text-anchor="middle">modules load in profile order</text>
+<text x="1145" y="424.5" text-anchor="middle">buses, then protections</text>
+<path class="ln" d="M1145 292 V354" marker-end="url(#arr)"/>
+<rect class="run" x="630" y="560" width="330" height="80" rx="6"/>
+<text x="795" y="586.5" text-anchor="middle" class="h">verify</text>
+<text x="795" y="604.5" text-anchor="middle">npm run verify</text>
+<text x="795" y="622.5" text-anchor="middle">regenerates and compares</text>
+<path class="dash" d="M795 560 V490" marker-end="url(#arr)"/>
+<text x="805" y="530" text-anchor="start" class="m">drift fails the gate</text>
+<path class="dash" d="M630 600 H155 V430" marker-end="url(#arr)"/>
+<text x="165" y="590" text-anchor="start" class="m">reads the same sources</text>
+<rect class="group" x="10" y="680" width="1270" height="150" rx="8"/>
+<text x="24" y="702" text-anchor="start" class="h">Operator-approved input (separate from the generated flow)</text>
+<rect class="op" x="24" y="724" width="240" height="62" rx="6"/>
+<text x="144" y="750.5" text-anchor="middle" class="h">Mount file</text>
+<text x="144" y="768.5" text-anchor="middle">on disk, or mount_propose</text>
+<rect class="trust" x="312" y="724" width="250" height="62" rx="6"/>
+<text x="437" y="750.5" text-anchor="middle" class="h">Operator review</text>
+<text x="437" y="768.5" text-anchor="middle">approval by a person</text>
+<rect class="op" x="610" y="724" width="290" height="62" rx="6"/>
+<text x="755" y="750.5" text-anchor="middle" class="h">Mount ledger</text>
+<text x="755" y="768.5" text-anchor="middle">mounts.json: text + sha256</text>
+<rect class="run" x="948" y="724" width="322" height="62" rx="6"/>
+<text x="1109" y="750.5" text-anchor="middle" class="h">pylon module</text>
+<text x="1109" y="768.5" text-anchor="middle">loads approved bytes at start</text>
+<path class="ln" d="M264 755 H312" marker-end="url(#arr)"/>
+<path class="ln" d="M562 755 H610" marker-end="url(#arr)"/>
+<path class="ln" d="M900 755 H948" marker-end="url(#arr)"/>
+<path class="dash" d="M1109 724 V450" marker-end="url(#arr)"/>
+<text x="1119" y="600" text-anchor="start" class="m">tools join the session</text>
+</svg>
+<h2>Text version</h2>
+<h3>Parts</h3><table>
+<thead><tr><th scope="col">Part</th><th scope="col">Where it lives</th><th scope="col">Role in the flow</th></tr></thead>
+<tbody>
+<tr><td>Module manifests</td><td><code>packages/extensions/src/&lt;id&gt;/extension.json</code></td><td>Source of every module fact: tools and risk, commands, hooks, tests, shared helpers, protection flags, buses.</td></tr>
+<tr><td>Profile files</td><td><code>packages/kit/profiles/, packages/kit/profile-sources/</code></td><td>Source of which modules each profile loads, in order.</td></tr>
+<tr><td>Bus table</td><td><code>packages/core/buses.json</code></td><td>Source of the 13 buses.</td></tr>
+<tr><td>Policy base</td><td><code>packages/extensions/src/tool-firewall/policy-base.json</code></td><td>Rules, defaults and the tools no module owns.</td></tr>
+<tr><td>Generator</td><td><code>npm run catalog</code></td><td>Runs generate.ts, gen-shared.ts, registry.ts, skills-catalogue.ts, capability-matrix.ts and reference.ts.</td></tr>
+<tr><td>Firewall policy entries</td><td><code>tool-firewall/default-policy.json, packages/core/policies/default.json</code></td><td>Generated from the policy base plus each module's declared tools; the mirror is byte-identical.</td></tr>
+<tr><td>Shared-helper copies</td><td><code>&lt;module&gt;/shared/*.ts, packages/core/shared/protections.ts, shared/bus.ts table</code></td><td>Copies of packages/core/shared helpers; protection lists and bus table generated from manifests and buses.json.</td></tr>
+<tr><td>Test scripts</td><td><code>package.json scripts</code></td><td>A smoke:&lt;name&gt; script for each manifest test no script runs.</td></tr>
+<tr><td>Flattened profiles</td><td><code>packages/kit/profiles/engagement.json, long-horizon.json, self-improving.json</code></td><td>Authored as changes to balanced; written as complete profiles.</td></tr>
+<tr><td>Catalogue pages</td><td><code>docs/EXTENSIONS.md, skills-catalogue.md, capability-matrix.md, reference.md</code></td><td>Generated documentation.</td></tr>
+<tr><td>Installer</td><td><code>packages/core/install.ts, /profile</code></td><td>Reads a profile and overrides, checks the loadout, writes pi's settings and the install marker.</td></tr>
+<tr><td>pi settings and marker</td><td><code>settings.json, .pi-kit.json</code></td><td>What pi reads to decide which modules load.</td></tr>
+<tr><td>pi session</td><td>pi</td><td>Loads modules in profile order; buses connect them; protections register and the firewall decides calls.</td></tr>
+<tr><td>verify</td><td><code>npm run verify</code></td><td>Regenerates each artefact in memory and fails when one differs from disk (drift check).</td></tr>
+<tr><td>Mount file</td><td><code>mount_propose, or a file you name</code></td><td>Code the kit did not ship. Not generated and not part of the manifest flow.</td></tr>
+<tr><td>Operator review</td><td>person at a terminal or in pi</td><td>Approves exact bytes. The trust decision for mounts.</td></tr>
+<tr><td>Mount ledger</td><td><code>&lt;agent dir&gt;/pi-kit/mounts.json</code></td><td>Approved text and sha256.</td></tr>
+<tr><td>pylon module</td><td><code>packages/extensions/src/pylon/</code></td><td>Loads approved mounts at session start and registers their declared tools.</td></tr>
+</tbody>
+</table>
+<h3>Flows</h3><table>
+<thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">How</th></tr></thead>
+<tbody>
+<tr><td>Module manifests, profile files, bus table, policy base</td><td>Generator</td><td>npm run catalog reads them.</td></tr>
+<tr><td>Generator</td><td>Generated artefacts</td><td>Writes only what differs.</td></tr>
+<tr><td>Flattened profiles</td><td>Installer</td><td>The installer reads the profile that matches the name you chose.</td></tr>
+<tr><td>Installer</td><td>pi settings and marker</td><td>Transaction: every touched file is restored if a step fails.</td></tr>
+<tr><td>pi settings and marker</td><td>pi session</td><td>pi loads the listed modules in order.</td></tr>
+<tr><td>verify</td><td>Generated artefacts</td><td>Drift check: fails when a regenerated artefact differs (dashed arrow).</td></tr>
+<tr><td>Mount file</td><td>Operator review</td><td>Dashed lane: separate from the generated flow.</td></tr>
+<tr><td>Operator review</td><td>Mount ledger</td><td>Only after approval by a person.</td></tr>
+<tr><td>Mount ledger</td><td>pylon module</td><td>Read at session start.</td></tr>
+<tr><td>pylon module</td><td>pi session</td><td>Registers the declared tools as &lt;id&gt;__&lt;tool&gt;.</td></tr>
+</tbody>
+</table>
+
+</main>
+</body>
+</html>

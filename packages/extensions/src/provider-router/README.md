@@ -14,3 +14,23 @@ provider-qualified name (`provider/id`). A provider-qualified name must resolve 
 provider; if it does not, routing notifies the operator and keeps the current model rather
 than switching. The id-only fallback (matching any provider by id) applies only to unqualified
 names, so a provider-qualified miss can never silently cross providers.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | execution |
+| Tools | none |
+| Commands | none |
+| Hooks | `before_agent_start`, `session_start` |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_ROUTING_POLICY` |
+| Tests | none |
+<!-- /generated:interface -->

@@ -113,12 +113,11 @@ problem, not only the instance reported.
 3. Metadata: `extension.json` sibling, validated against `packages/core/schema/extension.schema.json`.
 4. **Self-containment (hard rule):** import only `node:*` built-ins and the `typebox` peer. No
    sibling imports, no `packages/core/lib` imports. Cross-extension contracts go through a
-   registry on `globalThis` (`Symbol.for("pi-kit.*")`). `npm run verify` enforces this mechanically.
-5. `README.md` per extension explaining what it does and what it needs. The extensions that
-   predate this rule are listed in `packages/core/verify.ts` (`EXTENSIONS_WITHOUT_README`); verify
-   fails for any other extension without one, and the list only shrinks. Until an older extension
-   has its README, its summary is in [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md) and its commands,
-   tools and environment variables are in [`docs/reference.md`](docs/reference.md).
+   bus declared in the manifest and reached with the generated accessor (`docs/building-extensions.md`). `npm run verify` enforces this mechanically.
+5. `README.md` per extension explaining what it does and what it needs. Its "Interface" block
+   (status, tools, commands, hooks, buses, protection, environment, tests) is generated from the
+   manifest by `npm run catalog`, which also creates the README of a module that has none;
+   `npm run verify` fails when the block is stale. Write the prose above the block.
 
 ## Avenues
 

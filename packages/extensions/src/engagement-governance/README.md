@@ -22,6 +22,26 @@ Inputs:
 
 Commands:
 
-- `/engagement:status`
-- `/engagement:actions`
-- `/engagement:reload-policy`
+- `/engagement-status`
+- `/engagement-actions`
+- `/engagement-reload-policy`
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | safety |
+| Tools | none |
+| Commands | `/engagement-status`, `/engagement-actions`, `/engagement-reload-policy`, `/engagement:status`, `/engagement:actions`, `/engagement:reload-policy` |
+| Hooks | `tool_call`, `session_start` |
+| Provides | protections |
+| Consumes | input-owner (when absent: open) |
+| Protection | child |
+| Environment | `PI_KIT_HUMAN_CONSOLE_DIR`, `PI_KIT_HUMAN_CONSOLE_TIMEOUT_MS` |
+| Tests | none |
+<!-- /generated:interface -->

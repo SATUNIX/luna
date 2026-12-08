@@ -52,3 +52,23 @@ Text after the command is kept as an "Operator note" in the summary.
   no change.
 - The summary does not keep file contents or tool output. The agent must re-read
   a file before it relies on its contents.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | workflow |
+| Tools | none |
+| Commands | `/compress` |
+| Hooks | `session_before_compact` |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_COMPRESS_MAX_CHARS` |
+| Tests | `tests/compress-smoke.ts` |
+<!-- /generated:interface -->

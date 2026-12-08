@@ -84,3 +84,23 @@ Read vault/10_Projects/Pi Agent Kit/Latest Compact.md and continue from its next
   share it.
 - The agent-update step is a normal prompt. Its result depends on the model.
   Check `Current State.md` after it runs.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | memory |
+| Tools | none |
+| Commands | `/save` |
+| Hooks | `session_compact` |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_SAVE_VAULT`, `PI_KIT_SAVE_PROJECT`, `PI_KIT_SAVE_DIR`, `PI_KIT_SAVE_ON_COMPACT`, `PI_KIT_SAVE_TIMEOUT_MS`, `PI_KIT_SAVE_RESERVE_TOKENS` |
+| Tests | `tests/save-smoke.ts` |
+<!-- /generated:interface -->

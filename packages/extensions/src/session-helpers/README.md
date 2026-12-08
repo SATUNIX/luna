@@ -96,3 +96,23 @@ settings); `context-sieve` does not compact anything — it assembles injected c
   the settings entries that register them are.
 - A rollback cannot un-write settings pi itself saved in the middle of a switch (a concurrent settings
   change in another window); the switch is short and runs with the agent idle, but it is not a lock.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | ui |
+| Tools | none |
+| Commands | `/clear`, `/profile`, `/loadout`, `/compaction`, `/packages` |
+| Hooks | `session_start`, `model_select`, `before_agent_start`, `session_shutdown` |
+| Provides | compaction |
+| Consumes | remote-mirror (when absent: hide), mounts (when absent: hide) |
+| Protection | every-install |
+| Environment | `PI_KIT_NODE`, `PI_KIT_ROOT`, `PI_KIT_AUTO_PROFILE`, `PI_KIT_LEAN_CTX` |
+| Tests | `tests/compaction-state-smoke.ts`, `tests/profile-command-smoke.ts`, `tests/profile-transaction-smoke.ts`, `tests/session-commands-smoke.ts` |
+<!-- /generated:interface -->

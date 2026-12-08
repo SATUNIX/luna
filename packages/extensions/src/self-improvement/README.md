@@ -37,3 +37,23 @@ It never calls a model and never commits.
 
 None. Applying always needs `/improve arm`; there is no environment variable that applies a
 proposal.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | execution |
+| Tools | none |
+| Commands | `/improve` |
+| Hooks | none |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | none |
+| Tests | `tests/self-improvement-smoke.ts` |
+<!-- /generated:interface -->

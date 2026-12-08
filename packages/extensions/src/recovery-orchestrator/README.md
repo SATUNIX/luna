@@ -63,3 +63,23 @@ Nothing pins the three limits below; they describe what the code has no path to 
   pins the default).
 
 Ships in `long-horizon` and `self-improving` (the recovery-heavy tiers).
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | workflow |
+| Tools | none |
+| Commands | none |
+| Hooks | `session_start`, `session_shutdown`, `input`, `turn_end` |
+| Provides | none |
+| Consumes | effort (when absent: hide), context (required) |
+| Protection | none |
+| Environment | `PI_KIT_RECOVERY_MAX_ATTEMPTS`, `PI_KIT_RECOVERY_SCOUTS` |
+| Tests | none |
+<!-- /generated:interface -->

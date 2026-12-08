@@ -90,3 +90,23 @@ projects without `scripts.verify`. It does not start a reviewer.
 | `PI_KIT_VERIFY_REVIEW_MODEL` | current model | Model for the reviewer, as `provider/id`. |
 | `PI_KIT_VERIFY_REVIEW_TIMEOUT_MS` | `900000` | Reviewer timeout. |
 | `PI_KIT_VERIFY_ON_TURN` | `0` | `1` runs the check command after edits. |
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | execution |
+| Tools | `verify_completion` (delegation) |
+| Commands | `/verify` |
+| Hooks | `session_start`, `input`, `tool_result`, `turn_end` |
+| Provides | none |
+| Consumes | delegation (when absent: refuse), effort (when absent: hide) |
+| Protection | none |
+| Environment | `PI_KIT_VERIFY_ON_TURN`, `PI_KIT_VERIFY_CMD`, `PI_KIT_VERIFY_REVIEW`, `PI_KIT_VERIFY_REVIEW_MODEL`, `PI_KIT_VERIFY_REVIEW_TIMEOUT_MS`, `PI_KIT_VERIFY_PENDING_TTL_MS` |
+| Tests | none |
+<!-- /generated:interface -->

@@ -11,3 +11,23 @@ Pending requests live in `pending/` and answers in `resolved/`; both are removed
 Approval requests from workflow agents carry their run id and action hash; for those, the console applies a run-scoped broker (`run-broker.ts`): at most 2 open prompts per run, identical actions grouped under one prompt, denials that stick for the rest of the run, no run grant for high-risk actions, and a pause with a No-first resume question once more than 10 distinct actions are approved. See `docs/script-workflows.md` and `tests/firewall-workflow-approvals-smoke.ts`.
 
 An attended `ask_human` question waits while a workflow-run approval card is open, then asks with the time left; a timeout or turn abort while waiting answers nothing. The run broker can still open its two prompts per run, and child requests still wait behind them (`tests/firewall-overlay-queue-smoke.ts`).
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | ui |
+| Tools | `ask_human` (human_interaction) |
+| Commands | none |
+| Hooks | `session_start`, `session_shutdown` |
+| Provides | input-owner |
+| Consumes | workflow-control (when absent: refuse) |
+| Protection | none |
+| Environment | `PI_KIT_HUMAN_CONSOLE_DIR` |
+| Tests | `tests/human-console-auth-smoke.ts`, `tests/human-console-broker-smoke.ts` |
+<!-- /generated:interface -->

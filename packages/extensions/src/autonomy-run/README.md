@@ -67,3 +67,23 @@ runner (`packages/core/pack-check.ts` forbids it), so under npm delivery `/auton
 not installed.
 
 Ships in the `long-horizon` profile only.
+
+<!-- generated:interface -->
+## Interface
+
+Generated from `extension.json` by `npm run catalog`; edit the manifest, not this table. The buses are
+described in `docs/system/icd/`.
+
+| | |
+|---|---|
+| Status | beta |
+| Category | workflow |
+| Tools | none |
+| Commands | `/autonomy` |
+| Hooks | `session_start`, `session_shutdown` |
+| Provides | none |
+| Consumes | none |
+| Protection | none |
+| Environment | `PI_KIT_NODE`, `PI_AUTONOMY_CLI`, `PI_AUTONOMY_HOME`, `PI_AUTONOMY_GATE_SLOTS` |
+| Tests | `tests/autonomy-command-smoke.ts` |
+<!-- /generated:interface -->

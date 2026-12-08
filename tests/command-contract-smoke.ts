@@ -104,6 +104,19 @@ function testManifestDriftIsReported() {
   assert.deepEqual(codes(extra), ["manifest-drift"], "a command declared but not registered must be reported");
 }
 
+function testNameGrammar() {
+  const ext = (commands: string[], aliasDescriptions: { command: string; description: string }[] = []) =>
+    input({ extensions: [{ label: "first-party/alpha", name: "alpha", manifestCommands: commands, codeCommands: commands, aliasDescriptions }] });
+  assert.deepEqual(codes(commandContractProblems(ext(["effort", "plan-mode", "a1-b2"]))), [], "lower-case words joined by hyphens pass");
+  for (const bad of ["scope:status", "Effort", "snake_case", "trailing-", "double--hyphen", "9lives"]) {
+    assert.deepEqual(codes(commandContractProblems(ext([bad]))), ["bad-name"], `${bad} is refused`);
+  }
+  const alias = ext(["scope-status", "scope:status"], [{ command: "scope:status", description: "Alias of /scope-status. Deprecated." }]);
+  assert.deepEqual(codes(commandContractProblems(alias)), [], "a deprecated alias is the one exemption");
+  const fake = ext(["scope:status"], [{ command: "scope:status", description: "Shows the scope" }]);
+  assert.deepEqual(codes(commandContractProblems(fake)), ["bad-name"], "a description that is not an alias description exempts nothing");
+}
+
 function testRegisteredCommandsInSource() {
   const src = `
     pi.registerCommand("one", { description: "a" });
@@ -325,6 +338,7 @@ const tests: Array<[name: string, fn: () => void]> = [
   ["an alias target must be a registered command, prompt template or built-in", testAliasTargetIsReported],
   ["a non-alias description is not alias-checked", testNonAliasDescriptionIsNotFlagged],
   ["aliasDeclarationsInSource reads own descriptions only", testAliasDeclarationsInSource],
+  ["a name outside the grammar is refused unless it is a deprecated alias", testNameGrammar],
   ["registeredCommandsInSource collects literal names only", testRegisteredCommandsInSource],
   ["every prompt template carries a description", testPromptDescriptions],
   ["the checkout satisfies the command contract", testCheckoutHasNoContractProblems],

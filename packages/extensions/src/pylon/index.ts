@@ -173,6 +173,11 @@ export default function pylon(pi: ExtensionAPI): void {
         say(ctx, mountLines(agentDir(), loadProblems).join("\n"), "info");
         return;
       }
+      const refused = readLedger(agentDir()).problem;
+      if (refused !== undefined && (action === "approve" || action === "remove")) {
+        say(ctx, `mount: ${refused}. Nothing was changed. Move that file aside to start an empty ledger, then approve again what you still trust.`, "error");
+        return;
+      }
       if (action === "approve" && target !== undefined && rest.length === 0) {
         await approve(target, ctx);
         return;

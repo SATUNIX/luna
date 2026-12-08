@@ -84,6 +84,4 @@ nav:
       - Install Reference: INSTALL.md
       - Extension Catalogue: EXTENSIONS.md
       - Architecture: ARCHITECTURE.md
-      - Modularity: MODULARITY.md
-      - Writing Extensions: WRITING_EXTENSIONS.md
       - LM Studio: LMSTUDIO.md

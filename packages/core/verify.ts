@@ -680,11 +680,11 @@ if (fs.existsSync(sourcesPath)) {
           fail(`skill ${name}/SKILL.md has unrecognized category "${category}" — must be one of: ${[...KNOWN_SKILL_CATEGORIES].join(", ")}`);
         }
         // Trigger-shape lint: descriptions must be "what + when" (kit standard, see
-        // docs/WRITING_EXTENSIONS.md "Writing skills"), not a bare purpose
+        // docs/building-extensions.md "Writing skills"), not a bare purpose
         // statement — otherwise the model has nothing to match against for discovery.
         const description = /\n?description:\s*(.+)/.exec(fm)?.[1];
         if (description !== undefined && !/\buse\b/i.test(description)) {
-          fail(`skill ${name}/SKILL.md description lacks a "Use ..." trigger clause (kit standard: "what + when", see docs/WRITING_EXTENSIONS.md "Writing skills")`);
+          fail(`skill ${name}/SKILL.md description lacks a "Use ..." trigger clause (kit standard: "what + when", see docs/building-extensions.md "Writing skills")`);
         }
       }
     }

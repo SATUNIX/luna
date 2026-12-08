@@ -32,9 +32,12 @@ describes. Commands are for the operator: the model cannot call them.
 | `/console` | `web-console` | Start/stop the bundled Pi Console web UI. Usage: /console [start\|stop\|status\|open]. | [web-console](web-console.md) |
 | `/effort` | `effort` | Choose how deep and broad the agent works and how much it delegates: `/effort` (picker), `/effort <minimal\|focused\|standard\|thorough\|exhaustive \| E1..E5>`, `/effort status`, `/effort reset`, `/effort memento [status\|on\|off] [provider/model]` (per-model Memento opt-in, off by default), `/effort ultracode [--size N] [--budget N\|none] \| off` (alias uc, or e5 --standing: E5 plus standing workflow mode). Independent of thinking level, profile and permissions. | [effort](effort.md) |
 | `/engagement` | `conductor` | Manage engagement lifecycle: /engagement start \| status \| phase <name> | [security](security.md) |
-| `/engagement:actions` | `engagement-governance` | Show where action approvals are audited | [security](security.md) |
-| `/engagement:reload-policy` | `engagement-governance` | Reload engagement policy metadata and scope/ROE files from disk immediately | [security](security.md) |
-| `/engagement:status` | `engagement-governance` | Show engagement data-root and governance status | [security](security.md) |
+| `/engagement-actions` | `engagement-governance` | Show where action approvals are audited | [security](security.md) |
+| `/engagement-reload-policy` | `engagement-governance` | Reload engagement policy metadata and scope/ROE files from disk immediately | [security](security.md) |
+| `/engagement-status` | `engagement-governance` | Show engagement data-root and governance status | [security](security.md) |
+| `/engagement:actions` | `engagement-governance` | Alias of /engagement-actions. Deprecated: this name will be removed. | `packages/extensions/src/engagement-governance/README.md` |
+| `/engagement:reload-policy` | `engagement-governance` | Alias of /engagement-reload-policy. Deprecated: this name will be removed. | `packages/extensions/src/engagement-governance/README.md` |
+| `/engagement:status` | `engagement-governance` | Alias of /engagement-status. Deprecated: this name will be removed. | [profiles](profiles.md) |
 | `/firewall` | `tool-firewall` | Tool firewall: /firewall [status \| list \| revoke <id>\|session\|workspace\|all\|host:<name> \| reload]. Lists remembered approvals with their scope and revokes them. | [autonomy-gate](autonomy-gate.md) |
 | `/footer` | `custom-footer` | Status bar: /footer default\|light\|heavy, /footer on\|off, /footer status (every detail the bar drops when narrow), /footer reload, /footer todos on\|off, /footer ascii on\|off, /footer cat on\|off, /footer config | [troubleshooting](troubleshooting.md) |
 | `/goal` | `goal-core` | Set or clear the mission goal: /goal <description> \| /goal clear \| /goal show | [control-center](control-center.md) |
@@ -50,7 +53,7 @@ describes. Commands are for the operator: the model cannot call them.
 | `/orchestrate-implement-review` | `orchestrator` | Delegate the full plan → implement → review loop: /orchestrate-implement-review <task> | [agent-orchestration](agent-orchestration.md) |
 | `/orchestrate-plan` | `orchestrator` | Delegate planning only, no changes: /orchestrate-plan <task> | [agent-orchestration](agent-orchestration.md) |
 | `/packages` | `session-helpers` | Your own pi packages, outside the kit's reviewed companions: `/packages search [words]`, `/packages review <name>[@version]`, `/packages add <name>[@version]` and `/packages remove <name>` (show the review and the terminal command that asks you, pins the exact version and integrity, installs with scripts off; nothing changes from here), `/packages list`. | [control-center](control-center.md) |
-| `/plan` | `plan-mode` | Toggle plan mode (read-only exploration) | — |
+| `/plan` | `plan-mode` | Toggle plan mode (read-only exploration) | `packages/extensions/third_party/plan-mode/README.md` |
 | `/profile` | `session-helpers` | Switch the Luna profile in place, all-or-nothing: `/profile` picker, `/profile <name>`, `/profile status` (effective configuration), `/profile list`, `/profile create <name> <base\|blank>` (your own profile in pi-kit/profiles/). Rewrites the kit's settings entry (keeping overrides.json customisations), verifies the result, rolls back on any failure, then reloads - no restart. | [profiles](profiles.md) |
 | `/remember` | `memory-vault` | Save a memory: /remember <text>. Prefix with 'global:' for a memory that applies in every project. | [memory](memory.md) |
 | `/remote` | `remote-control` | Drive this pi from the pi remote Android app: share this session, link phones, manage the host | [remote-control](remote-control.md) |
@@ -63,7 +66,7 @@ describes. Commands are for the operator: the model cannot call them.
 | `/tips` | `custom-footer` | Show or hide usage tips while the agent works: /tips on\|off | [control-center](control-center.md) |
 | `/todos` | `todo` | Show this session's todo list and its file path | [control-center](control-center.md) |
 | `/trace` | `trace-ledger` | Summarize the action ledger (.pi/trace.jsonl): call counts, errors, and repeated reads. | [efficiency-and-loops](efficiency-and-loops.md) |
-| `/trigger-compact` | `trigger-compact` | Trigger compaction immediately, optionally with custom instructions | — |
+| `/trigger-compact` | `trigger-compact` | Trigger compaction immediately, optionally with custom instructions | `packages/extensions/third_party/trigger-compact/README.md` |
 | `/undo` | `git-checkpoint` | Put the working tree back to the latest checkpoint (or /undo <n>), showing what changes first | [profiles](profiles.md) |
 | `/update` | `kit-update` | Check for and apply updates to pi, Luna (on its latest/next/trunk channel, from git or npm) and linked packages: `/update`, `/update status`, `/update all\|kit\|pi\|packages`, `/update kit latest\|next\|trunk` (a local checkout), `/update channel <latest\|next\|trunk\|X.Y.Z>`. | [updates](updates.md) |
 | `/usage` | `trace-ledger` | Where this session's tokens and money went: by model, child and tool, cache hit rate, the largest results. | [status-bar-and-costs](status-bar-and-costs.md) |

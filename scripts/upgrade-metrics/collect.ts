@@ -227,7 +227,7 @@ function docDrift(exts: readonly Extension[]): Json {
   }
   const unique = [...new Set(findings)];
   const dupes: string[] = [];
-  const authoring = ["docs/WRITING_EXTENSIONS.md", "docs/building-extensions.md"].filter((f) => fs.existsSync(path.join(ROOT, f)));
+  const authoring = ["docs/building-extensions.md"].filter((f) => fs.existsSync(path.join(ROOT, f)));
   if (authoring.length > 1) dupes.push(`${authoring.join(" and ")} both describe how to write an extension`);
   return {
     how: "documents under docs/ and the root (history, plans and upgrade notes excluded) that name a profile or an extension directory that does not exist, plus authoring guides that cover the same ground",

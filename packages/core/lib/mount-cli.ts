@@ -124,6 +124,12 @@ export async function runMountCli(command: string, argv: readonly string[], opti
     console.error(USAGE);
     return 2;
   }
+  // A ledger that is refused is never rewritten: the operator moves it aside and decides what to approve again.
+  const refused = readLedger(agentDir).problem;
+  if (refused !== undefined && (command === "mount" || command === "unmount")) {
+    console.error(`luna ${command}: ${refused}. Nothing was changed. Move that file aside to start an empty ledger, then mount again what you still trust.`);
+    return 1;
+  }
   if (command === "mount") return mount(target, agentDir, options.ask ?? askAtTerminal);
   if (command === "unmount") {
     const removed = removeMount(agentDir, target);

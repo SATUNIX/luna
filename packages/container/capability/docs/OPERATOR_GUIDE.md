@@ -88,8 +88,8 @@ Useful Pi commands:
 /mcp
 /mcp setup
 /footer status
-/engagement:status
-/engagement:actions
+/engagement-status
+/engagement-actions
 /model
 /compact
 ```

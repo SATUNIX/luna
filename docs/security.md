@@ -99,7 +99,7 @@ engagement's lifecycle:
 | `/engagement status` | Prints the lifecycle phase, when it started, the history length, the recursion budget and whether verification gates the next phase. |
 | `/engagement phase <name>` | Moves the phase forward (never back) when verification allows it. |
 
-`/engagement status` is the lifecycle; `/engagement:status` below is the governance gate's data root and
+`/engagement status` is the lifecycle; `/engagement-status` below is the governance gate's data root and
 scope check. They report different things and neither replaces the other
 (`tests/conductor-engagement-smoke.ts` pins `/engagement`).
 
@@ -107,9 +107,9 @@ scope check. They report different things and neither replaces the other
 
 | Command | What it does |
 |---|---|
-| `/engagement:status` | Creates the data directories if they are missing, then prints the engagement data root (`PENTEST_DATA_ROOT`, default `.pi/engagement` in the working directory) and any scope or rules-of-engagement errors (`scope_errors=none` when both files are valid). |
-| `/engagement:actions` | Prints the path of the audit log that records every action-card approval (`<data root>/audit/audit.jsonl`). |
-| `/engagement:reload-policy` | Clears the cached policy metadata and scope and rules of engagement, so the next action reads `engagement/scope.yaml`, `engagement/roe.yaml` and the tool policy from disk again: an edited engagement takes effect without a restart. |
+| `/engagement-status` | Creates the data directories if they are missing, then prints the engagement data root (`PENTEST_DATA_ROOT`, default `.pi/engagement` in the working directory) and any scope or rules-of-engagement errors (`scope_errors=none` when both files are valid). |
+| `/engagement-actions` | Prints the path of the audit log that records every action-card approval (`<data root>/audit/audit.jsonl`). |
+| `/engagement-reload-policy` | Clears the cached policy metadata and scope and rules of engagement, so the next action reads `engagement/scope.yaml`, `engagement/roe.yaml` and the tool policy from disk again: an edited engagement takes effect without a restart. |
 
 An engagement whose audit chain is still under the old `.pi/pentest` data root keeps using it (with a
 notice at session start) until that directory is moved to `.pi/engagement`; both roots are protected paths

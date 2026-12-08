@@ -276,6 +276,10 @@ export default function (${facadeType}): void {
     await s.start();
     assert.deepEqual([...s.pi.tools.keys()], ["mount_propose"]);
     assert.ok(s.notes.some((note) => note.message.includes("does not match its own bytes; no mount is loaded")));
+    // A refused ledger is not rewritten by /mount remove either.
+    const edited = fs.readFileSync(ledgerPath(world.agent), "utf8");
+    assert.match(await s.command("remove weather"), /does not match its own bytes; no mount is loaded\. Nothing was changed/);
+    assert.equal(fs.readFileSync(ledgerPath(world.agent), "utf8"), edited);
     fs.writeFileSync(ledgerPath(world.agent), ledger);
 
     // The agent cannot write the ledger with its file tools: protected-paths refuses the path.

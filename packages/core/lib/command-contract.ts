@@ -1,12 +1,14 @@
 /**
  * The slash-command contract, checked by `npm run verify`.
  *
- * Four failure modes, all of which existed before this check:
+ * These failure modes, all of which existed before this check:
  *   1. two extensions register the same command name (pi silently renames one to `name:1`);
  *   2. an extension command has the same name as a prompt template (the command shadows the
  *      template, which then can never run) or as a pi built-in (pi skips the extension command);
  *   3. an extension's `registers.commands` manifest list disagrees with the
- *      `pi.registerCommand(...)` calls in its code, so the manifest lies about what ships.
+ *      `pi.registerCommand(...)` calls in its code, so the manifest lies about what ships;
+ *   4. a name outside the one grammar (lower-case words joined by hyphens) that is not a
+ *      deprecated alias.
  *
  * The name set is derived from the manifest (normalised to bare names) and cross-checked against
  * the code, so a drift is reported rather than masked. `piBuiltinCommandNames()` supplies the
@@ -48,9 +50,12 @@ export interface CommandContractInput {
 }
 
 export interface CommandContractProblem {
-  code: "duplicate-command" | "shadows-prompt" | "shadows-builtin" | "manifest-drift" | "alias-target-missing";
+  code: "duplicate-command" | "shadows-prompt" | "shadows-builtin" | "manifest-drift" | "alias-target-missing" | "bad-name";
   message: string;
 }
+
+/** The grammar of a command name: lower-case words joined by hyphens. */
+export const COMMAND_NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 /** A command name as written in a manifest or prompt template, with any leading "/" removed. */
 export function bareCommandName(name: string): string {
@@ -124,6 +129,16 @@ export function commandContractProblems(input: CommandContractInput): CommandCon
           message: `${ext.label}: command "${alias.command}" says Alias of /${target}, but no command, prompt template or built-in named ${target} exists`,
         });
       }
+    }
+  }
+
+  // 5. One grammar for every name (docs/adr/0005-command-naming.md): lower-case words joined by
+  //    hyphens. The only exemption is a deprecated alias, recognised by its "Alias of /" description.
+  for (const ext of input.extensions) {
+    const aliases = new Set(ext.aliasDescriptions.filter((alias) => alias.description.startsWith("Alias of /")).map((alias) => bareCommandName(alias.command)));
+    for (const name of sortedUnique([...ext.manifestCommands, ...ext.codeCommands].map(bareCommandName))) {
+      if (COMMAND_NAME.test(name) || aliases.has(name)) continue;
+      problems.push({ code: "bad-name", message: `${ext.label}: command "${name}" is not lower-case words joined by hyphens. Rename it, and keep the old name only as an alias whose description starts "Alias of /<new name>"` });
     }
   }
 

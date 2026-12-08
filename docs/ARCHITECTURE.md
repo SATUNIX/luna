@@ -50,7 +50,7 @@ names within each profile.
 - `pack-check.ts` — checks the npm tarball; `publish-plan.ts` / `snapshot-version.ts` pick the npm version and dist-tag; `lockfile-check.ts` checks lockfile integrity
 - `verify.ts` — the static gate: schema + tsc + self-containment + collision + profile/manifest
   drift + stub quarantine + firewall policy + security parity + catalogue/matrix drift + docs
-  nav. **Every check has a worked failure example in `WRITING_EXTENSIONS.md`.**
+  nav. The messages of its main checks are listed in [Building Extensions](building-extensions.md#tests).
 - `registry.ts` / `skills-catalogue.ts` / `capability-matrix.ts` — generate the catalogues
 - `docs-nav-check.ts` — offline `mkdocs build --strict` stand-in; `check-mermaid.ts` — parses every Mermaid diagram
 - `check-all.ts` — runs every check the repository defines, and fails on a test file no script runs (`lib/wiring.ts`); `--shard=<i>/<n>` and `--jobs=<n>` split and parallelise the run; `--for-changed=<a,b>` prints the checks a diff implies (`lib/check-map.ts`; a changed test file or either side of a copy pair plans the script that runs it, and the table covers the named `.github/` CI policy files — workflows, expected settings, CODEOWNERS, zizmor and CodeQL config, Dependabot — plus the installer (including `smoke:clean-install`) and coverage entry scripts) without running any
@@ -61,8 +61,8 @@ names within each profile.
 - `lib/` — shared toolchain utilities
 
 Static checks (`verify`) + behavioural checks (`eval`, `test:security`) + docs checks
-(`smoke:docs`, `docs:check`) together form the release gate. See `WRITING_EXTENSIONS.md` for the
-full check list and `docs/roadmap.md` for the current plan. [Concepts](concepts.md) defines the
+(`smoke:docs`, `docs:check`) together form the release gate. See [Building Extensions](building-extensions.md#tests) for the
+main checks and `docs/roadmap.md` for the current plan. [Concepts](concepts.md) defines the
 tiers, layers and design rules the extensions follow.
 
 A CPU-bound smoke bound (for example "redact 200 KB in under 200 ms") uses the CPU-time guards

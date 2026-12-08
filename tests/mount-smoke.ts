@@ -286,6 +286,17 @@ async function cli(command: string, argv: string[], options: Parameters<typeof r
     assert.equal((await cli("promote", ["weather"], { agentDir: world.agent, kitRoot: world.root })).code, 1, "promotion needs a checkout");
     assert.equal((await cli("promote", ["nope"], { agentDir: world.agent, kitRoot: kit })).code, 1);
 
+    // A ledger that is refused is left exactly as it is: neither command rewrites it.
+    const good = fs.readFileSync(ledgerPath(world.agent), "utf8");
+    fs.writeFileSync(ledgerPath(world.agent), "{ broken", { mode: 0o600 });
+    for (const [command, arg] of [["unmount", "weather"], ["mount", file]] as const) {
+      const refused = await cli(command, [arg], { agentDir: world.agent, ask: () => Promise.resolve("weather") });
+      assert.equal(refused.code, 1);
+      assert.match(refused.err, new RegExp(`luna ${command}: .*is not JSON; no mount is loaded\\. Nothing was changed\\. Move that file aside`));
+      assert.equal(fs.readFileSync(ledgerPath(world.agent), "utf8"), "{ broken");
+    }
+    fs.writeFileSync(ledgerPath(world.agent), good, { mode: 0o600 });
+
     assert.equal((await cli("unmount", ["weather"], { agentDir: world.agent })).code, 0);
     assert.equal((await cli("unmount", ["weather"], { agentDir: world.agent })).code, 1);
     assert.equal((await cli("mounts", [], { agentDir: world.agent })).out, "No mounts.");

@@ -76,7 +76,7 @@ Each line names the check in `tests/mount-smoke.ts` or `tests/mount-redteam-smok
   `<id>.<tool>`, with a description that starts `[mounted module <id>]`. If any of a mount's names
   is taken, or pi cannot list its tools, nothing of that mount is registered. (Red team: "tools".)
 - **Every call asks you.** The firewall treats a mounted tool as a tool its policy does not name:
-  it asks under the shipped policy and in auto mode, is denied under a `strict` policy, and still
+  it asks under the shipped policy and in auto mode, is denied under the `strict` security level, and still
   asks under a policy that allows unknown tools. Nothing in the declaration can carry a decision.
   (Red team: "risk".)
 - **Child sessions get nothing.** In a child session `pylon` registers no tool and no command and
@@ -98,4 +98,6 @@ Each line names the check in `tests/mount-smoke.ts` or `tests/mount-redteam-smok
   describes an operator approval pinned to the hash; it is not built ([Future work](future-work.md)).
 - A mount adds tools only. It cannot add commands, event handlers, skills or prompts; a module
   that needs those is promoted into the kit with `luna promote` and reviewed as kit code.
+- A ledger that is refused is never repaired for you: `luna mount`, `luna unmount`, `/mount approve`
+  and `/mount remove` change nothing until you move the file aside (`tests/mount-smoke.ts`).
 - A mount removed from the ledger keeps its tool names registered, refusing to run, until pi restarts.

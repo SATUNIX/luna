@@ -538,6 +538,27 @@ async function testUnauditableAllowFailsClosed() {
   }
 }
 
+// The colon names are deprecated aliases of the hyphenated commands (ADR 0005).
+async function testColonAliasesWarnOnce() {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), "pi-kit-gov-alias-"));
+  await withCwd(workspace, async () => {
+    const pi = await loadGovernance(workspace);
+    const notes: { message: string; level: string }[] = [];
+    const ctx = { ui: { notify: (message: string, level: string) => void notes.push({ message, level }) } };
+    await pi.commands.get("engagement-actions").handler("", ctx);
+    assert.deepEqual(notes.map((n) => n.level), ["info"], "the new name runs without a warning");
+    assert.match(notes[0]?.message ?? "", /^Audit log: /);
+    await pi.commands.get("engagement:actions").handler("", ctx);
+    await pi.commands.get("engagement:actions").handler("", ctx);
+    assert.deepEqual(notes.slice(1).map((n) => n.level), ["warning", "info", "info"], "the alias warns once, then only runs");
+    assert.match(notes[1]?.message ?? "", /\/engagement:actions is deprecated; use \/engagement-actions/);
+    assert.equal(notes[2]?.message, notes[0]?.message, "the alias runs the same code");
+    for (const name of ["reload-policy", "status"]) {
+      assert.ok(pi.commands.has(`engagement-${name}`) && pi.commands.has(`engagement:${name}`), `${name} is registered under both names`);
+    }
+  });
+}
+
 const tests: Array<[string, () => Promise<void>]> = [
   ["no engagement configured allows direct tools by default", testNoEngagementAllowsDirectTools],
   ["first-party kit tools always exempt from MCP-only mode", testFirstPartyToolsAlwaysExempt],
@@ -550,6 +571,7 @@ const tests: Array<[string, () => Promise<void>]> = [
   ["env templates are not protected paths", testEnvTemplatesAreNotProtectedPaths],
   ["broker settles, and blocks the action, when the audit chain is corrupt", testBrokerResolvesWhenAuditFails],
   ["an unauditable allow fails closed; read-only tools stay available", testUnauditableAllowFailsClosed],
+  ["the hyphenated commands run, and each colon alias warns once and runs the same code", testColonAliasesWarnOnce],
   ["a held overlay defers the engagement approval and an abort blocks it", testApprovalWaitsForHeldInput],
   ["the scope and RoE answer is asked again after the hold and after the Yes", testScopeIsRecheckedAroundTheCard],
   ["workflow_status and workflow_control pass MCP-only mode; launching tools do not", testWorkflowControlToolsPassMcpOnly],

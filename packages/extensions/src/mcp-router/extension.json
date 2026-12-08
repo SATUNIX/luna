@@ -1,11 +1,10 @@
 {
   "$schema": "../../../core/schema/extension.schema.json",
   "name": "mcp-router",
-  "summary": "Stub: does not route MCP tool calls or provide failover between MCP server instances yet; session_start only reports it loaded as a stub and tool_call is a no-op.",
+  "summary": "Stub: does not route MCP tool calls or provide failover between MCP server instances; session_start only reports it loaded as a stub. docs/system/icd/mcp.md lists where Luna meets the Model Context Protocol today.",
   "category": "execution",
   "entry": "index.ts",
   "hooks": [
-    "tool_call",
     "session_start"
   ],
   "registers": {

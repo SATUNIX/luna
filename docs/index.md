@@ -21,7 +21,7 @@ Use this guide if you want to:
 - keep pi, Luna and linked packages up to date ([Updates](updates.md))
 - run long tasks unattended in a container ([Autonomous runs](autonomy.md))
 - read the status bar, or configure model pricing ([Status bar and costs](status-bar-and-costs.md))
-- build your own extension ([Writing extensions](WRITING_EXTENSIONS.md))
+- build your own extension ([Building extensions](building-extensions.md))
 
 ## Fast choices
 

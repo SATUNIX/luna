@@ -1009,32 +1009,40 @@ export default function engagementGovernance(pi: ExtensionAPI) {
     return auditOrBlock({ event: "tool_approved", toolName, capability, actionHash, approval_envelope: envelope, risk_class: riskClass, approval: "once" });
   });
 
-  pi.registerCommand("engagement:reload-policy", {
-    description: "Reload engagement policy metadata and scope/ROE files from disk immediately",
-    handler: async (_args, ctx) => {
-      cachedPolicy = null;
-      cachedScopeRoe = null;
-      policyMtime = 0;
-      scopeMtime = 0;
-      ctx.ui.notify("engagement-governance: policy metadata and scope/ROE cache cleared", "info");
-    },
-  });
+  // Commands are lower-case words joined by hyphens (docs/adr/0005-command-naming.md). The colon
+  // names these replaced stay as deprecated aliases: each runs the same code and says once per
+  // process what to type instead.
+  type Notify = Pick<ExtensionContext, "ui">;
+  const reloadPolicy = (ctx: Notify): void => {
+    cachedPolicy = null;
+    cachedScopeRoe = null;
+    policyMtime = 0;
+    scopeMtime = 0;
+    ctx.ui.notify("engagement-governance: policy metadata and scope/ROE cache cleared", "info");
+  };
+  const status = (ctx: Notify): void => {
+    ensureDirs();
+    const scope = getScopeRoe();
+    ctx.ui.notify(`Engagement data root: ${dataRoot()} scope_errors=${scope.errors.join(",") || "none"}`, "info");
+  };
+  const actions = (ctx: Notify): void => {
+    ctx.ui.notify(`Audit log: ${path.join(dataRoot(), "audit", "audit.jsonl")}`, "info");
+  };
+  const warned = new Set<string>();
+  const deprecated = (name: string, run: (ctx: Notify) => void) => async (_args: string, ctx: Notify): Promise<void> => {
+    if (!warned.has(name)) {
+      warned.add(name);
+      ctx.ui.notify(`engagement-governance: /engagement:${name} is deprecated; use /engagement-${name}`, "warning");
+    }
+    run(ctx);
+  };
 
-  pi.registerCommand("engagement:status", {
-    description: "Show engagement data-root and governance status",
-    handler: async (_args, ctx) => {
-      ensureDirs();
-      const scope = getScopeRoe();
-      ctx.ui.notify(`Engagement data root: ${dataRoot()} scope_errors=${scope.errors.join(",") || "none"}`, "info");
-    },
-  });
-
-  pi.registerCommand("engagement:actions", {
-    description: "Show where action approvals are audited",
-    handler: async (_args, ctx) => {
-      ctx.ui.notify(`Audit log: ${path.join(dataRoot(), "audit", "audit.jsonl")}`, "info");
-    },
-  });
+  pi.registerCommand("engagement-reload-policy", { description: "Reload engagement policy metadata and scope/ROE files from disk immediately", handler: async (_args, ctx) => reloadPolicy(ctx) });
+  pi.registerCommand("engagement-status", { description: "Show engagement data-root and governance status", handler: async (_args, ctx) => status(ctx) });
+  pi.registerCommand("engagement-actions", { description: "Show where action approvals are audited", handler: async (_args, ctx) => actions(ctx) });
+  pi.registerCommand("engagement:reload-policy", { description: "Alias of /engagement-reload-policy. Deprecated: this name will be removed.", handler: deprecated("reload-policy", reloadPolicy) });
+  pi.registerCommand("engagement:status", { description: "Alias of /engagement-status. Deprecated: this name will be removed.", handler: deprecated("status", status) });
+  pi.registerCommand("engagement:actions", { description: "Alias of /engagement-actions. Deprecated: this name will be removed.", handler: deprecated("actions", actions) });
 
   registerProtection("engagement-governance");
 }

@@ -119,7 +119,7 @@ function render(): string {
     "> Do not hand-edit; run `npm run catalog` after adding or recategorising a skill.",
     "",
     ...visibilitySentences(skills),
-    "[Writing skills](WRITING_EXTENSIONS.md#writing-skills) for the format and rationale.",
+    "[Writing skills](building-extensions.md#writing-skills) for the format and rationale.",
     "",
   ];
 

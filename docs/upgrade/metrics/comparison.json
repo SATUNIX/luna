@@ -1,0 +1,379 @@
+{
+  "status": "preliminary: structural metrics only; no agent task was run",
+  "before": {
+    "ref": "main",
+    "commit": "954e3ad6fb9d193b18a8876dc942f9d3361ebdcb",
+    "environment": {
+      "ref": "main",
+      "commit": "954e3ad6fb9d193b18a8876dc942f9d3361ebdcb",
+      "measuredBy": "d2948a4a3233fa4dff4e9269da1e14a2b798df82",
+      "repetitions": 1,
+      "model": null,
+      "taskMinutes": 20,
+      "node": "v24.22.3",
+      "npm": "11.19.1",
+      "git": "git version 2.43.0",
+      "platform": "linux 6.18.44-fc-v1362",
+      "cpus": 4,
+      "cpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "memoryGb": 16,
+      "startedAt": "2026-12-08T07:22:24.662Z"
+    }
+  },
+  "after": {
+    "ref": "claude/awesome-cerf-a32n0j",
+    "commit": "d2948a4a3233fa4dff4e9269da1e14a2b798df82",
+    "environment": {
+      "ref": "claude/awesome-cerf-a32n0j",
+      "commit": "d2948a4a3233fa4dff4e9269da1e14a2b798df82",
+      "measuredBy": "d2948a4a3233fa4dff4e9269da1e14a2b798df82",
+      "repetitions": 1,
+      "model": null,
+      "taskMinutes": 20,
+      "node": "v24.22.3",
+      "npm": "11.19.1",
+      "git": "git version 2.43.0",
+      "platform": "linux 6.18.44-fc-v1362",
+      "cpus": 4,
+      "cpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "memoryGb": 16,
+      "startedAt": "2026-12-08T07:26:02.221Z"
+    }
+  },
+  "structural": [
+    {
+      "key": "addTool.handEdits",
+      "label": "Hand edits to add a tool to a new module",
+      "better": "lower",
+      "before": 5,
+      "after": 3,
+      "change": -2,
+      "verdict": "better"
+    },
+    {
+      "key": "addTool.handEditedFilesOutsideModule",
+      "label": "Hand-edited files outside the module, same task",
+      "better": "lower",
+      "before": 3,
+      "after": 1,
+      "change": -2,
+      "verdict": "better"
+    },
+    {
+      "key": "addTool.commands",
+      "label": "Commands run, same task",
+      "better": "lower",
+      "before": 2,
+      "after": 2,
+      "change": 0,
+      "verdict": "none"
+    },
+    {
+      "key": "manifestFields.manifestFieldCount",
+      "label": "Manifest fields",
+      "better": "lower",
+      "before": 20,
+      "after": 16,
+      "change": -4,
+      "verdict": "better"
+    },
+    {
+      "key": "manifestFields.fieldsThatDriveNothing",
+      "label": "Manifest fields that drive nothing",
+      "better": "lower",
+      "before": 4,
+      "after": 0,
+      "change": -4,
+      "verdict": "better"
+    },
+    {
+      "key": "manifestFields.taxonomyCount",
+      "label": "Classification vocabularies",
+      "better": "lower",
+      "before": 4,
+      "after": 2,
+      "change": -2,
+      "verdict": "better"
+    },
+    {
+      "key": "manifestFields.extensionsMissingAClassification",
+      "label": "Modules missing a classification",
+      "better": "lower",
+      "before": 4,
+      "after": 0,
+      "change": -4,
+      "verdict": "better"
+    },
+    {
+      "key": "couplings.registries",
+      "label": "Shared registries reached by a key written in module code",
+      "better": "lower",
+      "before": 13,
+      "after": 11,
+      "change": -2,
+      "verdict": "better"
+    },
+    {
+      "key": "couplings.accessSites",
+      "label": "Places module code names a shared-registry key",
+      "better": "lower",
+      "before": 53,
+      "after": 21,
+      "change": -32,
+      "verdict": "better"
+    },
+    {
+      "key": "couplings.undeclaredAccessSites",
+      "label": "Of those, not covered by a declaration",
+      "better": "lower",
+      "before": 53,
+      "after": 8,
+      "change": -45,
+      "verdict": "better"
+    },
+    {
+      "key": "docDrift.driftCount",
+      "label": "Documentation claims that contradict the code",
+      "better": "lower",
+      "before": 1,
+      "after": 0,
+      "change": -1,
+      "verdict": "better"
+    },
+    {
+      "key": "names.commands",
+      "label": "Commands",
+      "better": "neither",
+      "before": 50,
+      "after": 55,
+      "change": 5,
+      "verdict": "none"
+    },
+    {
+      "key": "names.tools",
+      "label": "Tools",
+      "better": "neither",
+      "before": 39,
+      "after": 44,
+      "change": 5,
+      "verdict": "none"
+    },
+    {
+      "key": "sizes.extensions",
+      "label": "Modules",
+      "better": "neither",
+      "before": 53,
+      "after": 54,
+      "change": 1,
+      "verdict": "none"
+    },
+    {
+      "key": "sizes.total",
+      "label": "Lines of module code",
+      "better": "neither",
+      "before": 53397,
+      "after": 53622,
+      "change": 225,
+      "verdict": "none"
+    },
+    {
+      "key": "timings.verifyMs",
+      "label": "npm run verify, milliseconds",
+      "better": "lower",
+      "before": 13194,
+      "after": 62082,
+      "change": 48888,
+      "verdict": "worse"
+    },
+    {
+      "key": "timings.profileLoadMs.balanced",
+      "label": "pi start with the balanced profile, milliseconds",
+      "better": "lower",
+      "before": 4320,
+      "after": 2885,
+      "change": -1435,
+      "verdict": "better"
+    },
+    {
+      "key": "timings.profileSwitchMs.balanced",
+      "label": "Profile install (balanced), milliseconds",
+      "better": "lower",
+      "before": 418,
+      "after": 379,
+      "change": -39,
+      "verdict": "better"
+    }
+  ],
+  "tasks": [
+    {
+      "task": "add-tool",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    },
+    {
+      "task": "add-command",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    },
+    {
+      "task": "drop-from-profile",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    },
+    {
+      "task": "change-risk",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    },
+    {
+      "task": "fix-undeclared-tool",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    },
+    {
+      "task": "who-needs-effort",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    },
+    {
+      "task": "profile-difference",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    },
+    {
+      "task": "remove-module",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    },
+    {
+      "task": "optional-consumer",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    },
+    {
+      "task": "write-mount",
+      "before": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-applicable"
+      },
+      "after": {
+        "attempts": 0,
+        "passes": 0,
+        "medianSeconds": null,
+        "medianToolCalls": null,
+        "note": "not-run"
+      }
+    }
+  ]
+}

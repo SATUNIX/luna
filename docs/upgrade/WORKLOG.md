@@ -26,7 +26,7 @@ phase table, then "Next step".
 | 7 | Command naming, orphan decisions, doc merge, dead-code removal | done |
 | 8 | Conformance suite (`npm run conformance`) | done |
 | 9 | Document set (`docs/system/`), ICDs, operator manual, HTML diagrams | done |
-| A/B | `eval/ab/` kit, comparison report | pending |
+| A/B | `eval/ab/` kit, comparison report | done (structural only; no agent run) |
 | Review | Architecture and security reviews, `REVIEW.md`, `FINAL_REPORT.md` | pending |
 | 10 | Stretch: display-only callsigns | pending (only if all above is green) |
 
@@ -141,6 +141,12 @@ Phases 0 to 3 are done.
   `tests/conformance-smoke.ts` fails when a bus has no interface document or a diagram misses a
   bus or profile.
 
+- A/B kit: `eval/ab/` (`run.sh <ref> [repetitions]`, ten tasks, checks with a self-test, an
+  operator scoring sheet, `compare.ts`). Run on `main` and on this branch without a model:
+  `docs/upgrade/metrics/comparison.md` and `comparison.json` hold the structural metrics and are
+  labelled preliminary. No agent task has been run. `verify` takes about 62 seconds against 13
+  before, the cost of the conformance suite.
+
 ## Decisions
 
 | ADR | Decision |
@@ -168,6 +174,6 @@ scores and where the final call differs.
 
 ## Next step
 
-The A/B kit (`eval/ab/`: structural metrics on both refs, scripted tasks, operator checklist,
-`run.sh <ref>`), then the two independent reviews (`docs/upgrade/REVIEW.md`) and
-`docs/upgrade/FINAL_REPORT.md`. Optional phase 10 (display-only callsigns) comes last.
+The two independent reviews are running; write their verified findings to
+`docs/upgrade/REVIEW.md`, fix what they confirm, then write `docs/upgrade/FINAL_REPORT.md`.
+Optional phase 10 (display-only callsigns) is not started.

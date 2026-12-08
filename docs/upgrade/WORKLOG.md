@@ -21,7 +21,7 @@ phase table, then "Next step".
 | 2 | Ownership inversion: single-source manifest, generated artefacts, drift check | done |
 | 3 | Taxonomy collapse and the single protection field | done |
 | 4 | Declared buses, accessor, loadout checks, undeclared-access detector, memory tool names, `luna deps` | done |
-| 5 | Shipped-profile `extends`, `/loadout` | pending |
+| 5 | Shipped-profile `extends`, `/loadout` | done |
 | 6 | Pylon: mount, unmount, mounts, promote, staging, red-team suite | pending |
 | 7 | Command naming, orphan decisions, doc merge, dead-code removal | pending |
 | 8 | Conformance suite (`npm run conformance`) | pending |
@@ -96,6 +96,15 @@ Phases 0 to 3 are done.
   column, the `context` and `remote-mirror` rows, where the loadout check runs).
 - Full suite after phase 4: 239 of 242, the three known baseline failures only.
 
+- Phase 5: `engagement`, `long-horizon` and `self-improving` are authored in
+  `packages/kit/profile-sources/` as changes to `balanced` and flattened into the installed paths
+  by `packages/core/generate.ts`; `verify` fails on drift. The order gate failed for all three
+  (ADR 0008, amendments), so the authored form places modules after an anchor and reproduces the
+  existing order exactly: the golden profile test shows no difference from inheritance.
+  `/loadout` (session-helpers) and `luna loadout` render one screen from
+  `packages/core/shared/loadout.ts`. `tests/loadout-smoke.ts` pins resolution, generation, the
+  screen and both commands.
+
 ## Decisions
 
 | ADR | Decision |
@@ -119,10 +128,8 @@ scores and where the final call differs.
 
 ## Next step
 
-Phase 5 (ADR 0008). The order-gate spike is done and failed for all three child profiles: resolving
-them as "balanced minus removals plus additions" flips handler order on `tool_call` and `input`
-(for example `engagement-governance` would run after seven modules it now precedes). So the
-authored form states where each group goes (`place: [{ after, ids }]`), which reproduces today's
-order exactly; record that in ADR 0008 as an amendment. Then: authored sources in
-`packages/kit/profile-sources/`, the flattening step in `packages/core/generate.ts` with the drift
-check, `extends` kept in the flat file, `/loadout` and `luna loadout`, tests, docs.
+Phase 6 (ADR 0001, ADR 0002): first close the protections-registry squat with a hostile-writer
+test, then the pylon: `luna mount <path>`, `unmount <id>`, `mounts`, `promote <id>`, the ledger
+`<agent dir>/pi-kit/mounts.json`, the approved copy that is what loads, namespaced tools, the
+stricter-only firewall overlay, no propagation to children, the staging directory for
+agent-authored code, and the red-team suite.

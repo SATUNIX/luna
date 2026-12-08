@@ -30,7 +30,10 @@ Keep the extension self-contained. Runtime code may import Node built-ins and de
 A new extension ships in no profile. To include it in a profile (for example `lite`), add its
 stable extension name to the profile's `include` list in `packages/kit/profiles/<profile>.json`.
 That one line is the whole change: the manifest does not restate its profiles, and the catalogue
-reads membership from the profile files (`tests/profile-protections-smoke.ts`). Then check:
+reads membership from the profile files (`tests/profile-protections-smoke.ts`). A line added to
+`balanced` also reaches the profiles that extend it. To add a module to one of those alone, add a
+`place` entry to its source in `packages/kit/profile-sources/` and run `npm run catalog`
+([Profiles that extend another](profiles.md#profiles-that-extend-another)). Then check:
 
 ```sh
 npm run profile:check -- --profile lite

@@ -18,6 +18,13 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   is replaced by a required `bus:context@1`; `scripts/migrations/2026-12-declared-buses.ts`
   rewrites a manifest written the old way.
 
+- **Profiles that extend another.** `engagement`, `long-horizon` and `self-improving` are authored
+  in `packages/kit/profile-sources/` as changes to `balanced` (removals and placements) and
+  written flat by `npm run catalog`; the installed files hold the same module lists in the same
+  order as before. `/loadout` and `luna loadout [<profile>]` show on one screen the active
+  profile, the profile it extends, what it adds, removes and moves, your overrides and how the
+  live settings differ. See `docs/profiles.md`.
+
 ### Deprecated
 
 - **memory-local tool names.** `memory_store`, `memory_search`, `memory_delete` and `memory_stats`

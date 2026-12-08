@@ -21,6 +21,7 @@ import { transactionalSwitch, type SwitchOutcome } from "./profile-switch.ts";
 import { confirmLowering, securityFilePath, securityLowering } from "./security-guard.ts";
 import { KIT_PACKAGE_NAMES, isKitLocalPackageName, trustedMarkerKitRoot, type MarkerKitRoot } from "./shared/kit-source.ts";
 import { say, usageError } from "./shared/say.ts";
+import { loadoutLines, type LoadoutView } from "./shared/loadout.ts";
 import { appendFileSafe } from "./shared/safe-fs.ts";
 import { redact } from "./shared/redact.ts";
 import { nodeRuntime } from "./shared/node-runtime.ts";
@@ -970,6 +971,57 @@ async function keepSessionModel(pi: ExtensionAPI, event: unknown, ctx: Extension
   }
 }
 
+/**
+ * The profile in effect: what the settings load now, and the profile that matches it. "Current" is
+ * what is configured, not what the marker last recorded: the two drift when settings are edited by
+ * hand, and a stale marker made /profile refuse to re-apply a profile that was no longer in effect.
+ */
+function activeProfile(kitRoot: string, projectCwd: string, names: string[]): { marker: Marker; settingsFile: string; loaded: string[] | null; match: ReturnType<typeof matchProfile> | { exact: undefined; closest: string | undefined; distance: number }; current: string | null; currentLabel: string; projectScoped: boolean } {
+  const marker = readMarker(projectCwd);
+  // The project settings entry is authoritative for scope, like kit-update's
+  // isProjectScoped: in the inconsistent state (project entry, no project marker) the
+  // global marker would otherwise make /profile re-register globally from the kit root.
+  const projectSettingsFile = path.join(projectCwd, ".pi", "settings.json");
+  const projectScoped = marker.scope === "project" || projectKitEntry(projectSettingsFile, kitRoot);
+  const settingsFile = projectScoped ? projectSettingsFile : path.join(agentDir(), "settings.json");
+  const loaded = loadedKitExtensions(settingsFile, kitRoot);
+  const match = loaded ? matchProfile(kitRoot, loaded, names, marker.profile) : { exact: undefined, closest: marker.profile, distance: 0 };
+  // With no readable kit entry (missing or unfiltered) the marker is the only record.
+  const current = match.exact ?? (loaded ? null : marker.profile ?? null);
+  const currentLabel = current ?? (loaded ? `custom (closest: ${match.closest ?? "?"}, ${match.distance} difference${match.distance === 1 ? "" : "s"})` : `${marker.profile ?? "unknown"} (unfiltered package)`);
+  return { marker, settingsFile, loaded, match, current, currentLabel, projectScoped };
+}
+
+/** What `/loadout` shows for `name` (a shipped profile or one of the operator's), or why it cannot. */
+function loadoutView(kitRoot: string, name: string, label: string, loaded: string[] | null, loadedFrom: string): LoadoutView | string {
+  const overrides = readOverrides();
+  const found = profileDefinition(kitRoot, name);
+  if (found === null) return { profile: label, overrides, loaded, loadedFrom };
+  if (!("def" in found)) return `loadout: the profile "${name}" is refused: ${found.problems.join("; ")}`;
+  const names = (value: unknown): string[] => (Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : []);
+  // A shipped profile names its parent in `extends`; one of the operator's names its base there.
+  const own = found.user ? readJsonFile(path.join(userProfilesDir(agentDir()), `${name}.json`)) : found.def;
+  const parentName = prop(own, "extends");
+  const parent = typeof parentName === "string" && shippedProfileNames(kitRoot).includes(parentName) ? profileDefinition(kitRoot, parentName) : null;
+  const firewall = prop(found.def, "firewall");
+  const mode = prop(firewall, "mode");
+  const policy = prop(firewall, "policy");
+  const level = prop(found.def, "securityLevel");
+  const omits = prop(found.def, "omits");
+  return {
+    profile: found.user ? `${label} (yours)` : label,
+    include: names(prop(found.def, "include")),
+    ...(typeof parentName === "string" && parent && "def" in parent ? { parent: { name: parentName, include: names(prop(parent.def, "include")) } } : {}),
+    ...(typeof level === "string" ? { securityLevel: level } : {}),
+    ...(typeof mode === "string" && typeof policy === "string" ? { firewall: `${mode} approvals, ${policy} policy` } : {}),
+    omits: isRecord(omits) ? Object.keys(omits) : [],
+    external: names(prop(found.def, "include")).filter((id) => !isKitExtension(kitRoot, id)),
+    overrides,
+    loaded,
+    loadedFrom,
+  };
+}
+
 export default function (pi: ExtensionAPI) {
   pi.on("session_start", async (event: unknown, ctx: ExtensionContext) => {
     await keepSessionModel(pi, event, ctx);
@@ -1147,6 +1199,36 @@ export default function (pi: ExtensionAPI) {
     },
   });
 
+  pi.registerCommand("loadout", {
+    description: "Show on one screen what is loaded and why: the active profile, the profile it extends with what it adds, removes and moves, your overrides, and how the live settings differ. `/loadout <profile>` shows another profile without switching to it.",
+    getArgumentCompletions: (prefix: string) => {
+      const kitRoot = findKitRoot();
+      const names = kitRoot ? listProfiles(kitRoot).map((p) => p.name) : [];
+      return names.filter((v) => v.startsWith(prefix.trim())).map((v) => ({ value: v, label: v }));
+    },
+    handler: async (args, ctx) => {
+      const kitRoot = findKitRoot(ctx.cwd ?? process.cwd(), (message) => say(ctx, message, "warning"));
+      if (!kitRoot || !resolveKitLayout(kitRoot)) {
+        say(ctx, "loadout: could not locate the kit. Set PI_KIT_ROOT to the kit path, or reinstall it (docs/INSTALL.md)", "error");
+        return;
+      }
+      const names = listProfiles(kitRoot).map((p) => p.name);
+      const words = args.trim().split(/\s+/).filter(Boolean);
+      const [asked] = words;
+      if (words.length > 1 || (asked !== undefined && !names.includes(asked))) {
+        say(ctx, `loadout: usage: /loadout [${names.join("|")}]. Nothing was changed.`, "error");
+        return;
+      }
+      const active = activeProfile(kitRoot, ctx.cwd ?? process.cwd(), names);
+      const from = `from ${active.settingsFile}`;
+      // Another profile is shown as it would install; the live list belongs to the active one.
+      const view = asked !== undefined && asked !== active.current
+        ? loadoutView(kitRoot, asked, asked, null, `not the active profile; switch with /profile ${asked}`)
+        : loadoutView(kitRoot, active.current ?? active.match.closest ?? "", active.currentLabel, active.loaded, from);
+      say(ctx, typeof view === "string" ? view : loadoutLines(view).join("\n"), typeof view === "string" ? "error" : "info");
+    },
+  });
+
   pi.registerCommand("profile", {
     description:
       "Switch the Luna profile in place, all-or-nothing: `/profile` picker, `/profile <name>`, `/profile status` (effective configuration), `/profile list`, `/profile create <name> <base|blank>` (your own profile in pi-kit/profiles/). Rewrites the kit's settings entry (keeping overrides.json customisations), verifies the result, rolls back on any failure, then reloads - no restart.",
@@ -1170,21 +1252,7 @@ export default function (pi: ExtensionAPI) {
         return;
       }
       const projectCwd = c.cwd ?? process.cwd();
-      const marker = readMarker(projectCwd);
-      // The project settings entry is authoritative for scope, like kit-update's
-      // isProjectScoped: in the inconsistent state (project entry, no project marker) the
-      // global marker would otherwise make /profile re-register globally from the kit root.
-      const projectSettingsFile = path.join(projectCwd, ".pi", "settings.json");
-      const projectScoped = marker.scope === "project" || projectKitEntry(projectSettingsFile, kitRoot);
-      const settingsFile = projectScoped ? projectSettingsFile : path.join(agentDir(), "settings.json");
-      const loaded = loadedKitExtensions(settingsFile, kitRoot);
-      // "Current" is what is actually configured, not what the marker last recorded: the two
-      // drift when settings are edited by hand, and a stale marker made /profile refuse to
-      // re-apply a profile ("already on X") that was no longer in effect.
-      const match = loaded ? matchProfile(kitRoot, loaded, profiles.map((p) => p.name), marker.profile) : { exact: undefined, closest: marker.profile, distance: 0 };
-      // With no readable kit entry (missing or unfiltered) the marker is the only record.
-      const current = match.exact ?? (loaded ? null : marker.profile ?? null);
-      const currentLabel = current ?? (loaded ? `custom (closest: ${match.closest ?? "?"}, ${match.distance} difference${match.distance === 1 ? "" : "s"})` : `${marker.profile ?? "unknown"} (unfiltered package)`);
+      const { marker, settingsFile, loaded, match, current, currentLabel, projectScoped } = activeProfile(kitRoot, projectCwd, profiles.map((p) => p.name));
       const requested = args.trim();
 
       const diffLabel = (name: string) => {

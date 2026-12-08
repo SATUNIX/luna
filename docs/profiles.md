@@ -32,7 +32,15 @@ Inside pi:
 /profile              pick from a list (shows what each would add or remove)
 /profile lite         switch directly
 /profile status       what is loaded, and how it differs from the closest profile
+/loadout              one screen: the active profile, the profile it extends, what it adds,
+                      removes and moves, your overrides, and how the live settings differ
+/loadout lite         the same for another profile, without switching to it
 ```
+
+`luna loadout [<profile>]` prints the same screen from a shell. There the "loaded now" line comes
+from the install marker (what the last install or switch applied), because only a running pi
+knows its live settings. `/loadout` and `luna loadout` change nothing
+(`tests/loadout-smoke.ts`).
 
 From a shell:
 
@@ -200,4 +208,42 @@ Profiles live in `packages/kit/profiles/<name>.json`:
 | `memento` | `true` lets a model be opted in to Memento mode under this profile |
 | `pinnedCommands` | Slash commands the control-center command menu pins because the profile is defined by them |
 
-`npm run verify` cross-checks every extension's `profiles` field against these files.
+| `extends` | The shipped profile this one's `include` was resolved from (see below). Informational in the installed file |
+| `omits` | Locked protections the profile leaves out, each with the reason |
+
+### Profiles that extend another
+
+`engagement`, `long-horizon` and `self-improving` extend `balanced`; `balanced` and `lite` extend
+nothing. Only the module list is inherited: every profile states its own `securityLevel` and
+`firewall`, so nothing about the gate can be weakened by leaving it out.
+
+A profile that extends another is authored in `packages/kit/profile-sources/<name>.json`, and
+`npm run catalog` writes the flat `packages/kit/profiles/<name>.json` from it. The installed file
+is therefore what it always was, and the installer, `/profile` and your own profiles read it
+unchanged. `npm run verify` fails when a flat file differs from what its source generates. Edit
+the source, never the flat file.
+
+```json
+{
+  "name": "engagement",
+  "extends": "balanced",
+  "include": {
+    "remove": ["secret-guard", "remote-control"],
+    "place": [
+      { "after": "human-console", "ids": ["engagement-governance"] },
+      { "after": "orchestrator", "ids": ["conductor"] }
+    ]
+  }
+}
+```
+
+`remove` drops modules from the parent's list. Each `place` entry puts `ids`, in that order,
+directly after `after`; an id the parent already loads moves there. Positions are stated because
+load order decides which module's handler runs first. A module added to `balanced` reaches the
+three profiles that extend it with no further edit, in the position it has in `balanced`.
+Inheritance is one level: a profile may extend only a profile that extends nothing. A removal the
+parent does not load, an anchor that is not in the list, an id placed twice, and `tool-firewall`
+after `engagement-governance` are each refused (`tests/loadout-smoke.ts`).
+
+Your own profiles (above) use the same word for the same idea, with `extensions.add` and
+`extensions.remove` instead of placements.

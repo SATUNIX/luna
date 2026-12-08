@@ -18,6 +18,7 @@
     "commands": [
       "clear",
       "profile",
+      "loadout",
       "compaction",
       "packages"
     ]
@@ -31,6 +32,7 @@
   "shared": [
     "bus.ts",
     "kit-source.ts",
+    "loadout.ts",
     "node-runtime.ts",
     "profile-names.ts",
     "protections.ts",

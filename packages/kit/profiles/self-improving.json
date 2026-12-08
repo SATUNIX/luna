@@ -2,28 +2,94 @@
   "name": "self-improving",
   "description": "Full capability: every extension. Needs Docker for the memory MCP server and a second model for dual review. Experimental: includes extensions (skill-forge, self-improvement, memory-mem0, dual-review) that need external services and may change.",
   "securityLevel": "balanced",
-  "pinnedCommands": ["engagement", "improve", "review"],
-  "firewall": { "mode": "auto", "policy": "coding" },
+  "pinnedCommands": [
+    "engagement",
+    "improve",
+    "review"
+  ],
+  "firewall": {
+    "mode": "auto",
+    "policy": "coding"
+  },
   "experimental": true,
   "skills": {
-    "excludeCategories": ["engagement", "mcp-governance", "evidence-reporting", "maintainer"],
-    "exclude": ["engagement-conductor", "dynamic-agent-synthesis"]
+    "excludeCategories": [
+      "engagement",
+      "mcp-governance",
+      "evidence-reporting",
+      "maintainer"
+    ],
+    "exclude": [
+      "engagement-conductor",
+      "dynamic-agent-synthesis"
+    ]
   },
   "prompts": {
-    "exclude": ["golden-path-engagement", "engagement-action-card", "engagement-compact", "engagement-plan", "engagement-report-finding", "engagement-triage-burp", "engagement-verify-evidence", "mcp-action-review", "report-export-review", "tool-policy-onboarding", "hypothesis-lifecycle"]
+    "exclude": [
+      "golden-path-engagement",
+      "engagement-action-card",
+      "engagement-compact",
+      "engagement-plan",
+      "engagement-report-finding",
+      "engagement-triage-burp",
+      "engagement-verify-evidence",
+      "mcp-action-review",
+      "report-export-review",
+      "tool-policy-onboarding",
+      "hypothesis-lifecycle"
+    ]
   },
-  "omits": {"secret-guard":"secret-guard blocks every write to a path containing 'secret' or 'credentials', which breaks ordinary work in this profile; the tool firewall's classifier still treats credential-file reads as credential reads. Enable it with extensions.add in overrides.json. Self-improvement cycles edit the kit itself, including secret-guard's own source."},
+  "omits": {
+    "secret-guard": "secret-guard blocks every write to a path containing 'secret' or 'credentials', which breaks ordinary work in this profile; the tool firewall's classifier still treats credential-file reads as credential reads. Enable it with extensions.add in overrides.json. Self-improvement cycles edit the kit itself, including secret-guard's own source."
+  },
+  "extends": "balanced",
   "include": [
     "herdr",
-    "protected-paths", "tool-firewall", "human-console", "git-checkpoint",
-    "todo", "notify", "finish-reason-retry", "memory-vault", "skill-router",
-    "context-sieve", "guidelines", "spec-plan", "verify-gate",
-    "autonomous-loop", "trigger-compact", "session-helpers", "control-center", "kit-update", "effort", "delegation-guard", "compress", "save", "custom-footer", "web-console", "remote-control", "handoff", "trace-ledger", "tool-capture", "progress-guard", "recovery-orchestrator",
-    "goal-core", "task-graph", "subagent", "branch-lab", "conductor",
-    "verifier-board", "provider-router",
-    "memory-mem0", "dual-review", "dirty-repo-guard", "plan-mode",
-    "skill-forge", "self-improvement",
-    "caveman", "pi-readseek",
+    "protected-paths",
+    "tool-firewall",
+    "human-console",
+    "git-checkpoint",
+    "todo",
+    "notify",
+    "finish-reason-retry",
+    "memory-vault",
+    "skill-router",
+    "context-sieve",
+    "guidelines",
+    "spec-plan",
+    "verify-gate",
+    "autonomous-loop",
+    "trigger-compact",
+    "session-helpers",
+    "control-center",
+    "kit-update",
+    "effort",
+    "delegation-guard",
+    "compress",
+    "save",
+    "custom-footer",
+    "web-console",
+    "remote-control",
+    "handoff",
+    "trace-ledger",
+    "tool-capture",
+    "progress-guard",
+    "recovery-orchestrator",
+    "goal-core",
+    "task-graph",
+    "subagent",
+    "branch-lab",
+    "conductor",
+    "verifier-board",
+    "provider-router",
+    "memory-mem0",
+    "dual-review",
+    "dirty-repo-guard",
+    "plan-mode",
+    "skill-forge",
+    "self-improvement",
+    "caveman",
+    "pi-readseek",
     "orchestrator"
   ]
 }

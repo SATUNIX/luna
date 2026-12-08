@@ -19,6 +19,10 @@
  *                         (modules then carry it as a shared copy)
  *   bus accessor table    the marked block in packages/core/shared/bus.ts, from
  *                         packages/core/buses.json
+ *   inherited profiles    packages/kit/profiles/<name>.json for every authored
+ *                         packages/kit/profile-sources/<name>.json (a profile that extends
+ *                         another: its module list is resolved and written flat, so the
+ *                         installed file is what it always was)
  *
  *   node packages/core/generate.ts           write what differs
  *   node packages/core/generate.ts --check   exit 1 when anything differs, change nothing
@@ -30,6 +34,7 @@ import { isRecord, parseJson } from "./lib/guard.ts";
 import { loadModules, TOOL_RISKS, type Module } from "./lib/manifests.ts";
 import { FIRST_PARTY_DIR, POLICIES_DIR, PROFILES_DIR, WORKSPACE_ROOT } from "./lib/paths.ts";
 import { scriptTargets } from "./lib/wiring.ts";
+import { resolveInclude, type Placement } from "./shared/loadout.ts";
 
 const POLICY_BASE = path.join(FIRST_PARTY_DIR, "tool-firewall", "policy-base.json");
 const POLICY_OUT = path.join(FIRST_PARTY_DIR, "tool-firewall", "default-policy.json");
@@ -37,6 +42,7 @@ const POLICY_MIRROR = path.join(POLICIES_DIR, "default.json");
 const PACKAGE_JSON = path.join(WORKSPACE_ROOT, "package.json");
 const PROTECTIONS_OUT = path.join(WORKSPACE_ROOT, "packages", "core", "shared", "protections.ts");
 const BUS_ACCESSOR = path.join(WORKSPACE_ROOT, "packages", "core", "shared", "bus.ts");
+const PROFILE_SOURCES = path.join(WORKSPACE_ROOT, "packages", "kit", "profile-sources");
 const BUS_BLOCK_BEGIN = "// BEGIN GENERATED BUSES\n";
 const BUS_BLOCK_END = "// END GENERATED BUSES\n";
 
@@ -189,6 +195,76 @@ export function generatedBusAccessor(): string {
 
 export interface Generated { file: string; text: string }
 
+const strings = (value: unknown): string[] | null => (Array.isArray(value) && value.every((entry) => typeof entry === "string") ? value : null);
+
+/** The `include.place` of an authored profile, or null when it is not a list of `{ after, ids }`. */
+function placements(value: unknown): Placement[] | null {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) return null;
+  const out: Placement[] = [];
+  for (const entry of value) {
+    const ids = isRecord(entry) ? strings(entry.ids) : null;
+    if (!isRecord(entry) || typeof entry.after !== "string" || ids === null) return null;
+    out.push({ after: entry.after, ids });
+  }
+  return out;
+}
+
+/**
+ * The flat profile files the authored sources produce (docs/adr/0008-profile-inheritance.md).
+ * A source extends one profile that extends nothing, inherits only its module list, and states its
+ * own `securityLevel` and `firewall`. The flat file keeps `extends`, which is how `/loadout` and a
+ * reader of the installed file know where the list came from.
+ */
+export function generatedProfiles(sourcesDir: string = PROFILE_SOURCES, profilesDir: string = PROFILES_DIR): { files: Generated[]; problems: string[] } {
+  const files: Generated[] = [];
+  const problems: string[] = [];
+  const sources = fs.existsSync(sourcesDir) ? fs.readdirSync(sourcesDir).filter((file) => file.endsWith(".json")).sort() : [];
+  const sourceNames = new Set(sources.map((file) => file.slice(0, -".json".length)));
+  for (const file of sources) {
+    const where = rel(path.join(sourcesDir, file));
+    const name = file.slice(0, -".json".length);
+    const fail = (problem: string): void => { problems.push(`${where}: ${problem}`); };
+    let source: unknown;
+    try {
+      source = parseJson(fs.readFileSync(path.join(sourcesDir, file), "utf8"));
+    } catch (error) {
+      fail(`is not JSON (${error instanceof Error ? error.message : String(error)})`);
+      continue;
+    }
+    if (!isRecord(source) || typeof source.extends !== "string" || !isRecord(source.include)) {
+      fail('must be an object with "extends" (a profile name) and "include" ({ "remove": [...], "place": [{ "after", "ids" }] })');
+      continue;
+    }
+    if (source.name !== name) fail(`"name" must be "${name}", the file's name`);
+    for (const key of ["securityLevel", "firewall"]) if (source[key] === undefined) fail(`must state its own "${key}"; only the module list is inherited`);
+    const parentFile = path.join(profilesDir, `${source.extends}.json`);
+    if (sourceNames.has(source.extends) || !fs.existsSync(parentFile)) {
+      fail(`extends "${source.extends}", which ${sourceNames.has(source.extends) ? "itself extends a profile; inheritance is one level" : "is not a shipped profile"}`);
+      continue;
+    }
+    const parent: unknown = parseJson(fs.readFileSync(parentFile, "utf8"));
+    const parentInclude = isRecord(parent) ? strings(parent.include) : null;
+    const remove = source.include.remove === undefined ? [] : strings(source.include.remove);
+    const place = placements(source.include.place);
+    if (parentInclude === null || remove === null || place === null) {
+      fail(parentInclude === null ? `${rel(parentFile)} has no module list` : '"include.remove" must be a list of ids and "include.place" a list of { "after", "ids" }');
+      continue;
+    }
+    const resolved = resolveInclude(parentInclude, { remove, place });
+    for (const problem of resolved.problems) fail(problem);
+    files.push({ file: path.join(profilesDir, file), text: `${JSON.stringify({ ...source, include: resolved.include }, null, 2)}\n` });
+  }
+  // A flat file that says it extends something is an output: without a source it can only drift.
+  for (const file of fs.readdirSync(profilesDir).filter((entry) => entry.endsWith(".json"))) {
+    const flat: unknown = parseJson(fs.readFileSync(path.join(profilesDir, file), "utf8"));
+    if (isRecord(flat) && flat.extends !== undefined && !sourceNames.has(file.slice(0, -".json".length))) {
+      problems.push(`${rel(path.join(profilesDir, file))}: states "extends" but has no source in ${rel(sourcesDir)}; author it there, or delete the key`);
+    }
+  }
+  return { files, problems };
+}
+
 /** Every generated file whose content differs from what is on disk now. */
 export function pendingGeneration(): { pending: Generated[]; problems: string[] } {
   const modules = loadModules();
@@ -196,7 +272,10 @@ export function pendingGeneration(): { pending: Generated[]; problems: string[] 
   const policy = generatedPolicy(modules);
   const scripts = packageJsonWithTestScripts(modules);
   problems.push(...scripts.problems);
+  const profiles = generatedProfiles();
+  problems.push(...profiles.problems);
   const wanted: Generated[] = [
+    ...profiles.files,
     { file: POLICY_OUT, text: policy },
     { file: POLICY_MIRROR, text: policy },
     { file: PROTECTIONS_OUT, text: generatedProtections(modules) },
@@ -212,7 +291,7 @@ if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.reso
   const { pending, problems } = pendingGeneration();
   for (const problem of problems) console.error(`[generate] ${problem}`);
   for (const { file, text } of pending) {
-    if (check) console.error(`[generate] ${rel(file)} differs from what the manifests generate (run npm run catalog)`);
+    if (check) console.error(`[generate] ${rel(file)} differs from what its sources generate (run npm run catalog)`);
     else fs.writeFileSync(file, text);
   }
   if (!check && pending.length > 0) console.log(`[generate] wrote ${pending.map((g) => rel(g.file)).join(", ")}`);

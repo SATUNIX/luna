@@ -42,6 +42,28 @@ stays a flat root.
   observable difference. A profile that fails the gate stays flat.
 - `/loadout` shows, for the active profile, its parent and what it adds and removes.
 
+## Amendments made while implementing
+
+- **The order gate failed for all three children, so the authored form states positions.** The
+  spike loaded each child under its existing order and under "parent order, minus removals, plus
+  additions", recording which module registers a handler for each event. Under the appended order
+  the handler sequence changed for five or six events per profile, including two whose handlers
+  return a decision: `tool_call` (in `engagement`, `engagement-governance` would run after seven
+  modules it now precedes; in all three, `goal-core` and `subagent` swap) and `input`
+  (`recovery-orchestrator` would run after `caveman` and `orchestrator`). Tool registration order
+  changed too. By the rule above all three would have stayed flat, which gives up the decision to
+  adopt inheritance.
+- **`include: { remove, place: [{ after, ids }] }` replaces `{ add, remove }`.** A placement puts
+  ids directly after an anchor, and an id the parent already loads moves there. This reproduces
+  each child's existing order exactly: the generated flat files hold the same module lists, in the
+  same order, as before (`tests/loadout-smoke.ts`; the golden profile test shows no difference
+  from inheritance). The cost is that a child states where its modules go, where the decision
+  had hoped the order would follow from the parent.
+- **The flat file keeps `extends`.** `/loadout` reads the installed file and needs the parent's
+  name. Authored sources are in `packages/kit/profile-sources/`, outside the installed profiles
+  directory, so nothing that lists that directory sees them.
+- **`/loadout` also shows what moved**, since a move is a change a profile makes to its parent.
+
 ## Consequences
 
 - A module added to `balanced` reaches three more profiles with no further edit, and the golden

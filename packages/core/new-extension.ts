@@ -50,7 +50,7 @@ const manifest = "internal/public-release/manifest.json";
 const steps = [
   `implement ${rel}/index.ts and fill ${rel}/extension.json;`,
   `declare each tool in ${rel}/extension.json as { "name", "risk" }: the firewall's table is generated from it;`,
-  `to ship it in a profile, add "${name}" to packages/kit/profiles/<profile>.json "include";`,
+  `to ship it in a profile, add "${name}" to packages/kit/profiles/<profile>.json "include" (for a profile that extends another, to its source in packages/kit/profile-sources);`,
   ...(fs.existsSync(path.join(WORKSPACE_ROOT, manifest)) ? [`add the new files to the sorted "public" list of ${manifest}:\n${created.map((file) => `       ${file}`).join("\n")}`] : []),
   "after editing a profile or extension.json, run: npm run catalog (it generates; nothing is written back into your manifest)",
   "run: npm run verify",

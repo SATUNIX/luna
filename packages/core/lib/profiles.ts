@@ -214,6 +214,8 @@ const ProfileFileSchema = object({
   name: optional(string()),
   description: optional(string()),
   experimental: optional(boolean()),
+  /** The shipped profile whose module list this one was resolved from (packages/kit/profile-sources). */
+  extends: optional(string()),
   /** Memento mode (effort extension) may be opted into under this profile. */
   memento: optional(boolean()),
   /** Slash commands the control-center command menu pins because this profile is defined by them. */

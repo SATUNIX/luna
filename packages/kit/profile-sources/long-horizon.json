@@ -1,0 +1,76 @@
+{
+  "name": "long-horizon",
+  "description": "Multi-hour and set-and-walk-away work: everything in balanced plus orchestration layer, a fixed-budget compaction trigger (trigger-compact), the armed autonomous loop and container runs (autonomy-run). Default-deny tool-firewall; headless approvals fail closed.",
+  "securityLevel": "balanced",
+  "memento": true,
+  "pinnedCommands": [
+    "autonomy"
+  ],
+  "firewall": {
+    "mode": "auto",
+    "policy": "coding"
+  },
+  "skills": {
+    "excludeCategories": [
+      "engagement",
+      "mcp-governance",
+      "evidence-reporting",
+      "maintainer"
+    ],
+    "exclude": [
+      "engagement-conductor",
+      "dynamic-agent-synthesis"
+    ]
+  },
+  "prompts": {
+    "exclude": [
+      "golden-path-engagement",
+      "engagement-action-card",
+      "engagement-compact",
+      "engagement-plan",
+      "engagement-report-finding",
+      "engagement-triage-burp",
+      "engagement-verify-evidence",
+      "mcp-action-review",
+      "report-export-review",
+      "tool-policy-onboarding",
+      "hypothesis-lifecycle"
+    ]
+  },
+  "extends": "balanced",
+  "include": {
+    "remove": [],
+    "place": [
+      {
+        "after": "autonomous-loop",
+        "ids": [
+          "trigger-compact"
+        ]
+      },
+      {
+        "after": "progress-guard",
+        "ids": [
+          "recovery-orchestrator",
+          "goal-core",
+          "task-graph"
+        ]
+      },
+      {
+        "after": "subagent",
+        "ids": [
+          "branch-lab",
+          "verifier-board",
+          "provider-router",
+          "caveman",
+          "pi-readseek"
+        ]
+      },
+      {
+        "after": "orchestrator",
+        "ids": [
+          "autonomy-run"
+        ]
+      }
+    ]
+  }
+}

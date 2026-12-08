@@ -37,7 +37,27 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   that replaces an object that only imitates a `Set`, and the registry is sealed before mounted
   code runs (`tests/mount-redteam-smoke.ts`).
 
+- **Conformance suite.** `npm run conformance`, which `npm run verify` now runs last, loads every
+  module alone (as a parent and as a child session) and every shipped profile whole, and fails when
+  a module throws without its buses, registers something its manifest does not declare, or
+  publishes a bus it does not provide.
+
+- **Module READMEs.** Every module has a README whose "Interface" block is generated from its
+  manifest by `npm run catalog`.
+
+- **Documentation.** `docs/system/` holds the system description, the operator manual, one
+  interface document per bus and for the manifest, profile, mount and MCP interfaces, and four
+  diagrams. `docs/WRITING_EXTENSIONS.md` and `docs/MODULARITY.md` are merged into
+  `docs/building-extensions.md`.
+
+- **`mcp-router`** no longer registers a `tool_call` handler that did nothing.
+
 ### Deprecated
+
+- **Colon command names.** `/engagement:status`, `/engagement:actions` and
+  `/engagement:reload-policy` are now `/engagement-status`, `/engagement-actions` and
+  `/engagement-reload-policy`. The old names still run and warn once per process. `verify` refuses
+  a new command name that is not lower-case words joined by hyphens.
 
 - **memory-local tool names.** `memory_store`, `memory_search`, `memory_delete` and `memory_stats`
   are now `local_memory_store`, `local_memory_search`, `local_memory_delete` and

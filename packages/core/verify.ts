@@ -786,6 +786,22 @@ if (fs.existsSync(sourcesPath)) {
   }
 }
 
+// 9. Conformance: every module, bus and shipped profile loaded for real. It needs a tree that
+//    passed the checks above, so it runs only then.
+if (errors === 0) {
+  console.log("\n[verify] conformance");
+  const conformance = path.join(CORE_DIR, "conformance.ts");
+  if (!fs.existsSync(conformance)) {
+    console.log("  SKIP: this copy of the kit does not carry the conformance suite");
+  } else {
+    try {
+      execFileSync(process.execPath, [conformance], { stdio: "inherit", windowsHide: true });
+    } catch {
+      fail("conformance failed (above); run 'npm run conformance' to see it alone");
+    }
+  }
+}
+
 if (errors > 0) {
   console.error(`\n[verify] FAILED with ${errors} error(s)`);
   process.exit(1);

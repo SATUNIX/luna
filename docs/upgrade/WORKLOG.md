@@ -23,9 +23,9 @@ phase table, then "Next step".
 | 4 | Declared buses, accessor, loadout checks, undeclared-access detector, memory tool names, `luna deps` | done |
 | 5 | Shipped-profile `extends`, `/loadout` | done |
 | 6 | Pylon: mount, unmount, mounts, promote, staging, red-team suite | done |
-| 7 | Command naming, orphan decisions, doc merge, dead-code removal | pending |
-| 8 | Conformance suite (`npm run conformance`) | pending |
-| 9 | Document set (`docs/system/`), ICDs, operator manual, HTML diagrams | pending |
+| 7 | Command naming, orphan decisions, doc merge, dead-code removal | done |
+| 8 | Conformance suite (`npm run conformance`) | done |
+| 9 | Document set (`docs/system/`), ICDs, operator manual, HTML diagrams | done |
 | A/B | `eval/ab/` kit, comparison report | pending |
 | Review | Architecture and security reviews, `REVIEW.md`, `FINAL_REPORT.md` | pending |
 | 10 | Stretch: display-only callsigns | pending (only if all above is green) |
@@ -124,6 +124,23 @@ Phases 0 to 3 are done.
 - Accepted golden differences in phase 6: `pylon` in `self-improving`, the `mount_propose` policy
   entry and the policy digest (also changed by the `luna mount|promote` ask rule).
 
+- Phase 7: the three colon commands are `engagement-status|actions|reload-policy` with warn-once
+  aliases, and `verify` refuses a command name outside the grammar unless it is a deprecated alias
+  (`packages/core/lib/command-contract.ts`, `tests/command-contract-smoke.ts`,
+  `tests/governance-smoke.ts`). `mcp-router` lost its no-op hook. `docs/WRITING_EXTENSIONS.md` and
+  `docs/MODULARITY.md` are merged into `docs/building-extensions.md` with their stale claims
+  removed. `packages/core/lib/deps.ts` (a preflight nothing ran) is deleted. `luna unmount`,
+  `luna mount` and `/mount approve|remove` leave a refused ledger untouched instead of throwing.
+- Phase 8: `packages/core/conformance.ts` (`npm run conformance`, run last by `verify`) loads all
+  54 modules alone as parent and child, and the five profiles whole. First run findings: none in
+  module code; two conditional surfaces are listed in `EXEMPT` (herdr's hooks, subagent's
+  `StructuredOutput`). It adds about 45 seconds to `verify`.
+- Phase 9: `docs/system/` (system description, operator manual, 17 interface documents and a
+  template, four HTML diagrams with inline SVG). Every module README carries an "Interface" block
+  generated from its manifest; the README exception list in `verify` is gone.
+  `tests/conformance-smoke.ts` fails when a bus has no interface document or a diagram misses a
+  bus or profile.
+
 ## Decisions
 
 | ADR | Decision |
@@ -142,13 +159,15 @@ scores and where the final call differs.
 
 ## Open issues
 
-- `docs/upgrade/*.md` are not in the mkdocs nav (the nav check only notes this). Decide in phase 9
-  whether the upgrade notes join the site or stay repository-only.
+- `docs/upgrade/*.md` and `docs/adr/*.md` are not in the mkdocs nav (the nav check only notes
+  this); `docs/system/` is.
+- The manifest field `homeRepo` has no reader (it records a third-party module's upstream and is
+  written by `packages/core/extract-extension.ts`). `entry` is only checked for existence.
+- `python -m mkdocs build --strict` could not be run in the container used for this work (mkdocs
+  is not installed); `npm run docs:check` passes.
 
 ## Next step
 
-Phase 7 (ADR 0005, ADR 0007): rename `engagement:reload-policy|status|actions` to hyphenated names
-with warn-once aliases; document `mcp-router` as an interface and remove its no-op hook; merge
-`WRITING_EXTENSIONS.md` into `building-extensions.md`; fix or fold `MODULARITY.md`; delete dead
-code. Then phase 8 (`npm run conformance`), phase 9 (document set, HTML diagrams), the A/B kit,
-the two independent reviews and the final report.
+The A/B kit (`eval/ab/`: structural metrics on both refs, scripted tasks, operator checklist,
+`run.sh <ref>`), then the two independent reviews (`docs/upgrade/REVIEW.md`) and
+`docs/upgrade/FINAL_REPORT.md`. Optional phase 10 (display-only callsigns) comes last.

@@ -111,6 +111,7 @@
   },
   "scripts": {
     "verify": "node packages/core/verify.ts",
+    "conformance": "node packages/core/conformance.ts",
     "gen:shared": "node packages/core/gen-shared.ts",
     "check:all": "node packages/core/check-all.ts",
     "test": "node packages/core/check-all.ts",
@@ -150,6 +151,7 @@
     "settings:check": "node packages/core/github-settings-check.ts",
     "smoke:fuzz-workspace-paths": "node tests/fuzz-workspace-paths-smoke.ts",
     "smoke:command-contract": "node tests/command-contract-smoke.ts",
+    "smoke:conformance": "node tests/conformance-smoke.ts",
     "smoke:command-menu": "node tests/command-menu-smoke.ts",
     "smoke:session-commands": "node tests/session-commands-smoke.ts",
     "smoke:launch-screen": "node tests/launch-screen-smoke.ts",

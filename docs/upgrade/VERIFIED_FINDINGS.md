@@ -350,7 +350,7 @@ Redundant versus different:
   - Scope: 76 Markdown files (all of `docs/` plus 8 root files), code fences skipped.
 - Backticked `/commands` not matching a real command: 27 distinct, 70 references.
   - About 15 distinct are filesystem paths (`/tmp`, `/usr`, `/proc`, `/run`, `/api` and similar).
-  - 9 distinct are CHANGELOG history only (`/firewall:status`, `/auto-mode`, `/workflow`, `/subagent-stop`, `/reflect`, `/recover`, `/unstuck`, `/health` and others).
+  - 9 distinct are CHANGELOG history only (removed commands, named only in the changelog's migration notes).
   - Real defects in current docs: `/pi-improve` (`docs/private-system-lessons.md:18`, historical context) and `/llama` (`docs/getting-started.md:67`, hard-coded launch text at `control-center/launch-screen.ts:48`, not registered here).
   - `/loadout` appears only in `docs/upgrade/WORKLOG.md:24`, which is untracked work in progress, so I excluded it.
 - Extension ids named next to "extension" that are not real: 2 (`custom-compaction` in `CHANGELOG.md:1021`, `pi-caveman` in `THIRD_PARTY_NOTICES.md:90`). Both are historical or generated.

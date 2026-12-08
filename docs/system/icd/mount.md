@@ -26,7 +26,9 @@ a decision to trust the author.
 ## What crosses the interface
 
 The single-file module. It must start with the header comment holding a JSON declaration, and it
-may import `node:` builtins only. TypeScript is accepted when its types can be erased
+its import statements may name `node:` builtins only (review refuses any other literal specifier).
+It may hold no control character other than tab and line feed, and no separator, bidirectional or
+zero-width character. TypeScript is accepted when its types can be erased
 (`stripTypeScriptTypes` in strip mode); anything that needs more than erasing is refused. The file
 may be at most 256 KiB.
 
@@ -75,9 +77,11 @@ The ledger `<agent dir>/pi-kit/mounts.json`, written with mode 0600:
 }
 ```
 
-`origin` is `agent` when the reviewed file is inside the staging directory, otherwise `operator`.
-Records are sorted by `id`. The ledger's copy of `source` is what loads, from a `data:` URL, so only
-`node:` builtins resolve.
+`origin` is `agent` when the reviewed file is inside the staging directory, otherwise `operator`;
+it records where the file was, not who wrote it. Records are sorted by `id`. The ledger's copy of
+`source` is what loads, from a `data:` URL, so a relative or bare specifier does not resolve. An
+absolute `file:` URL does, and so does `createRequire`: the hash does not cover what running code
+loads ([Mounted modules](../../mounts.md), "What is not covered").
 
 The staging directory `<agent dir>/pi-kit/mount-staging/` holds `<name>.ts` files written by
 `mount_propose` (mode 0600). Nothing in it runs or is registered.

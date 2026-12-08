@@ -64,9 +64,17 @@ not presented as containment of mounts.
 
 - **The approved bytes are stored in the ledger record** (`source`), not in a
   `mounts/<sha256>.ts` copy. Loading erases the types and imports the text from memory as a
-  `data:` URL. Such a module can import `node:` builtins only, which enforces control 3 instead of
-  trusting the author to keep to one file, and it removes a code-load directory that the firewall
-  would otherwise have had to guard.
+  `data:` URL, which removes a code-load directory that the firewall would otherwise have had to
+  guard. Control 3 (one file) is enforced in part: review refuses import statements and literal
+  `import()` or `require()` calls that name anything but a `node:` builtin, and relative or bare
+  names do not resolve from a `data:` URL. It is not enforced against code that computes an
+  absolute `file:` URL or uses `createRequire` while it runs; review points at such lines and the
+  operator page says the hash does not cover what they load. The first implementation claimed the
+  loader allowed `node:` builtins only; the independent review showed that was false
+  (`docs/upgrade/REVIEW.md`).
+- **Review refuses text that can hide.** A file or path holding control, separator, bidirectional
+  or zero-width characters is refused, so the bytes shown are the bytes approved.
+- **A mounted tool's card offers one call only**, never an approval for the session or project.
 - **There is no `approval` field.** A record in the ledger is approved. A proposal is a file in
   `<agent dir>/pi-kit/mount-staging/` and never touches the ledger, so nothing the agent triggers
   writes an authority file. Unmounting deletes the record; there is no `revoked` state to keep.
@@ -86,8 +94,19 @@ not presented as containment of mounts.
 - An approved module can read credentials, use the network and spawn processes. Diff review and the
   hash pin are the defence, and both are weak against obfuscated code and approval fatigue.
   `docs/beta.md` states this.
-- A mounted module that reaches the `Symbol.for` registries directly is not prevented. The
-  undeclared-access detector (ADR 0003) reports it in development and test runs.
+- A mounted module that reaches the `Symbol.for` registries directly is not prevented and not
+  reported: the undeclared-access detector (ADR 0003) looks at the source of shipped modules only.
+  A mount can replace the mounts registry itself. This is accepted, because code that runs in the
+  process cannot be bounded from inside it.
+- "Approval is a person's act" holds against the agent's own tools and the literal commands. It
+  does not hold against a program the agent is allowed to run, which can write the ledger as it can
+  write any file. `docs/mounts.md` says so.
+- Two existing formats were considered for a mount and not used. An MCP server runs out of process
+  and is the right shape for a tool that needs containment or another language; Luna already
+  routes those through `mcp-router`, and a mount is for the in-process case MCP does not cover. A
+  pi package is the format pi already loads, but it receives the whole extension interface
+  (events, commands, other modules' hooks), which is more than an approved single file should get,
+  and it has no place for a hash pin. `luna promote` is the path from a mount to a kit module.
 - An operator who needs containment runs Luna inside an operating-system boundary, as
   `docs/autonomy.md` already does for unattended runs.
 

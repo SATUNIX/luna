@@ -79,8 +79,11 @@ are not declared in manifests until three concrete failures justify it.
 - **The interface document is found by name, not by a table field.** A bus named `<name>` is
   described in `docs/system/icd/bus-<name>.md`; `tests/conformance-smoke.ts` fails when a row has
   no document or a document has no row.
-- **Check 2 is the conformance suite.** `packages/core/conformance.ts` loads every module alone,
-  so every bus it consumes is absent, and fails if it throws or reaches an undeclared bus.
+- **Check 2 is the conformance suite, in part.** `packages/core/conformance.ts` loads every module
+  alone, so every bus it consumes is absent, and fails if it throws at load or session start or
+  reaches an undeclared bus. It does not tell `?hide` from `?refuse` from `?open`: no central check
+  exercises the declared absence behaviour. Each bus document names the module test that does, or
+  says none does.
 
 ## Consequences
 

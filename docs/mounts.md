@@ -38,10 +38,18 @@ export default function (pi: { registerTool(tool: unknown): void }): void {
   `tools`, and each tool is exactly `{ "name", "risk" }`. `name` is 1 to 32 lower-case letters,
   digits and hyphens, and may not be the id of a module Luna ships. `risk` is one of the firewall's
   risk classes; it is the author's claim and is shown to you, and it never loosens a decision.
-- It is one file. It can import `node:` builtins and nothing else, so the hash you approve covers
-  all the code that loads. Its types are erased, so it must use only erasable TypeScript.
-- Its default export receives one object with one function, `registerTool`. It gets no other part
-  of pi's extension interface: no events, no commands, no session.
+- It is one file. Its import statements may name `node:` builtins only: review and `mount_propose`
+  refuse a file that imports, re-exports, `import()`s or `require()`s anything else by a literal
+  name, and a relative or bare name that review could not see does not resolve when the mount
+  loads. The hash you approve covers that one file and nothing it loads while it runs (see
+  [What is not covered](#what-is-not-covered)). Its types are erased, so it must use only erasable
+  TypeScript.
+- It holds no control characters other than tab and line feed, no line or paragraph separators, no
+  bidirectional controls and no zero-width characters, so what review shows is what loads. A file
+  with Windows line endings is refused for the same reason; convert it first.
+- Its default export receives one object with one function, `registerTool`: it cannot add events
+  or commands through it. When one of its tools runs, pi passes that tool the same call context it
+  passes any tool.
 - It must register every tool it declares and no other. Any breach loads nothing from that mount.
 
 ## Commands
@@ -67,23 +75,28 @@ Each line names the check in `tests/mount-smoke.ts` or `tests/mount-redteam-smok
   text, not the file on disk. If the file on disk no longer matches, or is gone, the mount loads
   nothing until you approve it again, and the changed bytes never run. A ledger with a record that
   does not parse, or whose text does not match its hash, loads nothing at all. (Red team: "hash".)
-- **Approval is a person's act.** `luna mount` needs a terminal and the name typed back;
+- **The agent's own tools cannot approve.** `luna mount` needs a terminal and the name typed back;
   `/mount approve` needs a session with a screen and a confirmation. The agent's file tools cannot
   write the ledger (the firewall and `protected-paths` treat it as operator authority), and the
-  shell commands `luna mount` and `luna promote` ask you, or are refused when nobody can be asked.
-  (Red team: "hash", "shell".)
+  literal shell commands `luna mount` and `luna promote`, and shell writes to the ledger, ask you,
+  or are refused when nobody can be asked. This does not bound a program the agent is allowed to
+  run (see [What is not covered](#what-is-not-covered)). (Red team: "hash", "shell".)
+- **Review shows what loads.** A file or path with a character that can hide text in a terminal is
+  refused, an import of anything but a `node:` builtin is refused, and review names the lines that
+  can load or build other code while the module runs. (Red team: "review".)
 - **Tools are namespaced and cannot shadow.** A tool is registered as `<id>__<tool>` and shown as
   `<id>.<tool>`, with a description that starts `[mounted module <id>]`. If any of a mount's names
   is taken, or pi cannot list its tools, nothing of that mount is registered. (Red team: "tools".)
 - **Every call asks you.** The firewall treats a mounted tool as a tool its policy does not name:
   it asks under the shipped policy and in auto mode, is denied under the `strict` security level, and still
-  asks under a policy that allows unknown tools. Nothing in the declaration can carry a decision.
-  (Red team: "risk".)
+  asks under a policy that allows unknown tools. The card offers no approval for the session or
+  the project. Nothing in the declaration can carry a decision. (Red team: "risk".)
 - **Child sessions get nothing.** In a child session `pylon` registers no tool and no command and
   loads no mount. (Red team: "children".)
 - **Code the agent writes waits for you.** The `mount_propose` tool writes a file to
   `<agent dir>/pi-kit/mount-staging/` and nothing else. It does not run until you review it with
-  `/mount approve <name>`; the record then says the agent wrote it. (`tests/mount-smoke.ts`.)
+  `/mount approve <name>`; the record then says the agent staged it. The record's origin says where
+  the file was when you approved it (the staging directory or not), not who wrote it. (`tests/mount-smoke.ts`.)
 - **The protections registry is closed before mounted code runs.** A mount cannot add to, remove
   from or replace the list of protections that delegation reads. (Red team: "protections".)
 - **A failure is local.** A mount that fails to load says why in `/mount list`; other mounts and
@@ -94,6 +107,18 @@ Each line names the check in `tests/mount-smoke.ts` or `tests/mount-redteam-smok
 - Nothing limits what approved code does. It can read credentials, use the network, start
   processes, and rewrite the ledger or any other file, including Luna's own.
 - Review is the defence, and it is weak against obfuscated code and against approving out of habit.
+- The hash covers the one file. Approved code can load other files while it runs, through an
+  absolute `file:` URL it computes or `createRequire`, and those files can change later without a
+  new approval. Review points at lines that look able to do this; it is a text search, and code
+  written to avoid it will.
+- Approval by a person is not enforced against a program the agent is allowed to run. The firewall
+  recognises the commands by their text. A script that imports the kit's mount code, a command
+  that builds the words `luna mount` indirectly, or one that supplies a pseudo-terminal can write
+  the ledger without you, exactly as such a program can write any other file your account can.
+  Where that matters, run Luna inside an operating-system boundary ([Autonomous runs](autonomy.md))
+  and keep the firewall asking for code execution.
+- Mounted code is inside the process, so it can replace the kit's own registries, the mounts
+  registry included. The checks above stop mistakes and unapproved code, not approved hostile code.
 - There is no way to let a mounted tool run without asking. `docs/adr/0002-mounted-tool-allow-level.md`
   describes an operator approval pinned to the hash; it is not built ([Future work](future-work.md)).
 - A mount adds tools only. It cannot add commands, event handlers, skills or prompts; a module

@@ -12,9 +12,11 @@
  *   export default function (pi) { pi.registerTool({ name: "forecast", ... }); }
  *
  * Approval records the bytes in the ledger (`<agent dir>/pi-kit/mounts.json`), and the ledger's
- * copy is what loads (its types erased), from a `data:` URL. A module loaded that way can import `node:` builtins
- * and nothing else, so the approved bytes are all the code that loads. If the file at the
- * recorded path no longer matches, the mount does not load until it is approved again.
+ * copy is what loads (its types erased), from a `data:` URL. Review refuses a file whose import
+ * statements name anything but `node:` builtins, and a bare or relative specifier does not resolve
+ * from a `data:` URL; but code can still load other files while it runs (an absolute `file:` URL,
+ * `createRequire`), and the hash does not cover those. Review points at the lines that can. If the
+ * file at the recorded path no longer matches, the mount does not load until it is approved again.
  *
  * None of this contains the code. It runs in pi's process with everything pi can reach, and every
  * surface that shows a mount says so in MOUNT_WARNING.
@@ -41,6 +43,50 @@ const ID = /^[a-z][a-z0-9-]{0,31}$/;
 const TOOL_NAME = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
 const HEADER = "/* luna-mount";
 const MAX_SOURCE_BYTES = 256 * 1024;
+const MAX_DIFF_CELLS = 16_000_000;
+
+/**
+ * Characters that can make a terminal show something other than the text: C0 and C1 controls other
+ * than tab and line feed (escape sequences, carriage return), the line and paragraph separators,
+ * bidirectional controls, and zero-width characters. A file or path that has one is refused, so
+ * what the operator reads at review is what loads.
+ */
+const hides = (code: number): boolean =>
+  (code <= 0x1f && code !== 0x09 && code !== 0x0a) || (code >= 0x7f && code <= 0x9f) || code === 0x061c
+  || (code >= 0x200b && code <= 0x200f) || (code >= 0x2028 && code <= 0x202e) || (code >= 0x2060 && code <= 0x2069) || code === 0xfeff;
+
+/** Where `text` holds a character that can hide code from a reader, or null. */
+export function hidingCharacter(text: string): string | null {
+  let line = 1;
+  for (let index = 0; index < text.length; index++) {
+    const code = text.charCodeAt(index);
+    if (code === 0x0a) line++;
+    else if (hides(code)) return `line ${line} holds the character U+${code.toString(16).toUpperCase().padStart(4, "0")}, which can hide code when the file is shown`;
+  }
+  return null;
+}
+
+// A specifier in an import or re-export statement, or a literal one in import() or require(). Each
+// repetition is bounded, and the source is at most MAX_SOURCE_BYTES.
+const BARE_IMPORT = /(?:^|[;{}\n])[ \t]*import[ \t]*["']([^"'\n]{1,400})["']/g;
+const STATIC_SPECIFIER = /\b(?:import|export)\b[\w$*{},\s]{1,2000}?\bfrom\s{0,20}["']([^"'\n]{1,400})["']/g;
+const CALL_SPECIFIER = /\b(?:import|require)[ \t]*\([ \t]*["'`]([^"'`\n]{1,400})["'`]/g;
+/** Ways code loads or builds other code while it runs. The hash does not cover what they load. */
+const LOADS_AT_RUNTIME = /\bimport[ \t]*\(|\brequire[ \t]*\(|\bcreateRequire\b|\beval[ \t]*\(|\bnew[ \t]+Function\b|node:(?:module|vm|child_process|worker_threads)\b|\bprocess\.(?:binding|dlopen)\b/;
+
+/** Import specifiers in `source` that are not `node:` builtins. */
+export function foreignImports(source: string): string[] {
+  const found = new Set<string>();
+  for (const pattern of [BARE_IMPORT, STATIC_SPECIFIER, CALL_SPECIFIER]) {
+    for (const match of source.matchAll(pattern)) if (match[1] !== undefined && !match[1].startsWith("node:")) found.add(match[1]);
+  }
+  return [...found].sort();
+}
+
+/** The 1-based numbers of the lines that can load or build other code while the module runs. */
+export function runtimeLoadingLines(source: string): number[] {
+  return source.split("\n").flatMap((line, index) => (LOADS_AT_RUNTIME.test(line) ? [index + 1] : []));
+}
 
 export interface MountTool { name: string; risk: string }
 export interface MountDeclaration { name: string; version: string; tools: MountTool[] }
@@ -167,6 +213,8 @@ export function changedLines(before: string, after: string): string[] {
   const a = before.split("\n");
   const b = after.split("\n");
   const width = b.length + 1;
+  // The table is quadratic. Past this size (about 64 MiB) every new line is shown instead of a comparison.
+  if ((a.length + 1) * width > MAX_DIFF_CELLS) return ["(too many lines to compare with the approved version; the whole new file follows)", ...b.map((line, index) => `+ ${String(index + 1).padStart(4)}  ${line}`)];
   const table = new Uint32Array((a.length + 1) * width);
   for (let i = a.length - 1; i >= 0; i--) {
     for (let j = b.length - 1; j >= 0; j--) {
@@ -215,8 +263,14 @@ export function reviewMount(agentDir: string, sourcePath: string, shipped: reado
   } catch (error) {
     return { problems: [`${file} could not be read (${error instanceof Error ? error.message : String(error)})`] };
   }
+  const hiddenInPath = hidingCharacter(file);
+  if (hiddenInPath !== null) return { problems: ["the path given holds a character that can hide text when it is shown; rename the file"] };
+  const hidden = hidingCharacter(source);
+  if (hidden !== null) return { problems: [`${file}: ${hidden}. Remove it (write it as an escape inside a string if the code needs it)`] };
   const parsed = parseDeclaration(source, shipped);
   if ("problems" in parsed) return { problems: parsed.problems.map((problem) => `${file}: ${problem}`) };
+  const foreign = foreignImports(source);
+  if (foreign.length > 0) return { problems: [`${file}: it imports ${foreign.map((name) => JSON.stringify(name)).join(", ")}; a mount is one file and may import node: builtins only`] };
   try {
     eraseTypes(source);
   } catch (error) {
@@ -228,14 +282,18 @@ export function reviewMount(agentDir: string, sourcePath: string, shipped: reado
   const previous = ledger.mounts.find((mount) => mount.id === declared.name);
   const origin: MountOrigin = isInside(stagingDir(agentDir), file) ? "agent" : "operator";
   const digest = sha256(source);
+  const loading = runtimeLoadingLines(source);
   const lines = [
-    `Mount "${declared.name}" version ${declared.version}, ${origin === "agent" ? "written by the agent" : "from a file you named"}`,
+    `Mount "${declared.name}" version ${declared.version}, ${origin === "agent" ? "staged by the agent" : "from a path outside the agent's staging directory (the kit cannot tell who wrote it)"}`,
     MOUNT_WARNING,
     `File: ${file}`,
     `sha256: ${digest}`,
     declared.tools.length === 0 ? "Tools: none" : "Tools (each call still asks you; the declared risk is the author's claim, not a limit):",
     ...declared.tools.map((tool) => `  ${shownToolName(declared.name, tool.name)}  declared risk: ${tool.risk}`),
-    "It can import node: builtins only; any other import fails when it loads.",
+    "The hash covers this one file. Its import statements name node: builtins only.",
+    loading.length === 0
+      ? "Nothing in it was recognised as loading other code while it runs; read it yourself, the check is a text search."
+      : `It can load or build other code while it runs, which the hash does not cover: see line${loading.length === 1 ? "" : "s"} ${loading.join(", ")}.`,
   ];
   if (previous?.sha256 === digest) lines.push("These are the bytes already approved.");
   else if (previous) lines.push(`Changes since the version you approved on ${previous.approvedAt}:`, ...changedLines(previous.source, source));
@@ -275,8 +333,12 @@ export function staleReason(record: MountRecord): string | null {
 /** Stage code the agent wrote. It is only written to the staging directory: nothing is approved and nothing runs. */
 export function stageMount(agentDir: string, source: string, shipped: readonly string[]): { file: string; declared: MountDeclaration } | { problems: string[] } {
   if (Buffer.byteLength(source, "utf8") > MAX_SOURCE_BYTES) return { problems: [`the source is larger than ${MAX_SOURCE_BYTES / 1024} KiB`] };
+  const hidden = hidingCharacter(source);
+  if (hidden !== null) return { problems: [`${hidden}. Remove it (write it as an escape inside a string if the code needs it)`] };
   const parsed = parseDeclaration(source, shipped);
   if ("problems" in parsed) return parsed;
+  const foreign = foreignImports(source);
+  if (foreign.length > 0) return { problems: [`it imports ${foreign.map((name) => JSON.stringify(name)).join(", ")}; a mount is one file and may import node: builtins only`] };
   try {
     eraseTypes(source);
   } catch (error) {
@@ -305,7 +367,7 @@ export function mountLines(agentDir: string, loadProblems: ReadonlyMap<string, s
     const stale = staleReason(mount);
     const failed = loadProblems.get(mount.id);
     const state = stale !== null ? `not loaded: ${stale}` : failed !== undefined ? `not loaded: ${failed}` : "approved";
-    lines.push(`${mount.id} ${mount.declared.version} (${mount.origin === "agent" ? "written by the agent" : "yours"}, approved ${mount.approvedAt}, sha256 ${mount.sha256.slice(0, 12)}): ${state}`);
+    lines.push(`${mount.id} ${mount.declared.version} (${mount.origin === "agent" ? "staged by the agent" : "from a path you named"}, approved ${mount.approvedAt}, sha256 ${mount.sha256.slice(0, 12)}): ${state}`);
     for (const tool of mount.declared.tools) lines.push(`  ${shownToolName(mount.id, tool.name)}  declared risk: ${tool.risk}`);
   }
   const approved = new Map(ledger.mounts.map((mount) => [mount.path, mount.sha256]));
@@ -347,8 +409,8 @@ export async function loadMount(record: MountRecord): Promise<{ tools: Collected
   });
   try {
     if (sha256(record.source) !== record.sha256) return { problem: "its recorded bytes do not match its recorded hash" };
-    // The one place the kit imports code it did not ship: the approved bytes, from memory. A data:
-    // URL module resolves `node:` builtins only, so nothing outside those bytes can be imported.
+    // The one place the kit imports code it did not ship: the approved bytes, from memory. Bare and
+    // relative specifiers do not resolve from a data: URL; what the code loads while it runs is its own.
     const loaded: unknown = await import(`data:text/javascript;base64,${Buffer.from(eraseTypes(record.source), "utf8").toString("base64")}`);
     const entry: unknown = isRecord(loaded) ? loaded.default : undefined;
     if (typeof entry !== "function") return { problem: "it has no default export function" };

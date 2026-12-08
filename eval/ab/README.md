@@ -76,3 +76,6 @@ the kit never reads or writes your own pi installation.
 | `compare.ts` | Two result directories into one comparison |
 | `OPERATOR_SCORESHEET.md` | The checklist a person scores |
 | `results/`, `.worktrees/` | Written by the kit; not committed |
+
+Remove the checkouts when you are done (`git worktree remove --force eval/ab/.worktrees/<name>`): while
+they exist `npm run check:all` fails, because its wiring check counts the test files inside them.

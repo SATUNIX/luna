@@ -127,6 +127,22 @@ medium-tier routine admission set. Remaining proposal work is not a current guar
   decision on a client dependency, a firewall rule for its tools and argument scanning by
   `secret-guard`, each with a test (`docs/adr/0007-orphan-modules.md`;
   [where Luna meets MCP](system/icd/mcp.md)).
+- **A mount's hash covers one file, not what it loads while running.** Review refuses import
+  statements that name anything but a `node:` builtin and points at lines that can load code, but
+  code that computes a `file:` URL or uses `createRequire` is not stopped
+  ([Mounted modules](mounts.md)). Closing it needs a loader hook or a separate process.
+- **Nothing checks a consumer's declared absence behaviour.** The conformance suite loads each
+  module without its providers and fails on a throw; it does not tell `?hide` from `?refuse` from
+  `?open`. It also compares registrations for the parent run only, loads no shipped profile as a
+  child, dispatches only `session_start`, and its source detector skips file-carrier buses.
+- **Delegation tools are named in four hand-kept lists** (`subagent`, `effort`, `conductor` and
+  the footprint meter), as different subsets. Deriving them needs the manifest to say whether a
+  delegation tool is mandatory or discretionary.
+- **The `controls` bus has one party**, `control-center`. It gains a second or is removed.
+- **Bus payloads are typed by each consumer.** A shared type per bus would catch shape drift that
+  only the contract tests catch now (`docs/adr/0003-bus-declarations.md`).
+- **Shipped and user profiles inherit in different grammars** (`include` with `remove` and `place`
+  against `extensions` with `add` and `remove`; `docs/adr/0008-profile-inheritance.md`).
 - **A mounted tool cannot be allowed to run without asking.** Every call of a tool from a
   [mounted module](mounts.md) asks the operator. `docs/adr/0002-mounted-tool-allow-level.md`
   describes an approval for one tool pinned to the module's hash, stored with the firewall's other

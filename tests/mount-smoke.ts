@@ -11,7 +11,7 @@ import path from "node:path";
 import { ROOT } from "../packages/core/eval/harness.ts";
 import { isRecord, parseJson } from "../packages/core/lib/guard.ts";
 import { promotedFiles, runMountCli } from "../packages/core/lib/mount-cli.ts";
-import { approveMount, changedLines, ledgerPath, MOUNT_WARNING, mountLines, parseDeclaration, readLedger, removeMount, reviewMount, stagingDir } from "../packages/core/shared/mounts.ts";
+import { approveMount, changedLines, ledgerPath, MOUNT_WARNING, mountLines, parseDeclaration, readLedger, removeMount, reviewMount, stagingDir, TOOL_RISKS } from "../packages/core/shared/mounts.ts";
 import { mountSource, mountWorld, session, weather } from "./mount-fixture.ts";
 
 let passed = 0;
@@ -124,7 +124,7 @@ async function cli(command: string, argv: string[], options: Parameters<typeof r
     assert.equal(Reflect.apply(registry.has, registry, ["bash"]), false);
     await s.start();
     assert.equal([...s.pi.tools.keys()].length, 2, "a second session start loads nothing twice");
-    assert.match(await s.command("list"), /weather 1\.0\.0 \(yours, approved 2026-01-02T03:04:05\.000Z, sha256 [0-9a-f]{12}\): approved\n {2}weather\.forecast {2}declared risk: network_read/);
+    assert.match(await s.command("list"), /weather 1\.0\.0 \(from a path you named, approved 2026-01-02T03:04:05\.000Z, sha256 [0-9a-f]{12}\): approved\n {2}weather\.forecast {2}declared risk: network_read/);
 
     // Removing it stops its tool at once.
     // An unmount from another terminal (the ledger alone changes) stops the tool on its next call.
@@ -151,8 +151,8 @@ async function cli(command: string, argv: string[], options: Parameters<typeof r
     approve(world.agent, world.write("weather.ts", weather()));
     const body = (statement: string): string => `${statement}\nexport default function (pi: { registerTool(tool: unknown): void }): void { pi.registerTool({ name: "t", execute: async () => "ok" }); }\n`;
     const cases: [string, string, RegExp][] = [
-      ["relative", body('import helper from "./helper.ts";'), /failed while loading/],
-      ["package", body('import { Type } from "typebox";'), /failed while loading/],
+      ["relative", body('await import(["./helper", "ts"].join("."));'), /failed while loading/],
+      ["package", body('await import(["type", "box"].join(""));'), /failed while loading/],
       ["throws", body('throw new Error("boom at import");'), /failed while loading \(boom at import\)/],
       ["nodefault", "export const x = 1;\n", /has no default export function/],
       ["silent", "export default function (): void {}\n", /declares "t" but did not register it/],
@@ -167,7 +167,7 @@ async function cli(command: string, argv: string[], options: Parameters<typeof r
       assert.ok(s.notes.some((note) => note.level === "warning" && note.message.includes(`"${name}" is not loaded`) && reason.test(note.message)), `${name}: the reason is reported`);
       assert.match(listed, new RegExp(`^${name} 1\\.0\\.0 .*: not loaded: `, "m"));
     }
-    // An import that is not a node: builtin fails in the loader itself, whatever the file says.
+    // A relative or bare specifier that review could not see fails in the loader itself.
     assert.ok(s.notes.some((note) => note.message.includes('"relative" is not loaded')));
 
     // A pi that cannot list its tools: no name can be shown to be free, so nothing loads.
@@ -230,9 +230,9 @@ async function cli(command: string, argv: string[], options: Parameters<typeof r
     assert.ok(next.notes.some((note) => note.message.includes("1 proposed module in the staging directory")));
     next.confirms.push(true);
     const approved = await next.command("approve weather");
-    assert.match(approved, /Mount "weather" version 1\.0\.0, written by the agent/);
+    assert.match(approved, /Mount "weather" version 1\.0\.0, staged by the agent/);
     assert.equal(readLedger(world.agent).mounts[0]?.origin, "agent");
-    assert.match(mountLines(world.agent).join("\n"), /weather 1\.0\.0 \(written by the agent, approved /);
+    assert.match(mountLines(world.agent).join("\n"), /weather 1\.0\.0 \(staged by the agent, approved /);
     assert.ok(!mountLines(world.agent).join("\n").includes("waiting for your review"), "an approved proposal is no longer listed as waiting");
   } finally {
     world.cleanup();
@@ -265,7 +265,7 @@ async function cli(command: string, argv: string[], options: Parameters<typeof r
 
     const listed = await cli("mounts", [], { agentDir: world.agent });
     assert.ok(listed.out.startsWith(MOUNT_WARNING));
-    assert.match(listed.out, /weather 1\.0\.0 \(yours, approved/);
+    assert.match(listed.out, /weather 1\.0\.0 \(from a path you named, approved/);
 
     // promote writes a module directory from the approved bytes into a kit checkout.
     const kit = path.join(world.root, "kit");
@@ -305,6 +305,23 @@ async function cli(command: string, argv: string[], options: Parameters<typeof r
     world.cleanup();
   }
   check("luna mount approves only when the name is typed at a terminal; mounts lists, unmount removes, promote writes a module from the approved bytes");
+}
+
+// 8. One risk vocabulary: the list a mount is checked against is the list the manifest schema allows.
+{
+  const schema = parseJson(fs.readFileSync(path.join(ROOT, "packages/core/schema/extension.schema.json"), "utf8"));
+  const found: unknown[] = [];
+  const walk = (node: unknown): void => {
+    if (Array.isArray(node)) node.forEach(walk);
+    else if (isRecord(node)) {
+      if (isRecord(node.risk) && Array.isArray(node.risk.enum)) found.push(node.risk.enum);
+      Object.values(node).forEach(walk);
+    }
+  };
+  walk(schema);
+  assert.ok(found.length > 0, "the schema lists the tool risks");
+  for (const list of found) assert.deepEqual(list, [...TOOL_RISKS], "the schema's risk list is the firewall's");
+  check("the manifest schema and the mount declaration accept the same risk classes");
 }
 
 console.log(`[mount-smoke] all ${passed} checks passed`);

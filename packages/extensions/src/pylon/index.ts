@@ -197,7 +197,7 @@ export default function pylon(pi: ExtensionAPI): void {
     label: "Mount: propose",
     description:
       "Propose a new tool module for the operator to review. Pass the whole source of ONE file: it starts with a `/* luna-mount {\"name\", \"version\", \"tools\": [{\"name\", \"risk\"}]} */` comment, " +
-      "may import node: builtins only, and its default export receives an object with registerTool(tool). The file is only staged: it does not run and its tools do not exist until the operator approves it with /mount approve <name>.",
+      "may import node: builtins only and hold no control or invisible characters, and its default export receives an object with registerTool(tool). The file is only staged: it does not run and its tools do not exist until the operator approves it with /mount approve <name>.",
     parameters: Type.Object({ source: Type.String({ description: "The complete source of the module file" }) }),
     async execute(_id, params, _signal, _onUpdate, _ctx: ExtensionContext) {
       const staged = stageMount(agentDir(), params.source, shippedIds());

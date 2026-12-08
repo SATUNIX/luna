@@ -30,8 +30,10 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   `luna unmount <id>`, `luna promote <id>`, and `/mount` inside pi. A mount runs with full host
   privileges and is not sandboxed. Its tools are namespaced `<id>__<tool>`, every call asks, child
   sessions get none, a changed file needs approval again, and code the agent proposes with
-  `mount_propose` is only staged for your review. `/loadout` names the loaded mounts. See
-  `docs/mounts.md`.
+  `mount_propose` is only staged for your review. Review refuses a file that imports anything but
+  a `node:` builtin or that holds characters able to hide text in a terminal. `/loadout` names the
+  loaded mounts. See `docs/mounts.md`, which also says what the hash and the approval step do not
+  cover.
 
 - **The protections registry cannot be squatted.** Protections register through one shared helper
   that replaces an object that only imitates a `Set`, and the registry is sealed before mounted

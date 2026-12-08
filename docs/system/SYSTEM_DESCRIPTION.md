@@ -77,8 +77,11 @@ code the agent proposes. It is experimental and is in the `self-improving` profi
 
 ## Data flow: manifest to session
 
-Data flows one way: from the manifest outwards. Nothing generated is edited by hand, and nothing a
-generator writes is read back as a source.
+Data flows one way: from the manifest outwards. Nothing generated is edited by hand. Generation
+has two stages that must run in order, which `npm run catalog` does: `generate.ts` writes
+`shared/protections.ts` and the table inside `shared/bus.ts`, and `gen-shared.ts` then copies the
+shared files into each module. Three kinds of file are part hand-written and part generated, with
+the generated part between markers: `shared/bus.ts`, `package.json` and each module README.
 
 1. A module's `extension.json` and the profile files are the sources. `buses.json` and
    `policy-base.json` are the other hand-written inputs.

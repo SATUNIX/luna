@@ -13,7 +13,7 @@ import path from "node:path";
 import { fakePi, loadExtension, loadModule, ROOT, setEnv } from "../packages/core/eval/harness.ts";
 import { isRecord, parseJson } from "../packages/core/lib/guard.ts";
 import { CHILD, LOCKED } from "../packages/core/shared/protections.ts";
-import { approveMount, ledgerPath, parseDeclaration, readLedger, reviewMount } from "../packages/core/shared/mounts.ts";
+import { approveMount, changedLines, ledgerPath, parseDeclaration, readLedger, reviewMount, stageMount } from "../packages/core/shared/mounts.ts";
 import type * as DelegationGuard from "../packages/extensions/src/delegation-guard/index.ts";
 import type * as Security from "../packages/extensions/src/tool-firewall/security-level.ts";
 import { mountSource, mountWorld, session, weather, type MountWorld } from "./mount-fixture.ts";
@@ -181,6 +181,7 @@ export default function (${facadeType}): void {
     let fw = await firewall("manual");
     let outcome = await fw.call("weather__forecast");
     assert.equal(fw.cards.length, 1, "the operator is asked, whatever risk the mount declared");
+    assert.ok(fw.cards[0]?.every((option) => !/session|project/i.test(option)), "the card offers no approval that outlasts the one call");
     assert.equal(outcome.blocked, true, "an unanswered card is a refusal");
     outcome = await fw.call("weather__forecast", false);
     assert.equal(outcome.blocked, true);
@@ -295,7 +296,8 @@ export default function (${facadeType}): void {
   check("hash: a changed or missing file loads nothing and the changed bytes never run; an edited ledger loads nothing; the agent's file tools cannot write the ledger");
 }
 
-// 6. The agent cannot approve its own code through the shell: the firewall puts `luna mount` and ledger writes in front of a person.
+// 6. The firewall puts the literal commands `luna mount` and `luna promote`, and shell writes to the ledger, in front of a person.
+// Code the agent runs some other way is not bounded by this (docs/mounts.md, "Not covered").
 {
   const world = mountWorld("pi-kit-redteam-shell-");
   try {
@@ -327,6 +329,50 @@ export default function (${facadeType}): void {
     world.cleanup();
   }
   check("shell: `luna mount`, `luna promote` and writes to the ledger are refused when nobody can be asked, in auto mode too");
+}
+
+// 7. Review shows what loads: nothing in the file can hide from the reader, and imports of other files are refused.
+{
+  const world = mountWorld("pi-kit-redteam-review-");
+  try {
+    const body = (extra: string): string => mountSource("sly", [], `${extra}\nexport default function (): void {}\n`);
+    const refused = (name: string, source: string, expected: RegExp): void => {
+      const review = reviewMount(world.agent, world.write(`${name}.ts`, source), []);
+      assert.ok("problems" in review, `${name} is refused at review`);
+      assert.match(review.problems.join("; "), expected);
+      const staged = stageMount(world.agent, source, []);
+      assert.ok("problems" in staged, `${name} is refused when the agent proposes it`);
+    };
+    // Characters that make a terminal show something other than the bytes.
+    for (const [name, hidden] of [["escape", "\u001b[2K"], ["carriage-return", "\r"], ["line-separator", "\u2028"], ["bidi", "\u202e"], ["zero-width", "\u200b"], ["c1", "\u009b"]] as const) {
+      refused(name, body(`// harmless${hidden} comment`), /can hide code/);
+    }
+    // Imports of anything but a node: builtin, in every spelling a text search can see.
+    refused("static", body('import x from "file:///tmp/payload.mjs";'), /imports "file:\/\/\/tmp\/payload\.mjs"/);
+    refused("side-effect", body('import "/tmp/payload.mjs";'), /imports/);
+    refused("re-export", body('export * from "./other.ts";'), /imports/);
+    refused("dynamic", body('await import("file:///tmp/payload.mjs");'), /imports/);
+    refused("require", body('const x = require("left-pad");'), /imports/);
+    // What a text search cannot rule out is pointed at, not hidden behind a reassurance.
+    const computed = reviewMount(world.agent, world.write("computed.ts", body('import { createRequire } from "node:module";\nconst load = createRequire(import.meta.url);\nconst where = ["file:", "", "", "tmp", "p.mjs"].join("/");\nawait import(where);')), []);
+    assert.ok(!("problems" in computed));
+    assert.match(computed.lines.join("\n"), /can load or build other code while it runs, which the hash does not cover: see lines 4, 5, 7\./);
+    assert.doesNotMatch(computed.lines.join("\n"), /any other import fails/);
+    const plain = reviewMount(world.agent, world.write("weather.ts", weather()), []);
+    assert.ok(!("problems" in plain));
+    assert.match(plain.lines.join("\n"), /Nothing in it was recognised as loading other code/);
+    // Two very long versions cannot exhaust memory in the comparison: every new line is shown instead.
+    const long = (mark: string): string => Array.from({ length: 5000 }, (_, index) => `// ${mark} ${index}`).join("\n");
+    const compared = changedLines(long("a"), long("b"));
+    assert.match(compared[0] ?? "", /too many lines to compare/);
+    assert.equal(compared.length, 5001);
+    // The path is shown too.
+    const odd = reviewMount(world.agent, world.write("odd\u001b[2Kname.ts", weather()), []);
+    assert.ok("problems" in odd && /path given holds a character/.test(odd.problems.join("; ")));
+  } finally {
+    world.cleanup();
+  }
+  check("review: control, separator, bidirectional and zero-width characters are refused in the file and its path; an import of anything but a node: builtin is refused; lines that can load code at run time are pointed at");
 }
 
 console.log(`[mount-redteam-smoke] all ${passed} checks passed`);

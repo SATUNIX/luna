@@ -6,7 +6,7 @@ phase table, then "Next step".
 ## Ground rules
 
 - Branch: `claude/awesome-cerf-a32n0j` (the dedicated upgrade branch; `main` is never touched).
-- Node 24 is required (`engines`). In the cloud container use `export PATH=/opt/node24/bin:$PATH`.
+- Node 24 is required (`engines`). Put a Node 24 binary directory first on `PATH` if the default `node` is older.
 - Green means: `npm run verify`, `npm run test:typecheck`, `npm run test:lint`,
   `npm run test:security`, the golden profile test, and (from phase 8) `npm run conformance`.
   `node packages/core/check-all.ts --jobs=4` is the full suite and runs at phase boundaries.
@@ -27,8 +27,8 @@ phase table, then "Next step".
 | 8 | Conformance suite (`npm run conformance`) | done |
 | 9 | Document set (`docs/system/`), ICDs, operator manual, HTML diagrams | done |
 | A/B | `eval/ab/` kit, comparison report | done (structural only; no agent run) |
-| Review | Architecture and security reviews, `REVIEW.md`, `FINAL_REPORT.md` | pending |
-| 10 | Stretch: display-only callsigns | pending (only if all above is green) |
+| Review | Architecture and security reviews, `REVIEW.md`, `FINAL_REPORT.md` | done |
+| 10 | Stretch: display-only callsigns | not started |
 
 ## Current state
 
@@ -174,6 +174,6 @@ scores and where the final call differs.
 
 ## Next step
 
-The two independent reviews are running; write their verified findings to
-`docs/upgrade/REVIEW.md`, fix what they confirm, then write `docs/upgrade/FINAL_REPORT.md`.
-Optional phase 10 (display-only callsigns) is not started.
+Nothing is in progress. The independent reviews are recorded in `docs/upgrade/REVIEW.md` with what
+was fixed and what was deferred, and `docs/upgrade/FINAL_REPORT.md` closes the work. Optional
+phase 10 (display-only callsigns) was not started. The deferred items are in `docs/future-work.md`.

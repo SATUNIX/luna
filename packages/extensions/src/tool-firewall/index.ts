@@ -1150,7 +1150,8 @@ export default function toolFirewall(pi: ExtensionAPI, deps: FirewallDeps | ((..
 
     // Ask a human.
     const precedent = statusFor(sig, Date.now(), feedbackHere);
-    const allowSession = !strict;
+    // A mounted module's tool is asked about every time: no approval of one call covers the next.
+    const allowSession = !strict && !isMountedTool(toolName);
     const judged = !guarded && trustAuto && cfg.learn;
     const scopeText = describeFamilies(families);
     const covers = allowSession ? (judged ? `exact repeats run; similar steps${scopeText ? ` (${scopeText})` : ""} are judged against this` : "exact repeats run") : undefined;

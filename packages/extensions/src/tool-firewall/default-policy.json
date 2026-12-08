@@ -273,6 +273,10 @@
       "decision": "allow",
       "risk_class": "memory_write"
     },
+    "mount_propose": {
+      "decision": "allow",
+      "risk_class": "skill_write"
+    },
     "skill_synthesise": {
       "decision": "allow",
       "risk_class": "skill_write"
@@ -356,7 +360,13 @@
   },
   "command_rules": {
     "deny": [],
-    "ask": []
+    "ask": [
+      {
+        "pattern": "\\bluna(?:\\.ts)?\\s+(?:mount|promote)\\b",
+        "risk_class": "code_exec",
+        "reason": "mounting or promoting a module gives its code full host privileges; a person does this at a terminal"
+      }
+    ]
   },
   "policies": {
     "engagement": {

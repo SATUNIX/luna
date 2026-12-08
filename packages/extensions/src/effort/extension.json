@@ -30,7 +30,8 @@
   "shared": [
     "bus.ts",
     "input-owner.ts",
-    "profile-names.ts"
+    "profile-names.ts",
+    "protection-registry.ts"
   ],
   "tests": [
     "tests/effort-smoke.ts",

@@ -10,7 +10,7 @@
 | `lite` | Quick fixes / small local models | T0–T1 | 24 |
 | `balanced` | Daily coding | T0–T2 | 34 |
 | `long-horizon` | Multi-hour / multi-day / set-and-walk-away | T0–T3 | 42 |
-| `self-improving` | Full / self-improving (experimental) | T0–T4 | 47 |
+| `self-improving` | Full / self-improving (experimental) | T0–T4 | 48 |
 | `engagement` | Security engagement (strict) | T0–T3+ | 41 |
 
 ## Extension × profile
@@ -21,6 +21,7 @@
 | `dual-review` | execution | experimental | · | · | · | ✓ | · |
 | `git-checkpoint` | execution | stable | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `provider-router` | execution | beta | · | · | ✓ | ✓ | ✓ |
+| `pylon` | execution | experimental | · | · | · | ✓ | · |
 | `self-improvement` | execution | beta | · | · | · | ✓ | · |
 | `skill-forge` | execution | beta | · | · | · | ✓ | · |
 | `tool-capture` | execution | beta | · | ✓ | ✓ | ✓ | ✓ |

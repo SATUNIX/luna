@@ -60,6 +60,26 @@ dot cannot be registered.
 The protections-registry squat that spike 4 found is fixed as a defect in the shipped code. It is
 not presented as containment of mounts.
 
+## Amendments made while implementing
+
+- **The approved bytes are stored in the ledger record** (`source`), not in a
+  `mounts/<sha256>.ts` copy. Loading erases the types and imports the text from memory as a
+  `data:` URL. Such a module can import `node:` builtins only, which enforces control 3 instead of
+  trusting the author to keep to one file, and it removes a code-load directory that the firewall
+  would otherwise have had to guard.
+- **There is no `approval` field.** A record in the ledger is approved. A proposal is a file in
+  `<agent dir>/pi-kit/mount-staging/` and never touches the ledger, so nothing the agent triggers
+  writes an authority file. Unmounting deletes the record; there is no `revoked` state to keep.
+  A source file that differs from the pin is reported as needing approval again and loads nothing.
+- **A mount receives `registerTool` only**, on a frozen object, not pi's extension interface.
+- **The protections registry is sealed before the first mounted module runs**, in addition to the
+  squat fix. Code that loads before any protection could still pre-fill a real `Set`; that is kit
+  code or a pi package, not a mount.
+- **The ledger is re-read on each call of a mounted tool**, so `luna unmount` from another terminal
+  takes effect at once.
+- **Load failures are listed by `/mount list`**; `/loadout` names the mounts that loaded.
+- **The mounts bus** (`buses.json`: `mounts`) tells the firewall which registered names are mounted.
+
 ## Consequences
 
 - The claim Luna makes matches what it can enforce. No tag or field implies a sandbox.

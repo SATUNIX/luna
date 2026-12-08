@@ -20,6 +20,7 @@
   ],
   "shared": [
     "bus.ts",
+    "protection-registry.ts",
     "refusal-record.ts",
     "safe-fs.ts"
   ],

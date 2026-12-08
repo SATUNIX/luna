@@ -188,7 +188,13 @@
   },
   "command_rules": {
     "deny": [],
-    "ask": []
+    "ask": [
+      {
+        "pattern": "\\bluna(?:\\.ts)?\\s+(?:mount|promote)\\b",
+        "risk_class": "code_exec",
+        "reason": "mounting or promoting a module gives its code full host privileges; a person does this at a terminal"
+      }
+    ]
   },
   "policies": {
     "engagement": {

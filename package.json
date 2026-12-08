@@ -49,6 +49,7 @@
     "packages/core/shared/user-profile.ts",
     "packages/core/shared/protections.ts",
     "packages/core/shared/loadout.ts",
+    "packages/core/shared/mounts.ts",
     "packages/core/shared/safe-fs.ts",
     "packages/core/shared/kit-source.ts",
     "packages/core/shared/ceiling.ts",
@@ -373,7 +374,9 @@
     "smoke:suppression-inventory": "node tests/suppression-inventory-smoke.ts",
     "smoke:codeowners-coverage": "node tests/codeowners-coverage-smoke.ts",
     "smoke:scan-coverage": "node tests/scan-coverage-smoke.ts",
-    "smoke:security-docs": "node tests/security-docs-smoke.ts"
+    "smoke:security-docs": "node tests/security-docs-smoke.ts",
+    "smoke:mount": "node tests/mount-smoke.ts",
+    "smoke:mount-redteam": "node tests/mount-redteam-smoke.ts"
   },
   "overrides": {
     "undici": "8.12.3",

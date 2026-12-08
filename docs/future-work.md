@@ -123,6 +123,10 @@ content screening, the OpenAPPA flow engine, intent ledger, detector, authentica
 events and verified off-boundary attestation remain unimplemented. Relaxed has no additional
 medium-tier routine admission set. Remaining proposal work is not a current guarantee.
 
+- **A mounted tool cannot be allowed to run without asking.** Every call of a tool from a
+  [mounted module](mounts.md) asks the operator. `docs/adr/0002-mounted-tool-allow-level.md`
+  describes an approval for one tool pinned to the module's hash, stored with the firewall's other
+  approvals; it waits for a real mount whose prompts are a burden.
 - **Inline interpreter code is matched coarsely, not understood.** The firewall and
   `protected-paths` share one fail-closed rule: inline code run by a listed interpreter family,
   wrapper or shell that mentions an agent-configuration segment or distinctive tail next to any

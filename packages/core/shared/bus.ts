@@ -29,6 +29,7 @@ const BUSES = {
   "controls": { key: "pi-kit.controls", version: 1 },
   "input-owner": { key: "pi-kit.input-owner", version: 1 },
   "remote-mirror": { key: "pi-system.remote-control.mirror", version: 1 },
+  "mounts": { key: "pi-kit.mounts", version: 1 },
 } as const;
 // END GENERATED BUSES
 

@@ -22,7 +22,7 @@ phase table, then "Next step".
 | 3 | Taxonomy collapse and the single protection field | done |
 | 4 | Declared buses, accessor, loadout checks, undeclared-access detector, memory tool names, `luna deps` | done |
 | 5 | Shipped-profile `extends`, `/loadout` | done |
-| 6 | Pylon: mount, unmount, mounts, promote, staging, red-team suite | pending |
+| 6 | Pylon: mount, unmount, mounts, promote, staging, red-team suite | done |
 | 7 | Command naming, orphan decisions, doc merge, dead-code removal | pending |
 | 8 | Conformance suite (`npm run conformance`) | pending |
 | 9 | Document set (`docs/system/`), ICDs, operator manual, HTML diagrams | pending |
@@ -105,6 +105,25 @@ Phases 0 to 3 are done.
   `packages/core/shared/loadout.ts`. `tests/loadout-smoke.ts` pins resolution, generation, the
   screen and both commands.
 
+- Phase 6: the `pylon` module (experimental, in `self-improving` only) loads operator-approved
+  single-file modules; `luna mount|mounts|unmount|promote` and `/mount` manage them;
+  `mount_propose` stages agent-written code. Format, ledger and loader are one shared file,
+  `packages/core/shared/mounts.ts`. The protections registry has one implementation
+  (`packages/core/shared/protection-registry.ts`, six copies deleted), replaces an impostor and is
+  sealed before mounted code runs. The firewall clamps a mounted tool to "ask" or stricter through
+  the new `mounts` bus; the ledger is an operator-authority file; the shell commands
+  `luna mount|promote` are ask rules. `tests/mount-smoke.ts` (7 checks) and
+  `tests/mount-redteam-smoke.ts` (6 checks: protections, tools and shadowing, risk, children,
+  hash, shell) pin it. `docs/mounts.md` is the operator page.
+- Differences from the ADRs, recorded as amendments in ADR 0001 and ADR 0002: approved bytes live
+  in the ledger record and load from memory (no copy directory); no `approval` field or `revoked`
+  state; proposals never touch the ledger; the per-tool allow escape of ADR 0002 is not built
+  (every mounted call asks; `docs/future-work.md`).
+- "Wiring" of self-improvement and skill-forge is guidance only: `skill_synthesise` points the
+  agent at `mount_propose` for code. `/improve` still proposes notes for `AGENTS.md` and nothing else.
+- Accepted golden differences in phase 6: `pylon` in `self-improving`, the `mount_propose` policy
+  entry and the policy digest (also changed by the `luna mount|promote` ask rule).
+
 ## Decisions
 
 | ADR | Decision |
@@ -128,8 +147,8 @@ scores and where the final call differs.
 
 ## Next step
 
-Phase 6 (ADR 0001, ADR 0002): first close the protections-registry squat with a hostile-writer
-test, then the pylon: `luna mount <path>`, `unmount <id>`, `mounts`, `promote <id>`, the ledger
-`<agent dir>/pi-kit/mounts.json`, the approved copy that is what loads, namespaced tools, the
-stricter-only firewall overlay, no propagation to children, the staging directory for
-agent-authored code, and the red-team suite.
+Phase 7 (ADR 0005, ADR 0007): rename `engagement:reload-policy|status|actions` to hyphenated names
+with warn-once aliases; document `mcp-router` as an interface and remove its no-op hook; merge
+`WRITING_EXTENSIONS.md` into `building-extensions.md`; fix or fold `MODULARITY.md`; delete dead
+code. Then phase 8 (`npm run conformance`), phase 9 (document set, HTML diagrams), the A/B kit,
+the two independent reviews and the final report.

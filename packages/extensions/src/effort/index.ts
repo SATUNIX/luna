@@ -12,6 +12,7 @@ import { decide, DEFAULT_STRATEGY, NO_MOVE, PLAN_TOOL, strategyConfig } from "./
 import type { Decision, Signal, StrategyConfig } from "./strategy.ts";
 import { showWhenFree } from "./shared/input-owner.ts";
 import { busKey } from "./shared/bus.ts";
+import { registerProtection } from "./shared/protection-registry.ts";
 
 // Self-containment rule: import only node:* builtins and the pi peer, plus this extension's own
 // files. No sibling-extension imports. See CONTRIBUTING.md.
@@ -27,15 +28,6 @@ import { busKey } from "./shared/bus.ts";
 //     decision policy (strategy.ts), which supplies the signal and delivers the text it gets back.
 
 export const REGISTRY_KEY = busKey("effort", "provide");
-const PROTECTIONS_KEY = busKey("protections", "provide");
-
-/** Tell the shared protections registry this extension is loaded (a child verifies it before running tools). */
-function registerProtection(name: string): void {
-  const g = globalThis as Record<symbol, unknown>;
-  const existing = g[PROTECTIONS_KEY] as { add?: (n: string) => unknown } | undefined;
-  if (!existing) g[PROTECTIONS_KEY] = new Set<string>([name]);
-  else if (typeof existing.add === "function") existing.add(name);
-}
 
 export type EffortSource = "default" | "user" | "env" | "cap";
 

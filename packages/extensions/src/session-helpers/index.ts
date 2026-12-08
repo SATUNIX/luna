@@ -22,6 +22,7 @@ import { confirmLowering, securityFilePath, securityLowering } from "./security-
 import { KIT_PACKAGE_NAMES, isKitLocalPackageName, trustedMarkerKitRoot, type MarkerKitRoot } from "./shared/kit-source.ts";
 import { say, usageError } from "./shared/say.ts";
 import { loadoutLines, type LoadoutView } from "./shared/loadout.ts";
+import { busKey } from "./shared/bus.ts";
 import { appendFileSafe } from "./shared/safe-fs.ts";
 import { redact } from "./shared/redact.ts";
 import { nodeRuntime } from "./shared/node-runtime.ts";
@@ -1199,6 +1200,15 @@ export default function (pi: ExtensionAPI) {
     },
   });
 
+  /** The mounts loaded in this session (the `mounts` bus), for /loadout: no line when the mount adaptor is not loaded. */
+  const mountedLines = (): string[] => {
+    const registry: unknown = Reflect.get(globalThis, busKey("mounts", "consume"));
+    if (typeof registry !== "object" || registry === null || !("list" in registry) || typeof registry.list !== "function") return [];
+    const ids: unknown = Reflect.apply(registry.list, registry, []);
+    const names = Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
+    return [`Mounted modules (in no profile; each runs with full host privileges): ${names.length === 0 ? "none" : names.join(", ")}`];
+  };
+
   pi.registerCommand("loadout", {
     description: "Show on one screen what is loaded and why: the active profile, the profile it extends with what it adds, removes and moves, your overrides, and how the live settings differ. `/loadout <profile>` shows another profile without switching to it.",
     getArgumentCompletions: (prefix: string) => {
@@ -1225,7 +1235,7 @@ export default function (pi: ExtensionAPI) {
       const view = asked !== undefined && asked !== active.current
         ? loadoutView(kitRoot, asked, asked, null, `not the active profile; switch with /profile ${asked}`)
         : loadoutView(kitRoot, active.current ?? active.match.closest ?? "", active.currentLabel, active.loaded, from);
-      say(ctx, typeof view === "string" ? view : loadoutLines(view).join("\n"), typeof view === "string" ? "error" : "info");
+      say(ctx, typeof view === "string" ? view : [...loadoutLines(view), ...mountedLines()].join("\n"), typeof view === "string" ? "error" : "info");
     },
   });
 

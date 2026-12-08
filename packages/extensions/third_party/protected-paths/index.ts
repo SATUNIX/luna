@@ -6,7 +6,7 @@ import os from "node:os";
 import { inlineAgentConfigWrite, patchCallTargets, patchCallsInParse, patchCallsInText, patchTargetsAt } from "./shared/inline-guard.ts";
 import { appendRefusal, commandDigest, sessionIdOf } from "./shared/refusal-record.ts";
 import { parseShell } from "./shared/shell.ts";
-import { busKey } from "./shared/bus.ts";
+import { registerProtection } from "./shared/protection-registry.ts";
 
 // Protected paths depend on the firewall policy (the same `policy` tool-firewall reads):
 //   coding  — secrets, key files and the agent-control/audit surfaces. `.git/`,
@@ -86,6 +86,8 @@ function firewallStatePaths(): string[] {
     path.join(dir, "trusted-workflows.json"),
     // Per-model Memento opt-ins (effort's "/effort memento on"): a planted entry would opt a model in unasked.
     path.join(dir, "autonomy.json"),
+    // The mount ledger (pylon): it holds the approved code that loads at the next start, so a planted record is code execution.
+    path.join(dir, "mounts.json"),
     // The tool I/O capture log (tool-capture): the agent must not rewrite its own record.
     process.env.PI_KIT_CAPTURE_DIR?.trim() || path.join(dir, "capture"),
   ].map(normalizeSlashes);
@@ -591,30 +593,6 @@ function looksLikeInlineProgram(rawToken: string, stripped: string): boolean {
   return false;
 }
 
-// Protections registry (shared, in-process; see tool-firewall/README.md). Each mandatory protection
-// (tool-firewall, secret-guard, protected-paths) records its name here when its factory has
-// installed its hooks, so a trusted launcher can check that a session loaded what it must have
-// loaded. Extensions are self-contained, so every one carries this same small helper: whichever
-// loads first creates the registry, the others add to it. It is a consistency check, not a
-// boundary against code running in the same process.
-const PROTECTIONS_KEY = busKey("protections", "provide");
-interface RegistryLike {
-  add(name: string): unknown;
-  has(name: string): unknown;
-  list?: unknown;
-}
-function isRegistryLike(value: unknown): value is RegistryLike {
-  return (typeof value === "object" || typeof value === "function") && value !== null
-    && "add" in value && typeof value.add === "function"
-    && "has" in value && typeof value.has === "function";
-}
-function isIterable(value: unknown): value is Iterable<unknown> {
-  return (typeof value === "object" || typeof value === "function") && value !== null
-    && Symbol.iterator in value && typeof value[Symbol.iterator] === "function";
-}
-// Every kit producer stores a Set; an existing registry is iterated as one, as before.
-const sortedNames = (registry: unknown): string[] => (isIterable(registry) ? [...registry].map(String).sort() : []);
-
 // Tool arguments come from the model: a field is a string, absent (undefined or null), or malformed.
 type TextField = { ok: true; value: string | undefined } | { ok: false; key: string };
 // The first of `keys` that is present (`??` order). A present non-string is malformed, never skipped.
@@ -625,23 +603,6 @@ function textField(input: Record<string, unknown>, keys: readonly string[]): Tex
     return typeof value === "string" ? { ok: true, value } : { ok: false, key };
   }
   return { ok: true, value: undefined };
-}
-function registerProtection(name: string): void {
-  try {
-    const g = globalThis as Record<symbol, unknown>;
-    const existing = g[PROTECTIONS_KEY];
-    let reg: RegistryLike;
-    if (isRegistryLike(existing)) {
-      reg = existing;
-    } else {
-      reg = new (class ProtectionRegistry extends Set<string> {})();
-      g[PROTECTIONS_KEY] = reg;
-    }
-    reg.add(name);
-    if (typeof reg.list !== "function") Object.defineProperty(reg, "list", { value: () => sortedNames(reg), enumerable: false, configurable: true });
-  } catch {
-    /* the registry must never break the protection itself */
-  }
 }
 
 export default function (pi: ExtensionAPI) {

@@ -5,7 +5,7 @@ import path from "node:path";
 import { loadConsoleKey, requestDigest, verifyAnswer } from "./console-auth.ts";
 import { cardTimeoutMs, showWhenFree } from "./shared/input-owner.ts";
 import { appendFileSafe, ensureDirSafe, piWorkspaceOf, piWorkspaceOptions, writeFileSafe, type SafeWriteOptions } from "./shared/safe-fs.ts";
-import { busKey } from "./shared/bus.ts";
+import { registerProtection } from "./shared/protection-registry.ts";
 
 type ToolMetadata = {
   action_type?: string;
@@ -877,41 +877,6 @@ function humanConsoleApproval(ctx: ExtensionContext, toolName: string, input: un
   });
 }
 
-// Protections registry (shared, in-process): a child started under this profile must load this
-// governance layer too, so it records its name once its hooks are installed. Extensions are
-// self-contained, so each carries this same small helper (see tool-firewall). It is a consistency
-// check for launchers, not a boundary against code running in the same process.
-const PROTECTIONS_KEY = busKey("protections", "provide");
-/** What another protection may already have stored under the key (every copy of this helper stores a Set). */
-interface RegistryLike extends Iterable<unknown> {
-  add(name: string): unknown;
-  has(name: string): unknown;
-  list?: unknown;
-}
-
-function isRegistryLike(value: unknown): value is RegistryLike {
-  return (typeof value === "object" || typeof value === "function") && value !== null
-    && "add" in value && typeof value.add === "function"
-    && "has" in value && typeof value.has === "function"
-    && Symbol.iterator in value && typeof value[Symbol.iterator] === "function";
-}
-
-function registerProtection(name: string): void {
-  try {
-    const g = globalThis as Record<symbol, unknown>;
-    const existing = g[PROTECTIONS_KEY];
-    let reg: RegistryLike;
-    if (isRegistryLike(existing)) reg = existing;
-    else {
-      reg = new (class ProtectionRegistry extends Set<string> {})();
-      g[PROTECTIONS_KEY] = reg;
-    }
-    reg.add(name);
-    if (typeof reg.list !== "function") Object.defineProperty(reg, "list", { value: () => [...reg].map(String).sort(), enumerable: false, configurable: true });
-  } catch {
-    /* the registry must never break the protection itself */
-  }
-}
 
 export default function engagementGovernance(pi: ExtensionAPI) {
   pi.on("session_start", async (_event, ctx) => {

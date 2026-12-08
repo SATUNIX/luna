@@ -37,6 +37,17 @@ A hybrid.
    cannot create it.
 4. **Fail closed.** A hash mismatch, a missing or unreadable entry, or a read error means `ask`.
 
+## Amendments made while implementing
+
+- **Part 1 is built as a clamp, not an overlay table.** The firewall asks the `mounts` bus whether
+  a name is mounted. A mounted tool has no policy entry, so it takes the policy's default for
+  unknown tools, and where that default is `allow` it is raised to `ask`. The declared risk is
+  shown at review and decides nothing (`tests/mount-redteam-smoke.ts`, "risk").
+- **Part 2, the operator-only escape, is not built.** Every call of a mounted tool asks. This is
+  the conservative fallback: no real mounted module yet shows that the prompts are a burden, and
+  the escape adds an approval kind to the firewall's store. It is recorded in `docs/future-work.md`.
+  Parts 3 and 4 have nothing to govern until it exists.
+
 ## Consequences
 
 - A frequently used mounted tool can run without a prompt after the operator approved those exact

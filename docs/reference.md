@@ -41,10 +41,11 @@ describes. Commands are for the operator: the model cannot call them.
 | `/handoff` | `handoff` | Write a handoff note to HANDOFF.md. Usage: /handoff <note> | [control-center](control-center.md) |
 | `/herdr` | `herdr` | herdr client: list agents, read one's output, send one a prompt, open a workspace (never answers a dialog or moves focus) | [herdr](herdr.md) |
 | `/improve` | `self-improvement` | Self-improvement cycle: mine traces → propose a reviewable diff. `/improve arm [id]` applies a written proposal (default: the newest) to AGENTS.md. | [control-center](control-center.md) |
-| `/loadout` | `session-helpers` | Show on one screen what is loaded and why: the active profile, the profile it extends with what it adds, removes and moves, your overrides, and how the live settings differ. `/loadout <profile>` shows another profile without switching to it. | [profiles](profiles.md) |
+| `/loadout` | `session-helpers` | Show on one screen what is loaded and why: the active profile, the profile it extends with what it adds, removes and moves, your overrides, and how the live settings differ. `/loadout <profile>` shows another profile without switching to it. | [mounts](mounts.md) |
 | `/loop` | `autonomous-loop` | Enable autonomous loop: /loop <goal> starts the loop; /loop stop ends it. | [efficiency-and-loops](efficiency-and-loops.md) |
 | `/memory` | `memory-vault` | Memory vault: /memory [status\|recent\|search <q>\|forget <id>\|migrate] | [memory](memory.md) |
 | `/menu` | `control-center` | Open the control centre: profile, effort, thinking, security and every page (also …) | [control-center](control-center.md) |
+| `/mount` | `pylon` | Modules you mounted: `/mount list` (also the default), `/mount approve <id\|path>` to review code and approve its exact bytes, `/mount remove <id>`. A mounted module runs with full host privileges. | [mounts](mounts.md) |
 | `/orchestrate` | `orchestrator` | Control autonomous delegation: /orchestrate [on\|off\|auto\|status] | [agent-orchestration](agent-orchestration.md) |
 | `/orchestrate-implement-review` | `orchestrator` | Delegate the full plan → implement → review loop: /orchestrate-implement-review <task> | [agent-orchestration](agent-orchestration.md) |
 | `/orchestrate-plan` | `orchestrator` | Delegate planning only, no changes: /orchestrate-plan <task> | [agent-orchestration](agent-orchestration.md) |
@@ -259,6 +260,14 @@ Extension `memory-local`. No description.
 
 Parameters: built from a shared schema; see the extension source.
 
+### `mount_propose`
+
+Extension `pylon`. Propose a new tool module for the operator to review. Pass the whole source of ONE file: it starts with a `/* luna-mount {"name", "version", "tools": [{"name", "risk"}]} */` comment, may import node: builtins only, and its default export receives an object with registerTool(tool). The file is only staged: it does not run and its tools do not exist until the operator approves it with /mount approve <name>.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `source` | string | The complete source of the module file |
+
 ### `record_verdict`
 
 Extension `verifier-board`. Record a verdict from a check or reviewer, never your own grade. The mission is not done until all verdicts pass.
@@ -298,7 +307,7 @@ Extension `skill-router`. Search all installed skills (runbooks), including unli
 
 ### `skill_synthesise`
 
-Extension `skill-forge`. Mine the trace-ledger and synthesise a candidate SKILL.md into .pi/skill-proposals/ for review.
+Extension `skill-forge`. Mine the trace-ledger and synthesise a candidate SKILL.md into .pi/skill-proposals/ for review. A skill is instructions only: to propose a new tool as code, use mount_propose where it is loaded (the operator reviews and approves it; docs/mounts.md).
 
 | Parameter | Type | Description |
 |---|---|---|

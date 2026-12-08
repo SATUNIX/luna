@@ -209,6 +209,8 @@ export const OPERATOR_AUTHORITY_FILES: readonly AuthorityFile[] = [
   { id: "pi-auth", root: "agent", name: "auth.json", secret: true, source: "@earendil-works/pi-coding-agent dist/core/agent-session-services.js" },
   { id: "pi-models", root: "agent", name: "models.json", secret: true, source: "@earendil-works/pi-coding-agent dist/core/agent-session-services.js" },
   { id: "firewall-approvals", root: "agent", name: "pi-kit/firewall-approvals.json", secret: false, source: "packages/extensions/src/tool-firewall/approvals.ts" },
+  // The mount ledger holds the code the mount adaptor loads: a planted record is code that runs at the next start.
+  { id: "mount-ledger", root: "agent", name: "pi-kit/mounts.json", secret: false, source: "packages/core/shared/mounts.ts" },
 ];
 
 const GLOB_CHARS = /[*?[]/;

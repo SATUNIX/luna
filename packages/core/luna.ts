@@ -9,6 +9,8 @@
  *   luna schedule ...         scheduled runs (systemd user timers or crontab), see docs/schedule.md
  *   luna deps [module]        what a module offers other modules and needs from them (its buses)
  *   luna loadout [profile]    the modules a profile loads, what it inherits, and your overrides
+ *   luna mount <path>         review a module file and approve its exact bytes; also `mounts`,
+ *                             `unmount <id>` and `promote <id>`, see docs/mounts.md
  *
  * Everything else is pi's own command line, passed through untouched.
  */
@@ -16,6 +18,7 @@ import { spawnSync } from "node:child_process";
 import { applyPendingDisables, BARE_ARGS, runExec } from "./lib/headless.ts";
 import { runDepsCli } from "./lib/deps-cli.ts";
 import { runLoadoutCli } from "./lib/loadout-cli.ts";
+import { runMountCli } from "./lib/mount-cli.ts";
 import { runScheduleCli } from "./lib/schedule-cli.ts";
 
 const argv = process.argv.slice(2);
@@ -24,6 +27,8 @@ if (argv[0] === "exec") {
   process.exitCode = await runExec(argv.slice(1));
 } else if (argv[0] === "deps") {
   process.exitCode = runDepsCli(argv.slice(1));
+} else if (argv[0] === "mount" || argv[0] === "mounts" || argv[0] === "unmount" || argv[0] === "promote") {
+  process.exitCode = await runMountCli(argv[0], argv.slice(1));
 } else if (argv[0] === "loadout") {
   process.exitCode = runLoadoutCli(argv.slice(1));
 } else if (argv[0] === "schedule") {

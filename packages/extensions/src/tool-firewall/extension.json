@@ -32,6 +32,7 @@
   "consumes": [
     "bus:effort@1?hide",
     "bus:input-owner@1?open",
+    "bus:mounts@1?open",
     "bus:remote-mirror@1?hide"
   ],
   "shared": [
@@ -40,6 +41,7 @@
     "inline-guard.ts",
     "input-owner.ts",
     "profile-names.ts",
+    "protection-registry.ts",
     "redact.ts",
     "refusal-record.ts",
     "safe-fs.ts",

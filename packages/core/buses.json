@@ -2,17 +2,122 @@
   "$comment": "The buses: every interface one module offers another through shared process state or a shared file. One row per bus. Read by verify, the loadout check, the generators and tests; never by a module at run time (modules carry the generated accessor, packages/core/shared/bus.ts). docs/adr/0003-bus-declarations.md states the rules.",
   "version": 1,
   "buses": [
-    { "name": "effort", "version": 1, "carrier": "global", "key": "pi-kit.effort", "cardinality": "exclusive", "allowOpen": false, "summary": "The effort tier, its budgets and the strategy advice other modules report to." },
-    { "name": "delegation", "version": 1, "carrier": "global", "key": "pi-kit.delegation", "cardinality": "exclusive", "allowOpen": false, "summary": "The launch contract for child sessions: prepareChild and requiredForChild." },
-    { "name": "protections", "version": 1, "carrier": "global", "key": "pi-kit.protections", "cardinality": "multi", "allowOpen": false, "summary": "The names of the protections that registered themselves in this process." },
-    { "name": "security", "version": 1, "carrier": "global", "key": "pi-kit.security", "cardinality": "exclusive", "allowOpen": false, "summary": "A frozen snapshot of the security level in force." },
-    { "name": "unattended", "version": 1, "carrier": "global", "key": "pi-kit.unattended", "cardinality": "exclusive", "allowOpen": false, "summary": "Whether an unattended boundary is in force, and its label." },
-    { "name": "compaction", "version": 1, "carrier": "global", "key": "pi-kit.compaction", "cardinality": "exclusive", "allowOpen": false, "summary": "The compaction threshold in force and why." },
-    { "name": "subagents", "version": 1, "carrier": "global", "key": "pi-kit.subagents", "cardinality": "exclusive", "allowOpen": false, "summary": "Counts of live, finished and failed child sessions and workflow runs." },
-    { "name": "workflow-control", "version": 1, "carrier": "global", "key": "pi-kit.workflow-control", "cardinality": "exclusive", "allowOpen": false, "summary": "Pause, resume and stop for a workflow run, for the operator's console." },
-    { "name": "controls", "version": 1, "carrier": "global", "key": "pi-kit.controls", "cardinality": "multi", "allowOpen": false, "summary": "Rows a module adds to the control centre." },
-    { "name": "input-owner", "version": 1, "carrier": "global", "key": "pi-kit.input-owner", "cardinality": "multi", "allowOpen": true, "summary": "Which overlay holds the keyboard, so two prompts never fight for it. An absent bus reads as: input is free." },
-    { "name": "remote-mirror", "version": 1, "carrier": "ui", "key": "pi-system.remote-control.mirror", "cardinality": "exclusive", "allowOpen": false, "summary": "Prompts mirrored to a paired remote device, as a property on the host's ui object." },
-    { "name": "context", "version": 1, "carrier": "file", "key": ".pi/ctx-contributions/", "cardinality": "exclusive", "allowOpen": false, "summary": "Context contributions: files a module writes for the one module that assembles what the model sees." }
+    {
+      "name": "effort",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.effort",
+      "cardinality": "exclusive",
+      "allowOpen": false,
+      "summary": "The effort tier, its budgets and the strategy advice other modules report to."
+    },
+    {
+      "name": "delegation",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.delegation",
+      "cardinality": "exclusive",
+      "allowOpen": false,
+      "summary": "The launch contract for child sessions: prepareChild and requiredForChild."
+    },
+    {
+      "name": "protections",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.protections",
+      "cardinality": "multi",
+      "allowOpen": false,
+      "summary": "The names of the protections that registered themselves in this process."
+    },
+    {
+      "name": "security",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.security",
+      "cardinality": "exclusive",
+      "allowOpen": false,
+      "summary": "A frozen snapshot of the security level in force."
+    },
+    {
+      "name": "unattended",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.unattended",
+      "cardinality": "exclusive",
+      "allowOpen": false,
+      "summary": "Whether an unattended boundary is in force, and its label."
+    },
+    {
+      "name": "compaction",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.compaction",
+      "cardinality": "exclusive",
+      "allowOpen": false,
+      "summary": "The compaction threshold in force and why."
+    },
+    {
+      "name": "subagents",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.subagents",
+      "cardinality": "exclusive",
+      "allowOpen": false,
+      "summary": "Counts of live, finished and failed child sessions and workflow runs."
+    },
+    {
+      "name": "workflow-control",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.workflow-control",
+      "cardinality": "exclusive",
+      "allowOpen": false,
+      "summary": "Pause, resume and stop for a workflow run, for the operator's console."
+    },
+    {
+      "name": "controls",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.controls",
+      "cardinality": "multi",
+      "allowOpen": false,
+      "summary": "Rows a module adds to the control centre."
+    },
+    {
+      "name": "input-owner",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.input-owner",
+      "cardinality": "multi",
+      "allowOpen": true,
+      "summary": "Which overlay holds the keyboard, so two prompts never fight for it. An absent bus reads as: input is free."
+    },
+    {
+      "name": "remote-mirror",
+      "version": 1,
+      "carrier": "ui",
+      "key": "pi-system.remote-control.mirror",
+      "cardinality": "exclusive",
+      "allowOpen": false,
+      "summary": "Prompts mirrored to a paired remote device, as a property on the host's ui object."
+    },
+    {
+      "name": "context",
+      "version": 1,
+      "carrier": "file",
+      "key": ".pi/ctx-contributions/",
+      "cardinality": "exclusive",
+      "allowOpen": false,
+      "summary": "Context contributions: files a module writes for the one module that assembles what the model sees."
+    },
+    {
+      "name": "mounts",
+      "version": 1,
+      "carrier": "global",
+      "key": "pi-kit.mounts",
+      "cardinality": "exclusive",
+      "allowOpen": true,
+      "summary": "Which registered tool names belong to a mounted module, so the firewall never treats one more loosely than a tool its policy does not name."
+    }
   ]
 }

@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { busKey } from "./shared/bus.ts";
+import { registerProtection } from "./shared/protection-registry.ts";
 
 announceColdStart();
 
@@ -32,6 +33,7 @@ announceColdStart();
 
 export const DELEGATION_KEY = busKey("delegation", "provide");
 export const PROTECTIONS_KEY = busKey("protections", "provide");
+export { registerProtection };
 export const EFFORT_KEY = busKey("effort", "consume");
 const EX_CONFIG = 78;
 
@@ -53,22 +55,11 @@ function isIterable(value: object): value is Iterable<unknown> {
   return Symbol.iterator in value && typeof value[Symbol.iterator] === "function";
 }
 
-function hasAdd(value: unknown): value is { add(name: string): unknown } {
-  return (typeof value === "object" || typeof value === "function") && value !== null && "add" in value && typeof value.add === "function";
-}
-
 function protections(): Protections | null {
   const value = (globalThis as Record<symbol, unknown>)[PROTECTIONS_KEY];
   return isProtections(value) ? value : null;
 }
 
-/** Register a protection name in the shared registry (creates it as a Set when absent). */
-export function registerProtection(name: string): void {
-  const g = globalThis as Record<symbol, unknown>;
-  const existing = g[PROTECTIONS_KEY];
-  if (!existing) g[PROTECTIONS_KEY] = new Set<string>([name]);
-  else if (hasAdd(existing)) existing.add(name);
-}
 
 function loadedProtections(): unknown[] {
   const p = protections();

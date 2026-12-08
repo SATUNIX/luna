@@ -41,6 +41,7 @@ import { atRootTerminal, chooseAtTerminal, registerSecurityCommand } from "./sec
 import { registerAway } from "./away.ts";
 import { disableCompanionInstalls } from "./companion-installs.ts";
 import { busKey } from "./shared/bus.ts";
+import { registerProtection } from "./shared/protection-registry.ts";
 
 type Decision = "allow" | "ask" | "deny";
 /** Tools a kit child process (PI_KIT_INTERNAL_CHILD=1) is always denied. */
@@ -651,44 +652,18 @@ function modelCompleter(ctx: ExtensionContext, cfg: FirewallConfig): Completer |
 
 const JUDGE_SAFE_STRICT = new Set(["read", "network_read"]);
 
-// Protections registry (shared, in-process). Each mandatory protection (tool-firewall,
-// secret-guard, protected-paths) records its name in globalThis[Symbol.for("pi-kit.protections")]
-// once its factory has installed its hooks: a Set of names with `has(name)` and `list()` (sorted),
-// so a trusted launcher can check that a session loaded what it must have loaded. Extensions are
-// self-contained, so each carries this same small helper; whichever loads first creates the
-// registry. It is a consistency check, not a boundary against code running in the same process.
-const PROTECTIONS_KEY = busKey("protections", "provide");
-
-/** What another protection may already have stored under the key (every copy of this helper stores a Set). */
-interface RegistryLike extends Iterable<unknown> {
-  add(name: string): unknown;
-  has(name: string): unknown;
-  list?: unknown;
-}
-
-function isRegistryLike(value: unknown): value is RegistryLike {
-  return (typeof value === "object" || typeof value === "function") && value !== null
-    && "add" in value && typeof value.add === "function"
-    && "has" in value && typeof value.has === "function"
-    && Symbol.iterator in value && typeof value[Symbol.iterator] === "function";
-}
-
-function registerProtection(name: string): void {
+/** Whether the mount adaptor registered this tool name (the `mounts` bus; absent means no mounts). A registry that throws counts as yes. */
+function isMountedTool(toolName: string): boolean {
+  const registry: unknown = Reflect.get(globalThis, busKey("mounts", "consume"));
+  if (typeof registry !== "object" || registry === null || !("has" in registry) || typeof registry.has !== "function") return false;
   try {
-    const g = globalThis as Record<symbol, unknown>;
-    const existing = g[PROTECTIONS_KEY];
-    let reg: RegistryLike;
-    if (isRegistryLike(existing)) reg = existing;
-    else {
-      reg = new (class ProtectionRegistry extends Set<string> {})();
-      g[PROTECTIONS_KEY] = reg;
-    }
-    reg.add(name);
-    if (typeof reg.list !== "function") Object.defineProperty(reg, "list", { value: () => [...reg].map(String).sort(), enumerable: false, configurable: true });
+    const mounted: unknown = Reflect.apply(registry.has, registry, [toolName]);
+    return mounted === true;
   } catch {
-    /* the registry must never break the protection itself */
+    return true;
   }
 }
+
 
 // firewall.json is read on every call, so a delegation takes effect (or ends) without a restart. Each change of
 // the live set, and the first one seen, is an audit record, so a delegation never acts without one.
@@ -920,12 +895,16 @@ export default function toolFirewall(pi: ExtensionAPI, deps: FirewallDeps | ((..
     const env: ClassifyEnv = { cwd, workspace, home: homeDir(), tmpRoots: tmpRoots(), knownHosts: trustedHosts(cfg, ctx), policy: policyName, ...(boundaryPaths.length ? { boundaryPaths } : {}) };
 
     const toolRule = Object.hasOwn(policy.tools, toolName) ? policy.tools[toolName] : undefined;
+    // A mounted module's tool is one the policy does not name, and is never treated more loosely
+    // than "ask": a policy whose default for unknown tools is "allow" does not extend to code the
+    // kit did not ship. What the module declares about its own risk is not read here at all.
+    const unknownDefault: Decision = operatorOnly ? "deny" : policy.defaults.unknown === "allow" && isMountedTool(toolName) ? "ask" : policy.defaults.unknown;
     let a: Assessment;
     try {
-      a = classifyToolCall(toolName, input, env, toolRule, operatorOnly ? "deny" : policy.defaults.unknown);
+      a = classifyToolCall(toolName, input, env, toolRule, unknownDefault);
     } catch (error) {
       // A classifier failure cannot discard an explicit deny or a fail-closed policy.
-      a = classifyToolCall(toolName, {}, env, toolRule, operatorOnly ? "deny" : policy.defaults.unknown);
+      a = classifyToolCall(toolName, {}, env, toolRule, unknownDefault);
       a.findings.push({ tier: "high", effect: "opaque", code: "classifier_error", detail: `could not analyse this call (${errorText(error)})`, key: `error ${toolName}` });
     }
     // A fail-closed policy says why the call is denied, instead of calling a pi tool unknown.

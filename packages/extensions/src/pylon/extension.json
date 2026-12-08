@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../core/schema/extension.schema.json",
+  "name": "pylon",
+  "summary": "The mount adaptor: loads modules the operator approved byte for byte, registers only the tools they declared under their own namespace, and stages code the agent proposes until a person has reviewed it. A mounted module runs with full host privileges.",
+  "category": "execution",
+  "entry": "index.ts",
+  "hooks": [
+    "session_start"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "mount_propose",
+        "risk": "skill_write"
+      }
+    ],
+    "commands": [
+      "mount"
+    ]
+  },
+  "provides": [
+    "bus:mounts@1"
+  ],
+  "consumes": [
+    "bus:protections@1"
+  ],
+  "shared": [
+    "bus.ts",
+    "mounts.ts",
+    "protection-registry.ts",
+    "safe-fs.ts",
+    "say.ts"
+  ],
+  "tests": [
+    "tests/mount-smoke.ts",
+    "tests/mount-redteam-smoke.ts"
+  ],
+  "runtime": {
+    "nodeBuiltins": [
+      "node:crypto",
+      "node:fs",
+      "node:module",
+      "node:os",
+      "node:path",
+      "node:url"
+    ]
+  },
+  "env": [],
+  "status": "experimental"
+}

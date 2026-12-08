@@ -213,7 +213,7 @@ export default function (pi: ExtensionAPI) {
     name: "skill_synthesise",
     defaultActive: false, // woken by /improve, so a session that never improves does not carry its text
     label: "Skill Forge: synthesise",
-    description: "Mine the trace-ledger and synthesise a candidate SKILL.md into .pi/skill-proposals/ for review.",
+    description: "Mine the trace-ledger and synthesise a candidate SKILL.md into .pi/skill-proposals/ for review. A skill is instructions only: to propose a new tool as code, use mount_propose where it is loaded (the operator reviews and approves it; docs/mounts.md).",
     parameters: Type.Object({
       skill_name: Type.String({ description: "Name for the synthesised skill (kebab-case)" }),
       category: Type.Optional(Type.String({ description: "Skill category (default: efficiency)" })),

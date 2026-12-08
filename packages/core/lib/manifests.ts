@@ -7,16 +7,15 @@
  * change-to-check map, the catalogues) is generated from what this file returns, by
  * `packages/core/generate.ts`. Nothing is written back into a manifest.
  */
+import { TOOL_RISKS } from "../shared/mounts.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { isRecord, parseJson } from "./guard.ts";
 import { FIRST_PARTY_DIR, PROFILES_DIR, THIRD_PARTY_DIR, WORKSPACE_ROOT } from "./paths.ts";
 
 /** The firewall risk classes a tool may declare (the `risk_class` values the shipped policy uses). */
-export const TOOL_RISKS = [
-  "read_only", "network_read", "task_state", "memory_write", "skill_write", "branch_write", "file_write",
-  "delegation", "verdict", "human_interaction", "tool_discovery", "process_control", "code_exec", "shell",
-] as const;
+// One list for manifests and mounts: packages/core/shared/mounts.ts holds it.
+export { TOOL_RISKS };
 export type ToolRisk = (typeof TOOL_RISKS)[number];
 
 /** How the firewall treats a declared tool: `allow` (content still analysed) or `ask` (always a human). */

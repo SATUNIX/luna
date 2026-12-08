@@ -226,9 +226,10 @@ export function sourceProblems(module: BusSourceModule, buses: readonly Bus[] = 
   const inProcess = buses.filter((bus) => bus.carrier !== "file");
   const declared = new Set([...module.provides, ...module.consumes].flatMap((entry) => parseBusRef(entry)?.name ?? []));
   const used = new Set<string>();
-  // The input-owner helper is itself a generated copy that joins that bus.
-  if (module.shared.includes("input-owner.ts")) used.add("input-owner");
-  for (const file of sourceFiles(module.dir)) {
+  // A shared helper the module lists is its code too: a bus the helper reaches is one the module
+  // uses and must declare. The accessor itself names every bus and is not a use of any.
+  const helpers = module.shared.filter((name) => name !== "bus.ts").map((name) => path.join(module.dir, "shared", name)).filter((file) => fs.existsSync(file));
+  for (const file of [...sourceFiles(module.dir), ...helpers]) {
     const where = path.relative(module.dir, file).split(path.sep).join("/");
     for (const line of codeLines(fs.readFileSync(file, "utf8"))) {
       for (const bus of inProcess) {

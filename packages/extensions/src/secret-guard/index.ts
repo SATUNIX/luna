@@ -2,7 +2,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import path from "node:path";
 import { appendRefusal, commandDigest, sessionIdOf } from "./shared/refusal-record.ts";
 import fs from "node:fs";
-import { busKey } from "./shared/bus.ts";
+import { registerProtection } from "./shared/protection-registry.ts";
 
 // secret-guard is a pattern-based secrets/protected-path backstop, loaded by the balanced and
 // long-horizon profiles; the others record an exemption (packages/core/lib/protection-coverage.ts).
@@ -798,44 +798,6 @@ function detectSecretContent(content: string): string | null {
   return null;
 }
 
-// Protections registry (shared, in-process; see tool-firewall/README.md). Each mandatory protection
-// (tool-firewall, secret-guard, protected-paths) records its name here when its factory has
-// installed its hooks, so a trusted launcher can check that a session loaded what it must have
-// loaded. Extensions are self-contained, so every one carries this same small helper: whichever
-// loads first creates the registry, the others add to it. It is a consistency check, not a
-// boundary against code running in the same process.
-const PROTECTIONS_KEY = busKey("protections", "provide");
-
-/** What another protection may already have stored under the key (every copy of this helper stores a Set). */
-interface RegistryLike extends Iterable<unknown> {
-  add(name: string): this;
-  has(name: string): boolean;
-  list?: unknown;
-}
-
-function isRegistryLike(value: unknown): value is RegistryLike {
-  return (typeof value === "object" || typeof value === "function") && value !== null
-    && "add" in value && typeof value.add === "function"
-    && "has" in value && typeof value.has === "function"
-    && Symbol.iterator in value && typeof value[Symbol.iterator] === "function";
-}
-
-function registerProtection(name: string): void {
-  try {
-    const g = globalThis as Record<symbol, unknown>;
-    const existing = g[PROTECTIONS_KEY];
-    let reg: RegistryLike;
-    if (isRegistryLike(existing)) reg = existing;
-    else {
-      reg = new (class ProtectionRegistry extends Set<string> {})();
-      g[PROTECTIONS_KEY] = reg;
-    }
-    reg.add(name);
-    if (typeof reg.list !== "function") Object.defineProperty(reg, "list", { value: () => [...reg].map(String).sort(), enumerable: false, configurable: true });
-  } catch {
-    /* the registry must never break the protection itself */
-  }
-}
 
 export default function (pi: ExtensionAPI) {
   pi.on("tool_call", async (event, ctx) => {

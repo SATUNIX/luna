@@ -27,7 +27,8 @@
     "bus:compaction@1"
   ],
   "consumes": [
-    "bus:remote-mirror@1?hide"
+    "bus:remote-mirror@1?hide",
+    "bus:mounts@1?hide"
   ],
   "shared": [
     "bus.ts",

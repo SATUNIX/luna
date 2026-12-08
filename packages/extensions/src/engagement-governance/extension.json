@@ -28,6 +28,7 @@
   "shared": [
     "bus.ts",
     "input-owner.ts",
+    "protection-registry.ts",
     "safe-fs.ts"
   ],
   "runtime": {

@@ -1,10 +1,6 @@
 {
   "differences": [
     {
-      "difference": "toolPolicy.digest: \"accb1eb00f079b30f252474f926d17287ab38a5cf19169a647728ad0d95be899\" -> \"abaa92dad10ea8ea4fbee65024a527e4f7be0d91e9c2450867c1dd559a7f5789\"",
-      "reason": "The tool table gained the four local_memory_* names (ADR 0006); no existing entry changed, as the absence of any other toolPolicy.tools difference shows."
-    },
-    {
       "difference": "toolPolicy.tools.local_memory_delete: undefined -> \"allow/memory_write\"",
       "reason": "memory-local's tools are renamed after their backend (ADR 0006) so that memory_search has one owner; the new name gets the rating the old name had, and the old name stays in the table as a deprecated alias."
     },
@@ -19,6 +15,26 @@
     {
       "difference": "toolPolicy.tools.local_memory_store: undefined -> \"allow/memory_write\"",
       "reason": "memory-local's tools are renamed after their backend (ADR 0006) so that memory_search has one owner; the new name gets the rating the old name had, and the old name stays in the table as a deprecated alias."
+    },
+    {
+      "difference": "profiles.self-improving.extensionPatterns: added \"packages/extensions/src/pylon/index.ts\"",
+      "reason": "The self-improving profile loads the mount adaptor so code the agent writes goes to a staging directory for operator review (ADR 0001); no other profile loads it."
+    },
+    {
+      "difference": "profiles.self-improving.include: added \"pylon\"",
+      "reason": "The self-improving profile loads the mount adaptor so code the agent writes goes to a staging directory for operator review (ADR 0001); no other profile loads it."
+    },
+    {
+      "difference": "profiles.self-improving.resolved.pylon: undefined -> \"first-party\"",
+      "reason": "The mount adaptor is a new first-party module, loaded by the self-improving profile only (ADR 0001)."
+    },
+    {
+      "difference": "toolPolicy.digest: \"accb1eb00f079b30f252474f926d17287ab38a5cf19169a647728ad0d95be899\" -> \"decbbb8eca8c927c8c84f22780f39fea6e42d6677d9afd020e66b0556062fd05\"",
+      "reason": "The tool table gained the four local_memory_* names (ADR 0006); no existing entry changed, as the absence of any other toolPolicy.tools difference shows. The policy also gained the mount_propose tool and an ask rule for the shell commands `luna mount` and `luna promote`, so the agent cannot approve a mount from a shell (ADR 0001)."
+    },
+    {
+      "difference": "toolPolicy.tools.mount_propose: undefined -> \"allow/skill_write\"",
+      "reason": "mount_propose is a new tool that only writes a proposed module to the staging directory; it loads nothing (ADR 0001)."
     }
   ]
 }

@@ -25,6 +25,18 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   profile, the profile it extends, what it adds, removes and moves, your overrides and how the
   live settings differ. See `docs/profiles.md`.
 
+- **Mounted modules.** The experimental `pylon` module (in the `self-improving` profile) loads
+  single-file tool modules whose exact bytes you approved: `luna mount <path>`, `luna mounts`,
+  `luna unmount <id>`, `luna promote <id>`, and `/mount` inside pi. A mount runs with full host
+  privileges and is not sandboxed. Its tools are namespaced `<id>__<tool>`, every call asks, child
+  sessions get none, a changed file needs approval again, and code the agent proposes with
+  `mount_propose` is only staged for your review. `/loadout` names the loaded mounts. See
+  `docs/mounts.md`.
+
+- **The protections registry cannot be squatted.** Protections register through one shared helper
+  that replaces an object that only imitates a `Set`, and the registry is sealed before mounted
+  code runs (`tests/mount-redteam-smoke.ts`).
+
 ### Deprecated
 
 - **memory-local tool names.** `memory_store`, `memory_search`, `memory_delete` and `memory_stats`

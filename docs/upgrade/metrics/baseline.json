@@ -1,0 +1,536 @@
+{
+  "ref": "954e3ad",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux 6.18.44-fc-v1362",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "memoryGb": 16
+  },
+  "manifestFields": {
+    "how": "taxonomies = classification fields in extension.schema.json (category, tier, layer) plus the skills category vocabulary; a field 'drives' when code or a test outside the doc generators reads it from a manifest",
+    "extensionTaxonomies": [
+      "category",
+      "tier",
+      "layer"
+    ],
+    "taxonomyCount": 4,
+    "skillCategoryValues": 10,
+    "manifestFieldCount": 20,
+    "fieldsThatDrive": 16,
+    "fieldsThatDriveNothing": [
+      "layer",
+      "platforms",
+      "pulls",
+      "provenance"
+    ],
+    "extensionsMissingAClassification": [
+      "compress",
+      "kit-update",
+      "save",
+      "session-helpers"
+    ],
+    "perField": {
+      "name": {
+        "readers": 143,
+        "drives": true
+      },
+      "summary": {
+        "readers": 16,
+        "drives": true
+      },
+      "category": {
+        "readers": 4,
+        "drives": true
+      },
+      "tier": {
+        "readers": 23,
+        "drives": true
+      },
+      "layer": {
+        "readers": 0,
+        "drives": false
+      },
+      "entry": {
+        "readers": 25,
+        "drives": true
+      },
+      "hooks": {
+        "readers": 10,
+        "drives": true
+      },
+      "registers": {
+        "readers": 6,
+        "drives": true
+      },
+      "profiles": {
+        "readers": 16,
+        "drives": true
+      },
+      "enabledByDefault": {
+        "readers": 1,
+        "drives": true
+      },
+      "childGovernance": {
+        "readers": 2,
+        "drives": true
+      },
+      "platforms": {
+        "readers": 0,
+        "drives": false
+      },
+      "runtime": {
+        "readers": 23,
+        "drives": true
+      },
+      "pulls": {
+        "readers": 0,
+        "drives": false
+      },
+      "profileRequires": {
+        "readers": 1,
+        "drives": true
+      },
+      "env": {
+        "readers": 127,
+        "drives": true
+      },
+      "offSwitch": {
+        "readers": 1,
+        "drives": true
+      },
+      "provenance": {
+        "readers": 0,
+        "drives": false
+      },
+      "homeRepo": {
+        "readers": 2,
+        "drives": true
+      },
+      "status": {
+        "readers": 102,
+        "drives": true
+      }
+    }
+  },
+  "couplings": {
+    "how": "every Symbol.for(\"pi-kit.*\") site in packages/**/*.ts (generated shared copies and test-only symbols excluded); a site is declared when the owning extension's manifest lists that bus under provides or consumes, or the site is the single bus accessor (bus.ts)",
+    "registries": 13,
+    "accessSites": 53,
+    "undeclaredAccessSites": 53,
+    "bySymbol": {
+      "pi-kit.effort": {
+        "accesses": 15,
+        "files": 13
+      },
+      "pi-kit.delegation": {
+        "accesses": 9,
+        "files": 8
+      },
+      "pi-kit.protections": {
+        "accesses": 9,
+        "files": 8
+      },
+      "pi-kit.compaction": {
+        "accesses": 4,
+        "files": 3
+      },
+      "pi-kit.controls": {
+        "accesses": 3,
+        "files": 2
+      },
+      "pi-kit.workflow-control": {
+        "accesses": 3,
+        "files": 2
+      },
+      "pi-kit.overlay-frame.composite": {
+        "accesses": 2,
+        "files": 2
+      },
+      "pi-kit.unattended": {
+        "accesses": 2,
+        "files": 2
+      },
+      "pi-kit.subagents": {
+        "accesses": 2,
+        "files": 2
+      },
+      "pi-kit.input-owner": {
+        "accesses": 1,
+        "files": 1
+      },
+      "pi-kit.compaction.warned": {
+        "accesses": 1,
+        "files": 1
+      },
+      "pi-kit.tool-capture.store": {
+        "accesses": 1,
+        "files": 1
+      },
+      "pi-kit.security": {
+        "accesses": 1,
+        "files": 1
+      }
+    }
+  },
+  "idReferences": {
+    "how": "files outside the extension's own directory, tests/ and docs/ that name the id as a quoted string or path segment (code and configuration only)",
+    "top10": [
+      {
+        "id": "effort",
+        "files": 37
+      },
+      {
+        "id": "subagent",
+        "files": 33
+      },
+      {
+        "id": "tool-firewall",
+        "files": 28
+      },
+      {
+        "id": "todo",
+        "files": 26
+      },
+      {
+        "id": "context-sieve",
+        "files": 22
+      },
+      {
+        "id": "protected-paths",
+        "files": 16
+      },
+      {
+        "id": "human-console",
+        "files": 15
+      },
+      {
+        "id": "secret-guard",
+        "files": 15
+      },
+      {
+        "id": "verify-gate",
+        "files": 13
+      },
+      {
+        "id": "notify",
+        "files": 13
+      }
+    ],
+    "mean": 10.15,
+    "detailTop3": [
+      {
+        "id": "effort",
+        "files": 37,
+        "where": [
+          "coverage/summary.json",
+          "eslint.config.ts",
+          "packages/autonomy/cli.ts",
+          "packages/autonomy/examples/deploy.json",
+          "packages/autonomy/examples/implement.json",
+          "packages/autonomy/examples/self-improve.json",
+          "packages/autonomy/lib/boundary.ts",
+          "packages/autonomy/lib/contract.ts",
+          "packages/autonomy/lib/engine.ts",
+          "packages/autonomy/lib/reconfigure.ts",
+          "packages/autonomy/run.example.json",
+          "packages/autonomy/schema/run-contract.schema.json",
+          "packages/autonomy/tests/boundary-probe.ts",
+          "packages/autonomy/tests/fake-runtime.ts",
+          "packages/core/distribution.json",
+          "packages/core/eval/delegation.ts",
+          "packages/core/eval/footprint.ts",
+          "packages/core/gen-shared.ts",
+          "packages/core/lib/effort.ts",
+          "packages/core/memento.ts",
+          "packages/core/verify.ts",
+          "packages/extensions/src/control-center/command-menu.ts",
+          "packages/extensions/src/control-center/controls.ts",
+          "packages/extensions/src/control-center/model.ts",
+          "packages/extensions/src/delegation-guard/index.ts",
+          "packages/extensions/src/session-helpers/index.ts",
+          "packages/extensions/src/tool-firewall/classify.ts",
+          "packages/extensions/third_party/custom-footer/index.ts",
+          "packages/extensions/third_party/custom-footer/render.ts",
+          "packages/extensions/third_party/subagent/agents.ts",
+          "packages/extensions/third_party/subagent/plan.ts",
+          "packages/extensions/third_party/subagent/wf-engine.ts",
+          "packages/kit/profiles/balanced.json",
+          "packages/kit/profiles/engagement.json",
+          "packages/kit/profiles/lite.json",
+          "packages/kit/profiles/long-horizon.json",
+          "packages/kit/profiles/self-improving.json"
+        ]
+      },
+      {
+        "id": "subagent",
+        "files": 33,
+        "where": [
+          "coverage/summary.json",
+          "eslint.config.ts",
+          "packages/core/eval/fixtures.ts",
+          "packages/core/eval/footprint-baseline.json",
+          "packages/core/eval/footprint.ts",
+          "packages/core/eval/harness.ts",
+          "packages/core/gen-shared.ts",
+          "packages/core/policies/default.json",
+          "packages/core/readme-art.ts",
+          "packages/core/subagent-status.ts",
+          "packages/core/verify.ts",
+          "packages/extensions/src/conductor/index.ts",
+          "packages/extensions/src/control-center/overlay-frame.ts",
+          "packages/extensions/src/delegation-guard/index.ts",
+          "packages/extensions/src/effort/index.ts",
+          "packages/extensions/src/effort/standing.ts",
+          "packages/extensions/src/effort/strategy.ts",
+          "packages/extensions/src/engagement-governance/index.ts",
+          "packages/extensions/src/orchestrator/extension.json",
+          "packages/extensions/src/orchestrator/index.ts",
+          "packages/extensions/src/recovery-orchestrator/extension.json",
+          "packages/extensions/src/recovery-orchestrator/index.ts",
+          "packages/extensions/src/session-helpers/index.ts",
+          "packages/extensions/src/tool-firewall/default-policy.json",
+          "packages/extensions/src/tool-firewall/index.ts",
+          "packages/extensions/third_party/custom-footer/render.ts",
+          "packages/extensions/third_party/custom-footer/widgets.ts",
+          "packages/kit/profiles/balanced.json",
+          "packages/kit/profiles/engagement.json",
+          "packages/kit/profiles/long-horizon.json",
+          "packages/kit/profiles/self-improving.json",
+          "packages/web-ui/server/agentstore.ts",
+          "packages/web-ui/src/public/js/activity.ts"
+        ]
+      },
+      {
+        "id": "tool-firewall",
+        "files": 28,
+        "where": [
+          "coverage/summary.json",
+          "eslint.config.ts",
+          "packages/autonomy/lib/contract.ts",
+          "packages/autonomy/lib/doctor.ts",
+          "packages/core/distribution.json",
+          "packages/core/eval/delegation.ts",
+          "packages/core/eval/fixtures.ts",
+          "packages/core/eval/live/run.ts",
+          "packages/core/firewall-replay.ts",
+          "packages/core/gen-shared.ts",
+          "packages/core/golden-profiles.ts",
+          "packages/core/leak-scan-exceptions.json",
+          "packages/core/lib/check-map.ts",
+          "packages/core/profile-check.ts",
+          "packages/core/reference.ts",
+          "packages/core/verify.ts",
+          "packages/extensions/src/control-center/profile-defs.ts",
+          "packages/extensions/src/delegation-guard/index.ts",
+          "packages/extensions/src/human-console/run-broker.ts",
+          "packages/extensions/src/secret-guard/index.ts",
+          "packages/extensions/src/session-helpers/index.ts",
+          "packages/extensions/third_party/protected-paths/index.ts",
+          "packages/kit/profiles/balanced.json",
+          "packages/kit/profiles/engagement.json",
+          "packages/kit/profiles/lite.json",
+          "packages/kit/profiles/long-horizon.json",
+          "packages/kit/profiles/self-improving.json",
+          "scripts/upgrade-metrics/add-tool-dryrun.ts"
+        ]
+      }
+    ]
+  },
+  "names": {
+    "how": "from every manifest's registers.tools and registers.commands; a collision is one name declared by two extensions; command styles are counted over multi-word commands only (a single word has no style to mix)",
+    "tools": 39,
+    "commands": 50,
+    "toolCollisions": {
+      "memory_search": [
+        "memory-local",
+        "memory-vault"
+      ]
+    },
+    "commandCollisions": {},
+    "toolStyles": {
+      "snake_case": 35,
+      "single-word": 4
+    },
+    "commandStyles": {
+      "single-word": 43,
+      "colon-namespaced": 3,
+      "kebab-case": 4
+    },
+    "multiWordCommandStyles": 2
+  },
+  "docDrift": {
+    "how": "documents under docs/ and the root (history, plans and upgrade notes excluded) that name a profile or an extension directory that does not exist, plus authoring guides that cover the same ground",
+    "driftCount": 2,
+    "findings": [
+      "docs/MODULARITY.md: profile \"full\" does not exist",
+      "docs/WRITING_EXTENSIONS.md and docs/building-extensions.md both describe how to write an extension"
+    ]
+  },
+  "sizes": {
+    "how": "TypeScript lines per extension directory, generated shared copies excluded",
+    "extensions": 53,
+    "total": 53397,
+    "perExtension": {
+      "subagent": 11449,
+      "tool-firewall": 7867,
+      "control-center": 2980,
+      "effort": 2560,
+      "session-helpers": 2299,
+      "kit-update": 2098,
+      "custom-footer": 1899,
+      "remote-control": 1791,
+      "verify-gate": 1547,
+      "memory-vault": 1493,
+      "engagement-governance": 1219,
+      "conductor": 1082,
+      "human-console": 961,
+      "secret-guard": 925,
+      "tool-capture": 840,
+      "autonomy-run": 811,
+      "protected-paths": 699,
+      "web-console": 656,
+      "orchestrator": 531,
+      "recovery-orchestrator": 521,
+      "progress-guard": 498,
+      "context-sieve": 497,
+      "trace-ledger": 487,
+      "delegation-guard": 475,
+      "finish-reason-retry": 460,
+      "task-graph": 456,
+      "memory-local": 446,
+      "compress": 437,
+      "branch-lab": 408,
+      "trigger-compact": 404,
+      "save": 382,
+      "self-improvement": 365,
+      "skill-router": 345,
+      "verifier-board": 342,
+      "goal-core": 325,
+      "skill-forge": 320,
+      "git-checkpoint": 294,
+      "herdr": 286,
+      "caveman": 251,
+      "memory-mem0": 237,
+      "provider-router": 226,
+      "todo": 214,
+      "dual-review": 205,
+      "autonomous-loop": 184,
+      "spec-plan": 112,
+      "schedule": 101,
+      "plan-mode": 95,
+      "notify": 78,
+      "handoff": 76,
+      "guidelines": 69,
+      "auto-commit-on-exit": 43,
+      "dirty-repo-guard": 39,
+      "mcp-router": 12
+    }
+  },
+  "addTool": {
+    "how": "a scripted dry run on a throwaway copy: recipe steps applied in order with verify after each, until verify passes and the tool is declared, loaded by balanced and classified network_read by the shipped firewall policy",
+    "recipe": "central-list",
+    "completed": true,
+    "manualSteps": 7,
+    "commands": 2,
+    "handEdits": 5,
+    "handEditedFiles": [
+      "packages/core/policies/default.json",
+      "packages/extensions/src/metric-probe/extension.json",
+      "packages/extensions/src/metric-probe/index.ts",
+      "packages/extensions/src/tool-firewall/default-policy.json",
+      "packages/kit/profiles/balanced.json"
+    ],
+    "handEditedFilesOutsideModule": [
+      "packages/core/policies/default.json",
+      "packages/extensions/src/tool-firewall/default-policy.json",
+      "packages/kit/profiles/balanced.json"
+    ],
+    "generatedFilesTouched": [
+      "docs/EXTENSIONS.md",
+      "docs/capability-matrix.md",
+      "docs/reference.md",
+      "packages/extensions/src/metric-probe/README.md"
+    ],
+    "filesTouchedTotal": 9,
+    "probes": {
+      "manifestDeclaresTool": true,
+      "profileLoadsModule": true,
+      "firewallClassifiesTool": true
+    },
+    "steps": [
+      {
+        "step": "npm run new metric-probe (scaffold; also regenerates the catalogue)",
+        "kind": "command",
+        "verifyOk": true,
+        "firstFailure": null
+      },
+      {
+        "step": "packages/extensions/src/metric-probe/index.ts: register the tool",
+        "kind": "edit",
+        "verifyOk": true,
+        "firstFailure": null
+      },
+      {
+        "step": "packages/extensions/src/metric-probe/extension.json: declare the tool, drop the unused hook, set the status",
+        "kind": "edit",
+        "verifyOk": false,
+        "firstFailure": "FAIL: orphaned extension \"metric-probe\": status beta but shipped in no profile"
+      },
+      {
+        "step": "packages/kit/profiles/balanced.json: add the module to include",
+        "kind": "edit",
+        "verifyOk": false,
+        "firstFailure": "FAIL: profile metadata drift for \"metric-probe\": extension.json profiles [] != profiles/*.json membership [balanced] (run 'npm run catalog': it derives the array from the profile files)"
+      },
+      {
+        "step": "packages/extensions/src/tool-firewall/default-policy.json: add the tool with risk network_read",
+        "kind": "edit",
+        "verifyOk": false,
+        "firstFailure": "FAIL: profile metadata drift for \"metric-probe\": extension.json profiles [] != profiles/*.json membership [balanced] (run 'npm run catalog': it derives the array from the profile files)"
+      },
+      {
+        "step": "packages/core/policies/default.json: repeat the same entry in the mirror",
+        "kind": "edit",
+        "verifyOk": false,
+        "firstFailure": "FAIL: profile metadata drift for \"metric-probe\": extension.json profiles [] != profiles/*.json membership [balanced] (run 'npm run catalog': it derives the array from the profile files)"
+      },
+      {
+        "step": "npm run catalog (writes profiles back into extension.json and regenerates the catalogues)",
+        "kind": "command",
+        "verifyOk": true,
+        "firstFailure": null
+      }
+    ]
+  },
+  "timings": {
+    "how": "medians of three runs on this machine. verify = node packages/core/verify.ts. profileSwitch = the installer's --settings-only path that /profile drives, in a temporary agent directory, companions skipped. profileLoad = packages/core/profile-check.ts, which imports and registers every extension of the profile against the offline pi harness (a proxy for cold start; no model, no TUI)",
+    "verifyMs": 9075,
+    "verifyOk": true,
+    "profileSwitchMs": {
+      "balanced": 352,
+      "engagement": 323,
+      "lite": 328,
+      "long-horizon": 372,
+      "self-improving": 350
+    },
+    "profileLoadMs": {
+      "balanced": 2797,
+      "engagement": 2973,
+      "lite": 2578,
+      "long-horizon": 3259,
+      "self-improving": 3232
+    }
+  },
+  "suite": {
+    "how": "node packages/core/check-all.ts --jobs=4 on main at 954e3ad in the cloud container (Node 24.22.3, uid 0)",
+    "checks": 240,
+    "passed": 237,
+    "seconds": 450,
+    "knownFailures": {
+      "smoke:autonomy-cli": "fails on the untouched main checkout in this container",
+      "smoke:firewall-delegation": "asserts a refusal for a file owned by another user; the container runs as uid 0, which owns nothing else and bypasses mode bits",
+      "smoke:user-packages": "expects a permission rejection that uid 0 does not get"
+    }
+  }
+}

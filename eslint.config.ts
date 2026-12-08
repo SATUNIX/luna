@@ -23,6 +23,8 @@ const LINTED = [
   "tests/**/*.ts",
   "internal/public-release/**/*.ts",
   "internal/scripts/**/*.ts",
+  "scripts/**/*.ts",
+  "eval/**/*.ts",
 ];
 
 /** A no-restricted-syntax setting at error level (typed, so a spread list still type-checks as a rule entry). */

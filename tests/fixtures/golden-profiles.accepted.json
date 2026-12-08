@@ -1,0 +1,4 @@
+{
+  "$comment": "Intentional differences from tests/fixtures/golden-profiles.json (the snapshot of main before the modularity upgrade). Each line is copied from the golden test output and carries its justification.",
+  "differences": []
+}

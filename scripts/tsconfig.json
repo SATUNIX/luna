@@ -1,0 +1,12 @@
+{
+  // Node-run tooling (type stripping): erasable syntax only, from tsconfig.base.json.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true
+  },
+  "include": ["./**/*.ts"],
+  "exclude": ["./ab/results", "node_modules"]
+}

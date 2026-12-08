@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { appendFileSafe, createFileExclusive, openFileExclusive, writeFileSafe } from "../shared/safe-fs.ts";
+import { busKey } from "../shared/bus.ts";
 
 // The narrow bundle is the structural independence boundary: finder reasoning never enters it.
 export interface ValidatorBundleInput { evidence: string; requirement: string; }
@@ -129,7 +130,7 @@ export const runValidatorProcess: ValidatorRunner = async (cwd, task, signal, on
       // metacharacters must never reach a command interpreter), and through delegation-guard: the
       // validator is required verification, so it uses the "mandatory" kind, gets the ledger and the
       // required-protection list, and its own guard fails closed if a protection is missing.
-      const guard = (globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.delegation")] as { prepareChild(request: Record<string, unknown>): { ok: true; env: Record<string, string | undefined>; slot: { attach(pid: number | undefined): void; settle(outcome: string): void } } | { ok: false; reason: string } } | undefined;
+      const guard = (globalThis as Record<symbol, unknown>)[busKey("delegation", "consume")] as { prepareChild(request: Record<string, unknown>): { ok: true; env: Record<string, string | undefined>; slot: { attach(pid: number | undefined): void; settle(outcome: string): void } } | { ok: false; reason: string } } | undefined;
       if (!guard) { resolve({ code: 1, stderr: "validator not started: the delegation-guard extension is not loaded, so the validator cannot be given the mandatory protections", messages: [] }); return; }
       const prepared = guard.prepareChild({ cwd, kind: "mandatory", role: "validator", readOnly: true, isolation: "ambient", baseEnv: { ...process.env } });
       if (!prepared.ok) { resolve({ code: 1, stderr: `validator not started: ${prepared.reason}`, messages: [] }); return; }

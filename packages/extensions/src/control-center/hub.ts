@@ -34,6 +34,7 @@ import { withInputHold } from "./shared/input-owner.ts";
 import { HIDDEN_CHARS } from "./shared/visible-text.ts";
 import { withOverlayFrame } from "./overlay-frame.ts";
 import type { HubValues } from "./values.ts";
+import { busKey } from "./shared/bus.ts";
 
 /** A command as `pi.getCommands()` reports it, plus the built-ins the hub adds itself. */
 export interface CommandInfo {
@@ -143,7 +144,7 @@ export async function dispatchRow(row: HubRow, deps: HubDeps, value?: string): P
 // --- terminal-only confirmation ----------------------------------------------------------------
 
 /** The remote-control mirror records the terminal's real dialogs under this key (bridge.ts). */
-const MIRROR_KEY: unique symbol = Symbol.for("pi-system.remote-control.mirror");
+const MIRROR_KEY = busKey("remote-mirror", "consume");
 
 interface TerminalDialogs {
   select: ExtensionUIContext["select"];

@@ -17,7 +17,15 @@
     "tools": [],
     "commands": []
   },
+  "provides": [
+    "bus:delegation@1",
+    "bus:protections@1"
+  ],
+  "consumes": [
+    "bus:effort@1?refuse"
+  ],
   "shared": [
+    "bus.ts",
     "protections.ts"
   ],
   "tests": [

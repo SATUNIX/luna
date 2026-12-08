@@ -2,6 +2,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import fs from "node:fs";
 import path from "node:path";
 import { writeFileSafe } from "./shared/safe-fs.ts";
+import { busKey } from "./shared/bus.ts";
 
 // orchestrator: the autonomy layer over the `subagent` tool. It scores each user request and,
 // when a task is non-trivial, writes a high-priority ctx-contribution steering the main agent to
@@ -95,7 +96,7 @@ interface StrategyView {
 }
 
 function strategy(): StrategyView | undefined {
-  return ((globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.effort")] as { strategy?: StrategyView } | undefined)?.strategy;
+  return ((globalThis as Record<symbol, unknown>)[busKey("effort", "consume")] as { strategy?: StrategyView } | undefined)?.strategy;
 }
 
 /** The score that earns a directive: the policy's, with PI_KIT_ORCH_THRESHOLD on top, in one place. Never throws. */

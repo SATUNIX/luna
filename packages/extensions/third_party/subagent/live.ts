@@ -11,13 +11,14 @@ import path from "node:path";
 import { runRegistry } from "./run-model.ts";
 import type { LiveChild } from "./types.ts";
 import { appendFileSafe, piWorkspaceOptions } from "./shared/safe-fs.ts";
+import { busKey } from "./shared/bus.ts";
 
 const live = new Map<string, LiveChild>();
 
 // Read-only view for the status bar (globalThis so extensions stay self-contained): how many children
 // run right now and how many have finished, and failed, since this session started, plus how many
 // workflow runs are active in the telemetry registry (run-model.ts).
-const SUBAGENTS_KEY = Symbol.for("pi-kit.subagents");
+const SUBAGENTS_KEY = busKey("subagents", "provide");
 let finished = 0;
 let failures = 0;
 (globalThis as Record<symbol, unknown>)[SUBAGENTS_KEY] = { snapshot: () => ({ live: live.size, finished, failures, workflows: runRegistry.activeCount() }) };

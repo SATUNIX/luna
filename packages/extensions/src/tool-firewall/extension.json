@@ -24,7 +24,18 @@
       "security"
     ]
   },
+  "provides": [
+    "bus:security@1",
+    "bus:unattended@1",
+    "bus:protections@1"
+  ],
+  "consumes": [
+    "bus:effort@1?hide",
+    "bus:input-owner@1?open",
+    "bus:remote-mirror@1?hide"
+  ],
   "shared": [
+    "bus.ts",
     "ceiling.ts",
     "inline-guard.ts",
     "input-owner.ts",

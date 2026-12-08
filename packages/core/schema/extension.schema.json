@@ -145,6 +145,11 @@
                   "ask"
                 ],
                 "description": "allow (the default): a known tool, its content still analysed. ask: every call goes to a human."
+              },
+              "aliasOf": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "description": "This name is a deprecated alias of another tool the same module declares, with the same risk. Two modules may declare one name only when all but one declare it as an alias."
               }
             }
           }
@@ -156,6 +161,24 @@
           }
         }
       }
+    },
+    "provides": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^bus:[a-z][a-z0-9-]*@[1-9][0-9]*$"
+      },
+      "description": "The buses this module offers other modules, as bus:<name>@<version>. Each bus is a row in packages/core/buses.json. A loadout with two providers of an exclusive bus is refused."
+    },
+    "consumes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^bus:[a-z][a-z0-9-]*@[1-9][0-9]*(\\?(refuse|hide|open))?$"
+      },
+      "description": "The buses this module uses, as bus:<name>@<version>. With no suffix the provider is required: a loadout without one is refused. A suffix makes the consumer optional and states what it does when the provider is absent: ?refuse (the operation fails closed), ?hide (the feature is silently absent) or ?open (it proceeds unrestricted; only on a bus that allows it)."
     },
     "shared": {
       "type": "array",
@@ -190,15 +213,6 @@
           }
         }
       }
-    },
-    "profileRequires": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "pattern": "^[a-z][a-z0-9-]*$"
-      },
-      "description": "Companion capabilities required when this extension is selected by a curated profile. Does not create a runtime import or auto-install dependency."
     },
     "env": {
       "type": "array",

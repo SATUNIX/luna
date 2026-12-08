@@ -11,8 +11,9 @@
  * mandatory protections or a budget, which must never be a silent fallback.
  */
 import type { AgentConfig } from "./agents.ts";
+import { busKey } from "./shared/bus.ts";
 
-export const DELEGATION_KEY = Symbol.for("pi-kit.delegation");
+export const DELEGATION_KEY = busKey("delegation", "consume");
 
 export type LaunchKind = "discretionary" | "recovery" | "mandatory" | "user" | "workflow";
 

@@ -13,6 +13,7 @@ import fs from "node:fs";
 import { migrateStoredProfile } from "./shared/profile-names.ts";
 import os from "node:os";
 import path from "node:path";
+import { readBus, type BusName } from "./shared/bus.ts";
 
 /** The agent directory, the same resolution the rest of the kit uses. */
 export function agentDir(): string {
@@ -50,8 +51,8 @@ function readJson(file: string): JsonValue | undefined {
 /** A value another extension published on globalThis, before its shape is checked. */
 type PublishedValue = Record<string, unknown> | Set<unknown> | unknown[] | string | number | boolean | null | undefined;
 
-function registry(name: string): PublishedValue {
-  return (globalThis as Record<symbol, PublishedValue>)[Symbol.for(name)];
+function registry(name: BusName): PublishedValue {
+  return readBus(name) as PublishedValue;
 }
 
 const text = (value: unknown): string | undefined => (typeof value === "string" && value.trim() !== "" ? value : undefined);
@@ -135,7 +136,7 @@ export function settingsSources(settingsFile: string): Set<string> {
 
 /** `Symbol.for("pi-kit.effort").snapshot().label`, e.g. "E3 standard". */
 export function readEffort(): string | undefined {
-  const reg = registry("pi-kit.effort");
+  const reg = registry("effort");
   if (!isRecord(reg) || typeof reg.snapshot !== "function") return undefined;
   try {
     const snapshot: unknown = (reg.snapshot as () => unknown)();
@@ -148,7 +149,7 @@ export function readEffort(): string | undefined {
 
 /** Names recorded in `Symbol.for("pi-kit.protections")` (a Set, or an object with `list()`). */
 export function readProtections(): string[] {
-  const reg = registry("pi-kit.protections");
+  const reg = registry("protections");
   if (reg instanceof Set) return [...reg].map(String).sort((a, b) => a.localeCompare(b));
   if (isRecord(reg) && typeof reg.list === "function") {
     try {
@@ -163,7 +164,7 @@ export function readProtections(): string[] {
 
 /** `Symbol.for("pi-kit.delegation").requiredForChild().length` as a short status. */
 export function readDelegation(): string | undefined {
-  const reg = registry("pi-kit.delegation");
+  const reg = registry("delegation");
   if (!isRecord(reg) || typeof reg.requiredForChild !== "function") return undefined;
   try {
     const required: unknown = (reg.requiredForChild as () => unknown)();
@@ -176,7 +177,7 @@ export function readDelegation(): string | undefined {
 
 /** `Symbol.for("pi-kit.compaction")`: `{ enabled, thresholdTokens, reason }`. */
 export function readCompaction(): string | undefined {
-  const reg = registry("pi-kit.compaction");
+  const reg = registry("compaction");
   if (!isRecord(reg) || (reg.enabled !== true && reg.enabled !== false)) return undefined;
   const state = reg.enabled ? "on" : "off";
   const threshold = typeof reg.thresholdTokens === "number" ? ` at ${formatK(reg.thresholdTokens)}` : "";
@@ -185,7 +186,7 @@ export function readCompaction(): string | undefined {
 
 /** `Symbol.for("pi-kit.unattended")`: `{ active, boundary, label }`. */
 export function readUnattended(): string | undefined {
-  const reg = registry("pi-kit.unattended");
+  const reg = registry("unattended");
   if (!isRecord(reg)) return undefined;
   if (reg.active === true) return text(reg.label) ?? "active";
   if (process.env.PI_KIT_UNATTENDED === "1") return "requested, not enforced";
@@ -194,7 +195,7 @@ export function readUnattended(): string | undefined {
 
 /** `Symbol.for("pi-kit.subagents").snapshot()`: `{ live, finished, failures }`. */
 export function readSubagents(): string | undefined {
-  const reg = registry("pi-kit.subagents");
+  const reg = registry("subagents");
   if (!isRecord(reg) || typeof reg.snapshot !== "function") return undefined;
   try {
     const snapshot: unknown = (reg.snapshot as () => unknown)();
@@ -223,7 +224,7 @@ export const NO_FIREWALL = "not enforced (tool-firewall not loaded)";
  * `/security` sets). Without the registry no firewall is loaded, so there is no level to show.
  */
 export function readSecurity(): SecurityView {
-  const reg = registry("pi-kit.security");
+  const reg = registry("security");
   if (isRecord(reg) && typeof reg.snapshot === "function") {
     try {
       const snapshot: unknown = (reg.snapshot as () => unknown)();

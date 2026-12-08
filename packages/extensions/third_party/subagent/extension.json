@@ -42,7 +42,17 @@
       "workflows"
     ]
   },
+  "provides": [
+    "bus:subagents@1",
+    "bus:workflow-control@1",
+    "bus:input-owner@1"
+  ],
+  "consumes": [
+    "bus:delegation@1?refuse",
+    "bus:effort@1?refuse"
+  ],
   "shared": [
+    "bus.ts",
     "fingerprint.ts",
     "input-owner.ts",
     "node-runtime.ts",

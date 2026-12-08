@@ -10,6 +10,7 @@ import { finalAssistantOutput, pendingValidatorFindings, registerValidatorTools 
 import { appendFileSafe, createFileExclusive, openFileExclusive, writeFileSafe } from "./shared/safe-fs.ts";
 import { showWhenFree, timerMs } from "./shared/input-owner.ts";
 import { openToolCalls } from "./shared/open-tool-calls.ts";
+import { busKey } from "./shared/bus.ts";
 
 // conductor: durable, restartable engagement lifecycle state. It only contributes
 // context for context-sieve to inject; it never injects a system prompt itself.
@@ -494,7 +495,7 @@ export function isReadOnlySpecialist(tools: readonly string[]): boolean {
 }
 
 type GuardRegistry = { prepareChild(request: Record<string, unknown>): { ok: true; env: Record<string, string | undefined>; slot: { attach(pid: number | undefined): void; settle(outcome: string): void } } | { ok: false; reason: string } };
-function guardRegistry(): GuardRegistry | undefined { return (globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.delegation")] as GuardRegistry | undefined; }
+function guardRegistry(): GuardRegistry | undefined { return (globalThis as Record<symbol, unknown>)[busKey("delegation", "consume")] as GuardRegistry | undefined; }
 
 export const runSpecialistProcess: SpecialistRunner = async (cwd, agent, task, childDepth, signal, onUpdate) => {
   if (signal?.aborted) return { ok: false, reason: "specialist cancelled before launch" };

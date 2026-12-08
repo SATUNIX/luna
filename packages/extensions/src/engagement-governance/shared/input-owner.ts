@@ -20,9 +20,10 @@
  * hold taken by one extension is seen by another; the shape is checked rather than trusted, so a
  * stale or foreign registry degrades to "input is free" instead of breaking the caller.
  */
+import { busKey } from "./bus.ts";
 
-/** The `globalThis` key every copy shares. */
-const KEY = Symbol.for("pi-kit.input-owner");
+/** The `globalThis` key every copy shares (the `input-owner` bus). */
+const KEY = busKey("input-owner", "join");
 
 const DEFAULT_CARD_TIMEOUT_MS = 900_000;
 

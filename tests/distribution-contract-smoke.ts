@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
  * Pins the derived distribution contract (mission ADR 2): every shipped profile carries the
- * mandatory base declared in distribution.json, and every capability's curated-profile
- * `profileRequires` companion is present wherever the capability ships, and no two capabilities
- * one profile loads declare the same tool name. The contract is a derivation of package.json,
+ * every-install base, every bus a capability requires has a provider wherever the capability
+ * ships, and no two modules own the same tool name. The contract is a derivation of package.json,
  * distribution.json, extension.json files and profiles/*.json, so these checks read derived data
  * rather than a hand-kept fixture.
  */
@@ -13,6 +12,8 @@ import os from "node:os";
 import path from "node:path";
 import { isRecord } from "../packages/core/lib/guard.ts";
 import { buildDistributionContract, distributionContractProblems, readDistributionMetadata } from "../packages/core/distribution-contract.ts";
+import { declaredToolProblems } from "../packages/core/generate.ts";
+import { loadModules } from "../packages/core/lib/manifests.ts";
 
 const contract = buildDistributionContract();
 assert.deepEqual(distributionContractProblems(contract), [], "every shipped profile must compose its declared contracts");
@@ -56,19 +57,22 @@ const missingReader = structuredClone(contract);
 const lean = missingReader.profiles.find((profile) => profile.name === "lite");
 assert.ok(lean, "lite is a shipped profile");
 lean.include = lean.include.filter((name) => name !== "context-sieve");
-assert.ok(distributionContractProblems(missingReader).some((problem) => problem === "lite: goal-core requires context-sieve"), "a profile may not silently discard goal instructions");
+assert.ok(distributionContractProblems(missingReader).some((problem) => problem.startsWith("lite: caveman, goal-core, progress-guard require bus \"context\", which nothing in the loadout provides; add context-sieve to the loadout")), "a profile may not silently discard goal instructions");
 
-// Two capabilities in one profile that declare the same tool name: pi keeps only one, silently.
-// memory-local is in no shipped profile, so adding it next to memory-vault must be reported.
-const collision = structuredClone(contract);
-const balanced = collision.profiles.find((profile) => profile.name === "balanced");
-assert.ok(balanced, "balanced is a shipped profile");
-assert.ok(balanced.include.includes("memory-vault"), "balanced loads memory-vault");
-balanced.include.push("memory-local");
-assert.deepEqual(
-  distributionContractProblems(collision).filter((problem) => problem.includes(" tool ")),
-  ["balanced: tool memory_search is registered by memory-local, memory-vault; pi keeps only one"],
-  "a tool name declared by two capabilities in one profile must be reported",
+// A tool name declared by two modules: pi keeps only one, silently. The check covers the whole
+// tree (generate.ts), so no selection, shipped or narrowed, can load two owners of a name. A
+// deprecated alias (`aliasOf`) is the one permitted repeat: memory-local keeps `memory_search` as
+// an alias beside memory-vault's tool of that name, and registers it only when the name is free.
+const modules = loadModules();
+assert.deepEqual(declaredToolProblems(modules), [], "the shipped tree declares each tool name once");
+const vault = modules.find((module) => module.id === "memory-vault");
+const local = modules.find((module) => module.id === "memory-local");
+assert.ok(vault && local, "memory-vault and memory-local ship");
+assert.ok(local.tools.some((tool) => tool.name === "memory_search" && tool.aliasOf === "local_memory_search"), "memory-local declares memory_search as an alias");
+const twoOwners = modules.map((module) => (module.id === "memory-local" ? { ...module, tools: module.tools.map(({ aliasOf: _alias, ...tool }) => tool) } : module));
+assert.ok(
+  declaredToolProblems(twoOwners).some((problem) => problem.startsWith('tool "memory_search" is declared by ') && problem.includes("memory-local") && problem.includes("memory-vault")),
+  "a tool name owned by two modules must be reported",
 );
 
 const unknown = structuredClone(contract);

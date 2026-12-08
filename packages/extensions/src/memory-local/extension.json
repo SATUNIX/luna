@@ -1,7 +1,7 @@
 {
   "$schema": "../../../core/schema/extension.schema.json",
   "name": "memory-local",
-  "summary": "Superseded by memory-vault (which imports its store once); kept for operators who load it explicitly. Do not load it next to memory-vault: both register memory_search and pi keeps only one. Persistent memory stored in ~/.pi/agent/memory-local with keyword fallback and optional LM Studio semantic embedding search. Automatically recalls relevant memories into a context-sieve contribution on non-trivial input, in addition to manual memory_search.",
+  "summary": "Superseded by memory-vault (which imports its store once); kept for operators who load it explicitly. Its tools are local_memory_store, local_memory_search, local_memory_delete and local_memory_stats; the old memory_* names remain as deprecated aliases, and memory_search is aliased only when no other extension owns that name. Persistent memory stored in ~/.pi/agent/memory-local with keyword fallback and optional LM Studio semantic embedding search. Automatically recalls relevant memories into a context-sieve contribution on non-trivial input, in addition to manual memory_search.",
   "category": "memory",
   "entry": "index.ts",
   "hooks": [
@@ -11,24 +11,47 @@
   "registers": {
     "tools": [
       {
-        "name": "memory_store",
+        "name": "local_memory_store",
         "risk": "memory_write"
+      },
+      {
+        "name": "local_memory_search",
+        "risk": "read_only"
+      },
+      {
+        "name": "local_memory_delete",
+        "risk": "memory_write"
+      },
+      {
+        "name": "local_memory_stats",
+        "risk": "read_only"
+      },
+      {
+        "name": "memory_store",
+        "risk": "memory_write",
+        "aliasOf": "local_memory_store"
       },
       {
         "name": "memory_search",
-        "risk": "read_only"
+        "risk": "read_only",
+        "aliasOf": "local_memory_search"
       },
       {
         "name": "memory_delete",
-        "risk": "memory_write"
+        "risk": "memory_write",
+        "aliasOf": "local_memory_delete"
       },
       {
         "name": "memory_stats",
-        "risk": "read_only"
+        "risk": "read_only",
+        "aliasOf": "local_memory_stats"
       }
     ],
     "commands": []
   },
+  "consumes": [
+    "bus:context@1"
+  ],
   "shared": [
     "safe-fs.ts"
   ],
@@ -43,9 +66,6 @@
       "node:crypto"
     ]
   },
-  "profileRequires": [
-    "context-sieve"
-  ],
   "env": [
     "PI_KIT_MEMORY_DIR",
     "PI_KIT_MEMORY_MAX_ENTRIES",

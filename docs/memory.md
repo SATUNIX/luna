@@ -106,5 +106,12 @@ best-effort (see [Redaction](security.md#redaction); `tests/memory-vault-smoke.t
 
 The older `memory-local` store (`~/.pi/agent/memory-local/memories.json`) is imported
 automatically once. A malformed or unreadable store is not marked migrated, so a repaired store is
-imported on a later start. Do not load `memory-local` next to `memory-vault`: both register
-`memory_search`, and pi keeps only one of them.
+imported on a later start.
+
+Memory tools are named after the backend that serves them, so two backends can be loaded
+together. `memory-local` registers `local_memory_store`, `local_memory_search`,
+`local_memory_delete` and `local_memory_stats`. Its earlier names (`memory_store`,
+`memory_delete`, `memory_stats`) remain as deprecated aliases that run the same code and say so
+once in their result. `memory_search` is also `memory-vault`'s search, so `memory-local` aliases
+it only when no other loaded extension owns the name, and otherwise tells the operator once
+(`tests/epic2-smoke.ts`). The aliases will be removed in a later release.

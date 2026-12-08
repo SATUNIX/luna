@@ -7,6 +7,7 @@ import { loadConsoleKey, requestDigest, signedAnswer, verifyAnswer } from "./con
 import { PAUSE_CHOICE_NO, PAUSE_CHOICE_YES, RUN_CHOICE_ALLOW_RUN, RunApprovalBroker, runChoices, runRequestOf, type RunRequest } from "./run-broker.ts";
 import { cardTimeoutMs, inputHeld, releaseInputHolds, showWhenFree, timerMs, withInputHold } from "./shared/input-owner.ts";
 import { appendFileSafe, ensureDirSafe, piWorkspaceOf, piWorkspaceOptions, writeFileSafe, type SafeWriteOptions } from "./shared/safe-fs.ts";
+import { busKey } from "./shared/bus.ts";
 
 const POLL_MS = 1000;
 const DEFAULT_TIMEOUT_MS = 900000;
@@ -240,7 +241,7 @@ async function answerApproval(ctx: UiContext, request: Pending, timeoutMs: numbe
 type Answer = { approved: boolean; answer: string | null; note?: string | null };
 // The subagent extension publishes pause/resume for its live workflow runs here (see its control.ts);
 // read loosely so this extension stays self-contained and works when that one is not loaded.
-const WORKFLOW_CONTROL_KEY = Symbol.for("pi-kit.workflow-control");
+const WORKFLOW_CONTROL_KEY = busKey("workflow-control", "consume");
 // The pause is sent with origin "safety", so the run stays held for the operator: the agent's own
 // workflow_control resume is refused; only the operator's Yes here or /workflows resume lifts it.
 function controlWorkflowRun(runId: string, action: "pause" | "resume"): { ok: boolean; message: string } {

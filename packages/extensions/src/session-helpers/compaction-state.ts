@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { modelFit } from "./model-fit.ts";
+import { busKey } from "./shared/bus.ts";
 
 // Effective auto-compaction state, computed from the REAL settings files with pi's own
 // semantics (node_modules/@earendil-works/pi-coding-agent/dist/core/settings-manager.js and
@@ -30,7 +31,7 @@ export interface PublishedCompaction {
   reason: string | null;
 }
 
-export const COMPACTION_GLOBAL_KEY = Symbol.for("pi-kit.compaction");
+export const COMPACTION_GLOBAL_KEY = busKey("compaction", "provide");
 const WARNED_KEY = Symbol.for("pi-kit.compaction.warned");
 
 export const PI_DEFAULT_RESERVE_TOKENS = 16384;

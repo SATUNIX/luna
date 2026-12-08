@@ -22,7 +22,14 @@
       "packages"
     ]
   },
+  "provides": [
+    "bus:compaction@1"
+  ],
+  "consumes": [
+    "bus:remote-mirror@1?hide"
+  ],
   "shared": [
+    "bus.ts",
     "kit-source.ts",
     "node-runtime.ts",
     "profile-names.ts",

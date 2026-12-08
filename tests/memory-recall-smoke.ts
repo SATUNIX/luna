@@ -37,7 +37,7 @@ async function testAutomaticRecallOnRelevantInput(): Promise<void> {
     const pi = await loadMemory(memoryDir);
     const ctx = { cwd: ws, ui: { notify() {} } };
     await pi.handlers.get("session_start")({}, ctx);
-    await pi.tools.get("memory_store").execute("c", { text: "The staging DB uses a read-replica for reporting queries.", tags: ["db"] }, undefined, undefined, ctx);
+    await pi.tools.get("local_memory_store").execute("c", { text: "The staging DB uses a read-replica for reporting queries.", tags: ["db"] }, undefined, undefined, ctx);
 
     await pi.handlers.get("input")({ source: "interactive", text: "why are reporting queries slow against staging?" }, ctx);
 
@@ -60,7 +60,7 @@ async function testNoRecallForTrivialOrCommandInput(): Promise<void> {
     const pi = await loadMemory(memoryDir);
     const ctx = { cwd: ws, ui: { notify() {} } };
     await pi.handlers.get("session_start")({}, ctx);
-    await pi.tools.get("memory_store").execute("c", { text: "staging DB read-replica note", tags: ["db"] }, undefined, undefined, ctx);
+    await pi.tools.get("local_memory_store").execute("c", { text: "staging DB read-replica note", tags: ["db"] }, undefined, undefined, ctx);
 
     await pi.handlers.get("input")({ source: "interactive", text: "hi" }, ctx);
     const contrib = path.join(ws, ".pi", "ctx-contributions", "memory-local.json");
@@ -83,7 +83,7 @@ async function testStaleRecallClearedWhenNothingMatches(): Promise<void> {
     const pi = await loadMemory(memoryDir);
     const ctx = { cwd: ws, ui: { notify() {} } };
     await pi.handlers.get("session_start")({}, ctx);
-    await pi.tools.get("memory_store").execute("c", { text: "The staging DB uses a read-replica for reporting.", tags: ["db"] }, undefined, undefined, ctx);
+    await pi.tools.get("local_memory_store").execute("c", { text: "The staging DB uses a read-replica for reporting.", tags: ["db"] }, undefined, undefined, ctx);
 
     await pi.handlers.get("input")({ source: "interactive", text: "why are reporting queries slow?" }, ctx);
     const contrib = path.join(ws, ".pi", "ctx-contributions", "memory-local.json");
@@ -113,7 +113,7 @@ async function testInvalidMaxEntriesFallsBackAndWritesAreAtomic(): Promise<void>
     const pi = await loadMemory(memoryDir);
     const ctx = { cwd: ws, ui: { notify() {} } };
     await pi.handlers.get("session_start")({}, ctx);
-    await pi.tools.get("memory_store").execute("c", { text: "cap fallback note", tags: [] }, undefined, undefined, ctx);
+    await pi.tools.get("local_memory_store").execute("c", { text: "cap fallback note", tags: [] }, undefined, undefined, ctx);
     const stats = await pi.tools.get("memory_stats").execute("s", {}, undefined, undefined, ctx);
     assert.match(textOf(stats), /count: 1\/2000/, "an invalid max-entries env must fall back to the positive default, not NaN");
     assert.ok(fs.existsSync(path.join(memoryDir, "memories.json")) && fs.existsSync(path.join(memoryDir, "memory-index.json")), "both stores must exist");
@@ -250,7 +250,7 @@ async function testFailedEmbeddingIsNotCachedAndNextSearchRetries(): Promise<voi
     assert.equal(state.count, beforeThird, "a successful embedding must be cached");
 
     // memory_search must not keep reporting the embedder as unavailable after recovery.
-    const result = await pi.tools.get("memory_search").execute("s", { query }, undefined, undefined, ctx);
+    const result = await pi.tools.get("local_memory_search").execute("s", { query }, undefined, undefined, ctx);
     assert.match(textOf(result), /quantum entanglement reservoir/);
     assert.ok(!textOf(result).includes("[embedder unavailable]"), "a recovered embedder must not be reported as unavailable");
   } finally {
@@ -308,10 +308,10 @@ async function testWrongShapeStoreIsTreatedAsEmpty(): Promise<void> {
       }
 
       // Search, store, and automatic recall must all tolerate the recovered store.
-      const search = await pi.tools.get("memory_search").execute("q", { query: "anything at all" }, undefined, undefined, ctx);
+      const search = await pi.tools.get("local_memory_search").execute("q", { query: "anything at all" }, undefined, undefined, ctx);
       assert.ok(typeof textOf(search) === "string", `${c.name}: memory_search must not throw on a wrong-shape store`);
 
-      const store = await pi.tools.get("memory_store").execute("c", { text: `recovered note for ${c.name}`, tags: [] }, undefined, undefined, ctx);
+      const store = await pi.tools.get("local_memory_store").execute("c", { text: `recovered note for ${c.name}`, tags: [] }, undefined, undefined, ctx);
       assert.match(textOf(store), /^Stored memory /, `${c.name}: memory_store must recover the empty store`);
 
       const statsAfter = await pi.tools.get("memory_stats").execute("s3", {}, undefined, undefined, ctx);

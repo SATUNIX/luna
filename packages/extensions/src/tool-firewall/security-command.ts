@@ -1,11 +1,12 @@
 import type { ExtensionAPI, ExtensionContext, ExtensionUIContext } from "@earendil-works/pi-coding-agent";
 import { isRecord } from "./config.ts";
 import { DESCRIPTIONS, isLevel, LEVELS, OFF_REASON, rank, saveSecurity, type SecurityLevel, type SecuritySnapshot } from "./security-level.ts";
+import { busKey } from "./shared/bus.ts";
 
 // remote-control mirrors dialogs to a linked phone and keeps the terminal's own dialog functions on
 // the UI object under this process-wide key (remote-control/bridge.ts). Weakening is confirmed at
 // the terminal only, like phone pairing, without importing another extension.
-const REMOTE_MIRROR = Symbol.for("pi-system.remote-control.mirror");
+const REMOTE_MIRROR = busKey("remote-mirror", "consume");
 type Select = ExtensionUIContext["select"];
 const hasSelect = (value: unknown): value is { select: Select } => isRecord(value) && typeof value.select === "function";
 function terminalSelect(ui: ExtensionUIContext): Select {

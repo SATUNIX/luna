@@ -16,6 +16,7 @@ interface ToolResult {
 }
 interface Tool {
   name: string;
+  description?: string;
   execute(id: string, params: Record<string, unknown>): Promise<ToolResult>;
 }
 type Handler = (event: unknown, ctx?: unknown) => unknown;
@@ -24,6 +25,7 @@ interface FakePi {
     on(name: string, handler: Handler): void;
     registerTool(tool: Tool): void;
     registerCommand(): void;
+    getAllTools(): { name: string }[];
     setModel(model: Model): Promise<boolean>;
   };
   handlers: Map<string, Handler>;
@@ -51,6 +53,7 @@ function fakePi(): FakePi {
         tools.set(tool.name, tool);
       },
       registerCommand() {},
+      getAllTools: () => [...tools.keys()].map((name) => ({ name })),
       async setModel(model: Model) {
         modelSelections.push(model);
         return true;
@@ -141,12 +144,28 @@ async function smokeMemoryLocal(): Promise<void> {
     const register = await loadExtension("extensions/memory-local/index.ts");
     const pi = fakePi();
     register(pi.api);
-    await mustGet(pi.tools, "memory_store").execute("1", { text: "Admin authentication uses passkeys", tags: ["auth"] });
-    await mustGet(pi.tools, "memory_store").execute("2", { text: "Invoices are exported monthly", tags: ["billing"] });
-    const result = await mustGet(pi.tools, "memory_search").execute("3", { query: "authentication approach", limit: 1 });
+    await mustGet(pi.tools, "local_memory_store").execute("1", { text: "Admin authentication uses passkeys", tags: ["auth"] });
+    // The old name is a deprecated alias: it runs the same code and says so once, in its result.
+    const viaAlias = await mustGet(pi.tools, "memory_store").execute("2", { text: "Invoices are exported monthly", tags: ["billing"] });
+    assert.match(viaAlias.content.map((c: { text: string }) => c.text).join("\n"), /memory_store is deprecated; call local_memory_store instead/);
+    const again = await mustGet(pi.tools, "memory_store").execute("2b", { text: "Reports are archived yearly", tags: ["billing"] });
+    assert.doesNotMatch(again.content.map((c: { text: string }) => c.text).join("\n"), /deprecated/, "the alias warns once per process");
+    const result = await mustGet(pi.tools, "local_memory_search").execute("3", { query: "authentication approach", limit: 1 });
     const [first] = result.content;
-    assert.ok(first, "memory_search returned a result");
+    assert.ok(first, "local_memory_search returned a result");
     assert.match(first.text, /passkeys/);
+    // memory_search is memory-vault's name too: the alias appears only once every extension has
+    // loaded, and only when nobody owns the name.
+    assert.equal(pi.tools.has("memory_search"), false, "memory_search is not aliased before session_start");
+    await pi.handlers.get("session_start")?.({}, { hasUI: false, cwd: process.cwd() });
+    assert.equal(pi.tools.has("memory_search"), true, "with no other owner, memory_search is aliased");
+    const owned = fakePi();
+    owned.api.registerTool({ name: "memory_search", description: "owned elsewhere", execute: () => Promise.resolve({ content: [] }) });
+    register(owned.api);
+    const notices: string[] = [];
+    await owned.handlers.get("session_start")?.({}, { hasUI: true, cwd: process.cwd(), ui: { notify: (message: string) => notices.push(message) } });
+    assert.equal(mustGet(owned.tools, "memory_search").description, "owned elsewhere", "an owner of memory_search is never replaced");
+    assert.match(notices.join("\n"), /another extension owns memory_search/);
     assert.ok(fs.existsSync(path.join(memoryDir, "memory-index.json")));
   } finally {
     restoreDir();

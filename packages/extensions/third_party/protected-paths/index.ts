@@ -6,6 +6,7 @@ import os from "node:os";
 import { inlineAgentConfigWrite, patchCallTargets, patchCallsInParse, patchCallsInText, patchTargetsAt } from "./shared/inline-guard.ts";
 import { appendRefusal, commandDigest, sessionIdOf } from "./shared/refusal-record.ts";
 import { parseShell } from "./shared/shell.ts";
+import { busKey } from "./shared/bus.ts";
 
 // Protected paths depend on the firewall policy (the same `policy` tool-firewall reads):
 //   coding  — secrets, key files and the agent-control/audit surfaces. `.git/`,
@@ -596,7 +597,7 @@ function looksLikeInlineProgram(rawToken: string, stripped: string): boolean {
 // loaded. Extensions are self-contained, so every one carries this same small helper: whichever
 // loads first creates the registry, the others add to it. It is a consistency check, not a
 // boundary against code running in the same process.
-const PROTECTIONS_KEY = Symbol.for("pi-kit.protections");
+const PROTECTIONS_KEY = busKey("protections", "provide");
 interface RegistryLike {
   add(name: string): unknown;
   has(name: string): unknown;

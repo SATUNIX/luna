@@ -62,10 +62,11 @@ import { checkoutRoot, createWorkflowWorktree, finishWorkflowWorktree, withCheck
 import { claimRunDir, delay, ensurePrivateDir, runAgentWithSlot, runsRoot, writePrivate } from "./workflow.ts";
 import { workspaceFingerprint as checkoutFingerprint, usableFingerprint } from "./shared/fingerprint.ts";
 import { appendFileSafe, piWorkspaceOptions } from "./shared/safe-fs.ts";
+import { busKey } from "./shared/bus.ts";
 
 export const MAX_AGENTS_PER_RUN = 1000;
 export const MAX_CONCURRENCY = 16;
-const EFFORT_KEY = Symbol.for("pi-kit.effort");
+const EFFORT_KEY = busKey("effort", "consume");
 const RUN_ID = /^wf-[a-z0-9-]{1,60}$/;
 // How often a call that a budget cannot yet afford re-checks, while a live agent holds the spend.
 const BUDGET_POLL_MS = 50;

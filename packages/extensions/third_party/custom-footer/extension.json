@@ -29,7 +29,15 @@
       "tips"
     ]
   },
+  "consumes": [
+    "bus:effort@1?hide",
+    "bus:security@1?hide",
+    "bus:unattended@1?hide",
+    "bus:compaction@1?hide",
+    "bus:subagents@1?hide"
+  ],
   "shared": [
+    "bus.ts",
     "profile-names.ts",
     "visible-text.ts"
   ],

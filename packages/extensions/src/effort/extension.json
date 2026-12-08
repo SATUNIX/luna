@@ -20,7 +20,15 @@
       "effort"
     ]
   },
+  "provides": [
+    "bus:effort@1",
+    "bus:protections@1"
+  ],
+  "consumes": [
+    "bus:input-owner@1?open"
+  ],
   "shared": [
+    "bus.ts",
     "input-owner.ts",
     "profile-names.ts"
   ],

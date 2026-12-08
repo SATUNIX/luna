@@ -26,6 +26,7 @@ import { parseScriptMeta } from "./wf-meta.ts";
 import { SandboxSession, type ModeUi } from "./wf-sandbox.ts";
 import { MAX_SCRIPT_BYTES, discoverWorkflows, runsRoot, workflowDirs } from "./workflow.ts";
 import { askFree, openScriptWorkflow, trustError } from "./workflow-tools.ts";
+import { busKey } from "./shared/bus.ts";
 
 export const RESULT_MESSAGE_TYPE = "luna-workflow-result";
 /** Longest result text inside the completion message's fence. */
@@ -133,7 +134,7 @@ function availableModelsOf(ctx: unknown): () => Array<{ provider: string; id: st
  */
 export function standingBudget(): number | null {
   try {
-    const registry: unknown = Reflect.get(globalThis, Symbol.for("pi-kit.effort"));
+    const registry: unknown = Reflect.get(globalThis, busKey("effort", "consume"));
     if (typeof registry !== "object" || registry === null) return null;
     const read: unknown = Reflect.get(registry, "standing");
     if (typeof read !== "function") return null;

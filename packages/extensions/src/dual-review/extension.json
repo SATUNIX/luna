@@ -21,12 +21,20 @@
       "review"
     ]
   },
+  "consumes": [
+    "bus:delegation@1?refuse",
+    "bus:effort@1?hide"
+  ],
+  "shared": [
+    "bus.ts"
+  ],
   "tests": [
     "tests/dual-review-smoke.ts"
   ],
   "runtime": {
     "nodeBuiltins": [
       "node:child_process",
+      "node:fs",
       "node:url"
     ]
   },

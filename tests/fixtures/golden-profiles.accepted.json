@@ -1,4 +1,24 @@
 {
-  "$comment": "Intentional differences from tests/fixtures/golden-profiles.json (the snapshot of main before the modularity upgrade). Each line is copied from the golden test output and carries its justification.",
-  "differences": []
+  "differences": [
+    {
+      "difference": "toolPolicy.digest: \"accb1eb00f079b30f252474f926d17287ab38a5cf19169a647728ad0d95be899\" -> \"abaa92dad10ea8ea4fbee65024a527e4f7be0d91e9c2450867c1dd559a7f5789\"",
+      "reason": "The tool table gained the four local_memory_* names (ADR 0006); no existing entry changed, as the absence of any other toolPolicy.tools difference shows."
+    },
+    {
+      "difference": "toolPolicy.tools.local_memory_delete: undefined -> \"allow/memory_write\"",
+      "reason": "memory-local's tools are renamed after their backend (ADR 0006) so that memory_search has one owner; the new name gets the rating the old name had, and the old name stays in the table as a deprecated alias."
+    },
+    {
+      "difference": "toolPolicy.tools.local_memory_search: undefined -> \"allow/read_only\"",
+      "reason": "memory-local's tools are renamed after their backend (ADR 0006) so that memory_search has one owner; the new name gets the rating the old name had, and the old name stays in the table as a deprecated alias."
+    },
+    {
+      "difference": "toolPolicy.tools.local_memory_stats: undefined -> \"allow/read_only\"",
+      "reason": "memory-local's tools are renamed after their backend (ADR 0006) so that memory_search has one owner; the new name gets the rating the old name had, and the old name stays in the table as a deprecated alias."
+    },
+    {
+      "difference": "toolPolicy.tools.local_memory_store: undefined -> \"allow/memory_write\"",
+      "reason": "memory-local's tools are renamed after their backend (ADR 0006) so that memory_search has one owner; the new name gets the rating the old name had, and the old name stays in the table as a deprecated alias."
+    }
+  ]
 }

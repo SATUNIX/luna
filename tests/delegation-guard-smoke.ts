@@ -530,7 +530,7 @@ const tests: Record<string, () => unknown> = {
         if (!spawnsPi) continue;
         launchers.push(name);
         if (name === "delegation-guard") continue; // the guard itself only builds arguments
-        assert.ok(code.some((c) => /Symbol\.for\(["']pi-kit\.delegation["']\)/.test(c) || /prepareChildLaunch\(/.test(c)), `${name} starts pi children but never asks delegation-guard (Symbol.for("pi-kit.delegation") or prepareChildLaunch)`);
+        assert.ok(code.some((c) => /busKey\("delegation", "consume"\)/.test(c) || /prepareChildLaunch\(/.test(c)), `${name} starts pi children but never asks delegation-guard (busKey("delegation", "consume") or prepareChildLaunch)`);
       }
     }
     for (const known of ["dual-review", "verify-gate", "conductor", "subagent"]) assert.ok(launchers.includes(known), `the scan finds the known launcher ${known} (found: ${launchers.join(", ")})`);

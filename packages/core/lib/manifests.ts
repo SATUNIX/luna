@@ -26,6 +26,8 @@ export interface DeclaredTool {
   name: string;
   risk: string;
   decision: ToolDecision;
+  /** Set when this name is a deprecated alias of another tool the same module declares. */
+  aliasOf?: string;
 }
 
 export interface Module {
@@ -45,6 +47,9 @@ export interface Module {
   tests: string[];
   /** The safety rules this module is under (`protection` in the manifest); empty for most modules. */
   protection: ProtectionFlag[];
+  /** The buses this module offers and uses (`bus:<name>@<version>[?mode]`), as the manifest states them. */
+  provides: string[];
+  consumes: string[];
 }
 
 /** The independent safety rules a module may be under (docs/adr/0004-protection-field.md). */
@@ -66,7 +71,7 @@ export function declaredTools(manifest: Record<string, unknown>): DeclaredTool[]
   return list.flatMap((tool): DeclaredTool[] => {
     if (typeof tool === "string") return [{ name: tool, risk: "unknown", decision: "ask" }];
     if (!isRecord(tool) || typeof tool.name !== "string") return [];
-    return [{ name: tool.name, risk: typeof tool.risk === "string" ? tool.risk : "unknown", decision: tool.decision === "ask" ? "ask" : "allow" }];
+    return [{ name: tool.name, risk: typeof tool.risk === "string" ? tool.risk : "unknown", decision: tool.decision === "ask" ? "ask" : "allow", ...(typeof tool.aliasOf === "string" ? { aliasOf: tool.aliasOf } : {}) }];
   });
 }
 
@@ -102,6 +107,8 @@ export function loadModules(roots: readonly { dir: string; avenue: Module["avenu
         shared: strings(manifest.shared),
         tests: strings(manifest.tests),
         protection: declaredProtection(manifest),
+        provides: strings(manifest.provides),
+        consumes: strings(manifest.consumes),
       });
     }
   }

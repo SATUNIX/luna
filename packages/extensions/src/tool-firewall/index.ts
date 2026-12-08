@@ -40,12 +40,13 @@ import { profileDefault, REGISTRY_KEY, resolveSecurity, securityPath, type Secur
 import { atRootTerminal, chooseAtTerminal, registerSecurityCommand } from "./security-command.ts";
 import { registerAway } from "./away.ts";
 import { disableCompanionInstalls } from "./companion-installs.ts";
+import { busKey } from "./shared/bus.ts";
 
 type Decision = "allow" | "ask" | "deny";
 /** Tools a kit child process (PI_KIT_INTERNAL_CHILD=1) is always denied. */
 export const ROOT_ONLY_TOOLS: ReadonlySet<string> = new Set(["workflow"]);
 
-const EFFORT_KEY = Symbol.for("pi-kit.effort");
+const EFFORT_KEY = busKey("effort", "consume");
 
 /**
  * True when the effort extension reports ultracode standing mode with workflow runs pre-authorised
@@ -656,7 +657,7 @@ const JUDGE_SAFE_STRICT = new Set(["read", "network_read"]);
 // so a trusted launcher can check that a session loaded what it must have loaded. Extensions are
 // self-contained, so each carries this same small helper; whichever loads first creates the
 // registry. It is a consistency check, not a boundary against code running in the same process.
-const PROTECTIONS_KEY = Symbol.for("pi-kit.protections");
+const PROTECTIONS_KEY = busKey("protections", "provide");
 
 /** What another protection may already have stored under the key (every copy of this helper stores a Set). */
 interface RegistryLike extends Iterable<unknown> {

@@ -2,6 +2,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import fs from "node:fs";
 import path from "node:path";
 import { writeFileSafe } from "./shared/safe-fs.ts";
+import { busKey } from "./shared/bus.ts";
 
 // progress-guard: the auto-boost / anti-loop layer. It watches for two cheap "stuck"
 // signals — the same action repeating, and many reads since the last edit — and helps the
@@ -198,7 +199,7 @@ interface StrategyView {
 /** The policy's decision, or null without one (effort absent, or its policy unreadable). Never throws. */
 function reportToPolicy(signal: Parameters<StrategyView["report"]>[0]): GuardDecision | null {
   try {
-    return ((globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.effort")] as { strategy?: StrategyView } | undefined)?.strategy?.report(signal) ?? null;
+    return ((globalThis as Record<symbol, unknown>)[busKey("effort", "consume")] as { strategy?: StrategyView } | undefined)?.strategy?.report(signal) ?? null;
   } catch {
     return null;
   }

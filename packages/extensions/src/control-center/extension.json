@@ -16,7 +16,22 @@
       "status"
     ]
   },
+  "provides": [
+    "bus:controls@1",
+    "bus:input-owner@1"
+  ],
+  "consumes": [
+    "bus:effort@1?hide",
+    "bus:protections@1?hide",
+    "bus:delegation@1?hide",
+    "bus:compaction@1?hide",
+    "bus:unattended@1?hide",
+    "bus:subagents@1?hide",
+    "bus:security@1?hide",
+    "bus:remote-mirror@1?hide"
+  ],
   "shared": [
+    "bus.ts",
     "input-owner.ts",
     "profile-names.ts",
     "protections.ts",

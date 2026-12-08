@@ -48,6 +48,8 @@ import { applyCompanionFilters, mergePackageBlock, ensureQuietStartup, removeOth
 import { readDistribution, readRequiredProfileExtensions, isChannel, parseGitSource, gitSourceFor, channelOfGitSource, releaseTags, latestRelease, lsRemoteTags, isLegacyGitSource, isPreviousGitSource, DISTRIBUTION_PATH, type Distribution } from "./lib/distribution.ts";
 import { migrateStoredProfile, renamedProfileMessage } from "./shared/profile-names.ts";
 import { userProfileCoverageProblems } from "./lib/protection-coverage.ts";
+import { loadoutProblems } from "./lib/buses.ts";
+import { loadModules } from "./lib/manifests.ts";
 import { isProfileName } from "./shared/user-profile.ts";
 import { readOverrides, readOverridesChecked, reconcileOverrides, writeOverrides, isEmptyOverrides, applyExtensionOverrides, excludedSkills, excludedPrompts, skillFilterPatterns, promptFilterPatterns, captureDrift, overridesPath, writeFirewallConfig, checkFirewallConfig, firewallConfigPath, writeSecurityConfig, checkSecurityConfig, securityConfigPath, kitSkills, kitPrompts, snapshotFiles, restoreSnapshots, loadAnyProfile, listAllProfiles, userProfilesDir, globalGateDrift, applyProfileSettings, ownedSettingKeys, profileSettingsKeys, profileSettingsPath, readProfileSettingsRecord, writeProfileSettingsRecord, type Profile } from "./lib/profiles.ts";
 import { resolve as resolveName } from "./lib/resolve.ts";
@@ -653,6 +655,21 @@ if (all) {
   }
   // Operator overrides apply on top of every profile so a switch never undoes hand edits.
   selected = applyExtensionOverrides(profileDef.include ?? [], overrides);
+}
+
+// Buses (lib/buses.ts): a module that requires a bus needs its provider in the same loadout, and an
+// exclusive bus takes one provider. A profile that breaks this by itself is refused. When the
+// operator's own choice breaks it (--only, or an extensions.remove in overrides.json) the install
+// goes ahead with a warning that names the modules and the fix: an existing setup keeps working.
+if (!all) {
+  const kitModules = loadModules();
+  const loadout = (names: readonly string[]): string[] => loadoutProblems(kitModules.filter((module) => names.includes(module.id)), kitModules);
+  const ownProblems = profileDef ? loadout(profileDef.include ?? []) : [];
+  if (ownProblems.length) {
+    for (const problem of ownProblems) console.error(`[install] FAIL: profile ${profile}: ${problem}`);
+    process.exit(1);
+  }
+  for (const problem of loadout(selected)) console.warn(`[install] WARN: ${problem}`);
 }
 
 // Profile installs also own the kit's skill/prompt filters (schema v2). --only / --all leave

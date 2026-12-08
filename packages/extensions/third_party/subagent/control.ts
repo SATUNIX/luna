@@ -19,6 +19,7 @@
  * state.json and the run model). The `workflow_control` tool, the `/workflows` command and a
  * future panel all go through `controlRun`, so they behave the same.
  */
+import { busKey } from "./shared/bus.ts";
 
 export const CONTROL_ACTIONS = ["pause", "resume", "stop", "skip"] as const;
 export type ControlAction = (typeof CONTROL_ACTIONS)[number];
@@ -241,7 +242,7 @@ export function skipRunAgent(runId: string, agentId: string, registry: ControlRe
  * has needed too many distinct approvals): `globalThis[Symbol.for("pi-kit.workflow-control")]`
  * = { control(runId, action) }, which acts on this process's live runs.
  */
-export const WORKFLOW_CONTROL_KEY = Symbol.for("pi-kit.workflow-control");
+export const WORKFLOW_CONTROL_KEY = busKey("workflow-control", "provide");
 // The console passes origin "safety" for its pause (held for the operator) and "operator" for the operator's Yes.
 Reflect.set(globalThis, WORKFLOW_CONTROL_KEY, { control: (runId: string, action: string, origin?: unknown): ControlResult => controlRun(runId, action, runControls, origin === "safety" ? "safety" : "operator") });
 

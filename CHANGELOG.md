@@ -8,6 +8,23 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
 
 ## [Unreleased]
 
+### Changed
+
+- **Declared buses.** A module states the shared registries it provides and consumes in its
+  manifest (`provides`, `consumes`), against the table in `packages/core/buses.json`. `verify`,
+  the installer and `luna deps --check <profile>` refuse a loadout in which a required bus has no
+  provider or a single-provider bus has two, naming the modules and the fix. `luna deps <module>`
+  prints what a module provides, consumes and is consumed by. The `profileRequires` manifest field
+  is replaced by a required `bus:context@1`; `scripts/migrations/2026-12-declared-buses.ts`
+  rewrites a manifest written the old way.
+
+### Deprecated
+
+- **memory-local tool names.** `memory_store`, `memory_search`, `memory_delete` and `memory_stats`
+  are now `local_memory_store`, `local_memory_search`, `local_memory_delete` and
+  `local_memory_stats`. The old names remain as aliases that say so once; `memory_search` is
+  aliased only when no other loaded extension owns it. See `docs/memory.md`.
+
 ## [0.4.0-beta.2]
 
 ### Added

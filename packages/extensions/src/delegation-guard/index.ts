@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { busKey } from "./shared/bus.ts";
 
 announceColdStart();
 
@@ -29,9 +30,9 @@ announceColdStart();
 //
 // The registry lives on globalThis so extensions stay self-contained.
 
-export const DELEGATION_KEY = Symbol.for("pi-kit.delegation");
-export const PROTECTIONS_KEY = Symbol.for("pi-kit.protections");
-export const EFFORT_KEY = Symbol.for("pi-kit.effort");
+export const DELEGATION_KEY = busKey("delegation", "provide");
+export const PROTECTIONS_KEY = busKey("protections", "provide");
+export const EFFORT_KEY = busKey("effort", "consume");
 const EX_CONFIG = 78;
 
 /** The locked protections: every child needs each one its parent has. */

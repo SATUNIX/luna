@@ -17,7 +17,14 @@
     ],
     "commands": []
   },
+  "provides": [
+    "bus:input-owner@1"
+  ],
+  "consumes": [
+    "bus:workflow-control@1?refuse"
+  ],
   "shared": [
+    "bus.ts",
     "input-owner.ts",
     "safe-fs.ts"
   ],

@@ -19,6 +19,9 @@
       "goal"
     ]
   },
+  "consumes": [
+    "bus:context@1"
+  ],
   "shared": [
     "ceiling.ts",
     "safe-fs.ts"
@@ -30,9 +33,6 @@
       "node:crypto"
     ]
   },
-  "profileRequires": [
-    "context-sieve"
-  ],
   "env": [
     "PI_KIT_CEILING_TURNS",
     "PI_KIT_CEILING_USD",

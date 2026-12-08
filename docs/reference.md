@@ -154,6 +154,30 @@ Extension `dual-review`. Run a second-agent review on a diff or file. Returns im
 |---|---|---|
 | `content` | string | Diff or code to review |
 
+### `local_memory_delete`
+
+Extension `memory-local`. No description.
+
+Parameters: built from a shared schema; see the extension source.
+
+### `local_memory_search`
+
+Extension `memory-local`. No description.
+
+Parameters: built from a shared schema; see the extension source.
+
+### `local_memory_stats`
+
+Extension `memory-local`. No description.
+
+Parameters: built from a shared schema; see the extension source.
+
+### `local_memory_store`
+
+Extension `memory-local`. No description.
+
+Parameters: built from a shared schema; see the extension source.
+
 ### `loop_complete`
 
 Extension `autonomous-loop`. End the autonomous loop (/loop) because its goal is met. Call once the work is done and verified.
@@ -181,11 +205,9 @@ Extension `memory-mem0`. Search memories in the mem0 service. Requires MEM0_API_
 
 ### `memory_delete`
 
-Extension `memory-local`. Delete a memory entry by ID.
+Extension `memory-local`. No description.
 
-| Parameter | Type | Description |
-|---|---|---|
-| `id` | string | Memory ID to delete |
+Parameters: built from a shared schema; see the extension source.
 
 ### `memory_forget`
 
@@ -210,12 +232,9 @@ Extension `memory-vault`. Save a durable memory: something asked to be remembere
 
 ### `memory_search`
 
-Extension `memory-local`. Search persistent local memory by semantic vector when configured, otherwise by keyword.
+Extension `memory-local`. No description.
 
-| Parameter | Type | Description |
-|---|---|---|
-| `query` | string | Search query |
-| `limit?` | number | Max results (default 5) |
+Parameters: built from a shared schema; see the extension source.
 
 ### `memory_search`
 
@@ -229,18 +248,15 @@ Extension `memory-vault`. Search saved memories (project and global) by keywords
 
 ### `memory_stats`
 
-Extension `memory-local`. Return count and date range of stored memories.
+Extension `memory-local`. No description.
 
-Parameters: none.
+Parameters: built from a shared schema; see the extension source.
 
 ### `memory_store`
 
-Extension `memory-local`. Save a note to persistent local memory. Use for facts, decisions, or context that should survive across sessions.
+Extension `memory-local`. No description.
 
-| Parameter | Type | Description |
-|---|---|---|
-| `text` | string | The memory text to store |
-| `tags?` | string[] | Optional tags for retrieval |
+Parameters: built from a shared schema; see the extension source.
 
 ### `record_verdict`
 

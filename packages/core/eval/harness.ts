@@ -436,7 +436,11 @@ export function isolateKitEnv(): () => void {
       Reflect.deleteProperty(process.env, key);
     }
   }
+  // Every hermetic test runs with the bus accessor's check on: a module that reaches a bus its
+  // manifest does not declare throws at the access (packages/core/shared/bus.ts).
+  process.env.PI_KIT_BUS_CHECK = "1";
   return () => {
+    Reflect.deleteProperty(process.env, "PI_KIT_BUS_CHECK");
     for (const [key, value] of saved) process.env[key] = value;
   };
 }

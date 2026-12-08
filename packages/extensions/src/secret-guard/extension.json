@@ -15,7 +15,11 @@
     "tools": [],
     "commands": []
   },
+  "provides": [
+    "bus:protections@1"
+  ],
   "shared": [
+    "bus.ts",
     "refusal-record.ts",
     "safe-fs.ts"
   ],

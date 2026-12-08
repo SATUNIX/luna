@@ -11,6 +11,7 @@ import type { StandingState } from "./standing.ts";
 import { decide, DEFAULT_STRATEGY, NO_MOVE, PLAN_TOOL, strategyConfig } from "./strategy.ts";
 import type { Decision, Signal, StrategyConfig } from "./strategy.ts";
 import { showWhenFree } from "./shared/input-owner.ts";
+import { busKey } from "./shared/bus.ts";
 
 // Self-containment rule: import only node:* builtins and the pi peer, plus this extension's own
 // files. No sibling-extension imports. See CONTRIBUTING.md.
@@ -25,8 +26,8 @@ import { showWhenFree } from "./shared/input-owner.ts";
 //     for the tier chip, delegation launch points for reservations, and every caller of the one
 //     decision policy (strategy.ts), which supplies the signal and delivers the text it gets back.
 
-export const REGISTRY_KEY = Symbol.for("pi-kit.effort");
-const PROTECTIONS_KEY = Symbol.for("pi-kit.protections");
+export const REGISTRY_KEY = busKey("effort", "provide");
+const PROTECTIONS_KEY = busKey("protections", "provide");
 
 /** Tell the shared protections registry this extension is loaded (a child verifies it before running tools). */
 function registerProtection(name: string): void {

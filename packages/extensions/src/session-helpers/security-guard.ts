@@ -5,6 +5,7 @@
 import type { ExtensionContext, ExtensionUIContext } from "@earendil-works/pi-coding-agent";
 import fs from "node:fs";
 import path from "node:path";
+import { busKey } from "./shared/bus.ts";
 
 // LEVELS, securityFilePath, atRootTerminal and promptTimeoutMs copy tool-firewall's
 // (security-level.ts, security-command.ts, index.ts): extensions do not import each other, so
@@ -42,7 +43,7 @@ export function securityFilePath(agentDir: string): string {
 }
 
 // remote-control records the terminal's own dialogs on the UI object under this key (bridge.ts).
-const MIRROR = Symbol.for("pi-system.remote-control.mirror");
+const MIRROR = busKey("remote-mirror", "consume");
 type Select = (...args: Parameters<ExtensionUIContext["select"]>) => Promise<unknown>;
 // The choice is only compared with LOWER, so whatever the mirrored select resolves to is kept unknown.
 function terminalSelect(ui: ExtensionUIContext): Select {

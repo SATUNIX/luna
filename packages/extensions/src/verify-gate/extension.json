@@ -21,7 +21,12 @@
       "verify"
     ]
   },
+  "consumes": [
+    "bus:delegation@1?refuse",
+    "bus:effort@1?hide"
+  ],
   "shared": [
+    "bus.ts",
     "fingerprint.ts",
     "safe-fs.ts"
   ],

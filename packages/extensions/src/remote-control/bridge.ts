@@ -13,6 +13,7 @@
 import type { ExtensionAPI, ExtensionContext, ExtensionUIContext, ExtensionUIDialogOptions } from "@earendil-works/pi-coding-agent";
 import crypto from "node:crypto";
 import { ControlLink, HostError, type Json } from "./host.ts";
+import { busKey } from "./shared/bus.ts";
 
 const TEXT_LIMIT = 20_000;
 const UPDATE_TAIL = 8_000;
@@ -24,7 +25,7 @@ const RETRY_MIN_MS = 5_000;
 const RETRY_MAX_MS = 30_000;
 type ThinkingLevel = Parameters<ExtensionAPI["setThinkingLevel"]>[0];
 const THINKING_LEVELS: readonly ThinkingLevel[] = ["off", "minimal", "low", "medium", "high", "xhigh"];
-const MIRROR: unique symbol = Symbol.for("pi-system.remote-control.mirror");
+const MIRROR = busKey("remote-mirror", "provide");
 
 /** A loosely shaped object: session events, messages and host frames are read through this and checked field by field. */
 type Rec = Record<string, unknown>;

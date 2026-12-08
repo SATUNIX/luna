@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { migrateStoredProfile } from "./shared/profile-names.ts";
 import { agentDir, isRecord, kitStateDir } from "./config.ts";
+import { busKey } from "./shared/bus.ts";
 
 export const LEVELS = ["off", "balanced", "guarded", "strict"] as const;
 export type SecurityLevel = (typeof LEVELS)[number];
@@ -16,7 +17,7 @@ export type SecuritySnapshot = Readonly<{
 // Stable public, process-local contract for the footer and control centre:
 // globalThis[REGISTRY_KEY] = { snapshot(): SecuritySnapshot }. Both registry and returned
 // snapshot (including floors/unavailable/warnings) are frozen. No mutators or authority.
-export const REGISTRY_KEY = Symbol.for("pi-kit.security");
+export const REGISTRY_KEY = busKey("security", "provide");
 export const OFF_REASON = "off needs a supervisor-verified, operator-authorised container boundary; that attestation is unavailable";
 export const UNAVAILABLE = Object.freeze(["content screening", "OpenAPPA flow engine", "intent ledger", "detector", OFF_REASON]);
 export const DESCRIPTIONS: Readonly<Record<SecurityLevel, string>> = Object.freeze({

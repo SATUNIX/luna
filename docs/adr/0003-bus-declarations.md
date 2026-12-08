@@ -57,6 +57,26 @@ provider may serve both for one release.
 **Scope.** The `pi.events` channels and shared files are documented in the interface documents and
 are not declared in manifests until three concrete failures justify it.
 
+## Amendments made while implementing
+
+- **Accessor shape.** The generated shared copy (`packages/core/shared/bus.ts`) exports
+  `busKey(name, role)` and `readBus(name)` rather than `provideBus` and `useBus`. Every registry
+  was already a typed object stored under a global symbol, each with its own shape, so an accessor
+  that returns the key (and checks the declaration) replaced 60 literals without rewriting any
+  registry's type. The role is `provide`, `consume` or `join` (a `multi` bus is joined).
+- **Carrier column.** A row also names its `carrier`: `global` (a process-wide registry), `ui` (a
+  key in pi's status store) or `file` (a directory of contribution files).
+- **Two non-registry buses are declared after all.** `context` (the contribution files
+  context-sieve packs) is declared because it replaces the `profileRequires` field: the five
+  producers that needed context-sieve in the same profile now simply require `bus:context@1`, and
+  one loadout check covers both. `remote-mirror` is declared because its key was a string literal
+  shared by two modules exactly as the symbols were. The `pi.events` channels stay undeclared, as
+  decided.
+- **Where the loadout check runs.** In `verify`, in `smoke:distribution-contract`, in
+  `luna deps --check <profile>` and at install (a shipped profile that fails is refused; a
+  selection the operator narrowed with `--only` or overrides is warned about, because a narrowed
+  selection has always been allowed to be partial).
+
 ## Consequences
 
 - A broken loadout fails before the session starts, and the message says which module to add or

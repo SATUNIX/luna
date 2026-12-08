@@ -3,6 +3,7 @@ import { Type } from "typebox";
 import { spawn } from "node:child_process";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { busKey } from "./shared/bus.ts";
 // A compiled `pi` binary is its own process.execPath; only a JS runtime (node/bun/deno) needs
 // the cli.js entry prepended. Prepending it unconditionally made a compiled pi read the script
 // path as the child's first prompt (the WU-15 failure, fixed in subagent but copied here).
@@ -30,7 +31,7 @@ interface StrategyView {
 function reviewHint(lines: number): string | null {
   const absent = "dual-review: the effort policy is not loaded, so a workflow was not considered for this diff.";
   try {
-    const decision = ((globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.effort")] as { strategy?: StrategyView } | undefined)?.strategy?.report({ trigger: "review", changedLines: lines });
+    const decision = ((globalThis as Record<symbol, unknown>)[busKey("effort", "consume")] as { strategy?: StrategyView } | undefined)?.strategy?.report({ trigger: "review", changedLines: lines });
     return decision ? decision.steer : absent;
   } catch {
     return absent;
@@ -77,7 +78,7 @@ export default function (pi: ExtensionAPI, spawnChild: typeof spawn = spawn, run
   // `kind` is "user" for /review (the operator asked) and "discretionary" for the model-callable tool.
   function launchReviewer(diff: string, cwd: string, kind: "user" | "discretionary", signal?: AbortSignal): { ok: true } | { ok: false; reason: string } {
     if (signal?.aborted) return { ok: true };
-    const guard = (globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.delegation")] as { prepareChild(request: Record<string, unknown>): { ok: true; args: string[]; env: Record<string, string | undefined>; slot: { attach(pid: number | undefined): void; settle(outcome: string): void } } | { ok: false; reason: string } } | undefined;
+    const guard = (globalThis as Record<symbol, unknown>)[busKey("delegation", "consume")] as { prepareChild(request: Record<string, unknown>): { ok: true; args: string[]; env: Record<string, string | undefined>; slot: { attach(pid: number | undefined): void; settle(outcome: string): void } } | { ok: false; reason: string } } | undefined;
     if (!guard) return { ok: false, reason: "the delegation-guard extension is not loaded, so the reviewer cannot be given the mandatory protections" };
     const prepared = guard.prepareChild({ cwd, kind, role: "reviewer", readOnly: true, baseEnv: { ...process.env } });
     if (!prepared.ok) return { ok: false, reason: prepared.reason };

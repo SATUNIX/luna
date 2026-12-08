@@ -23,7 +23,13 @@
       "engagement"
     ]
   },
+  "consumes": [
+    "bus:delegation@1?refuse",
+    "bus:input-owner@1?open",
+    "bus:context@1"
+  ],
   "shared": [
+    "bus.ts",
     "input-owner.ts",
     "open-tool-calls.ts",
     "safe-fs.ts"
@@ -45,9 +51,6 @@
       "node:url"
     ]
   },
-  "profileRequires": [
-    "context-sieve"
-  ],
   "env": [],
   "status": "beta"
 }

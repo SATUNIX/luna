@@ -49,9 +49,10 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { busKey } from "./shared/bus.ts";
 
 export const KNOWN_BOUNDARIES = new Set(["container"]);
-export const UNATTENDED_KEY = Symbol.for("pi-kit.unattended");
+export const UNATTENDED_KEY = busKey("unattended", "provide");
 const MAX_CONTRACT_BYTES = 256 * 1024;
 
 export type UnattendedState = {

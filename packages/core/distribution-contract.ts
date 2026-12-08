@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistryEntries, type RegistryEntry } from "./registry.ts";
+import { busModule, loadoutProblems } from "./lib/buses.ts";
 import { declaredTools } from "./lib/manifests.ts";
 import { DistributionConfigSchema, validatePreviousSources } from "./lib/distribution.ts";
 import { isRecord, parseJson } from "./lib/guard.ts";
@@ -72,10 +73,6 @@ function manifestStrings(entry: RegistryEntry, section: string, key: string): st
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 }
 
-const profileRequires = (capability: RegistryEntry): string[] => {
-  const value = capability.profileRequires;
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
-};
 
 function profileFiles(): string[] {
   return fs.readdirSync(PROFILES_DIR).filter((name) => name.endsWith(".json")).sort();
@@ -129,23 +126,6 @@ export function buildDistributionContract(): DistributionContract {
   };
 }
 
-/**
- * Tool names declared (`registers.tools`) by more than one of the capabilities one profile loads.
- * pi keeps the first registration of a tool name and drops the rest without a diagnostic, so two
- * owners in one profile means one extension's tool silently never runs. Only manifest
- * declarations are compared: external companions declare no tools here.
- */
-export function duplicateToolProblems(profileName: string, loaded: readonly RegistryEntry[]): string[] {
-  const owners = new Map<string, string[]>();
-  for (const capability of loaded) {
-    for (const tool of unique(declaredToolNames(capability))) owners.set(tool, [...(owners.get(tool) ?? []), capability.name]);
-  }
-  return [...owners]
-    .filter(([, names]) => names.length > 1)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([tool, names]) => `${profileName}: tool ${tool} is registered by ${unique(names).join(", ")}; pi keeps only one`);
-}
-
 /** Every way a shipped profile can break its declared composition contract (empty means valid). */
 export function distributionContractProblems(contract: DistributionContract): string[] {
   const problems: string[] = [];
@@ -166,19 +146,11 @@ export function distributionContractProblems(contract: DistributionContract): st
     if (includes.size !== profile.include.length) problems.push(`${profile.name}: duplicate capability`);
     for (const name of required) if (!includes.has(name)) problems.push(`${profile.name}: missing distribution base ${name}`);
     for (const name of includes) {
-      const capability = capabilities.get(name);
-      if (!capability) {
-        problems.push(`${profile.name}: unknown capability ${name}`);
-        continue;
-      }
-      for (const dependency of profileRequires(capability)) {
-        if (!includes.has(dependency)) problems.push(`${profile.name}: ${name} requires ${dependency}`);
-      }
+      if (!capabilities.has(name)) problems.push(`${profile.name}: unknown capability ${name}`);
     }
-    problems.push(...duplicateToolProblems(profile.name, [...includes].flatMap((name) => {
-      const capability = capabilities.get(name);
-      return capability ? [capability] : [];
-    })));
+    // A module that requires a bus ships only where its provider ships (lib/buses.ts).
+    const busModules = contract.capabilities.map((capability) => busModule(capability.name, capability));
+    for (const problem of loadoutProblems(busModules.filter((module) => includes.has(module.id)), busModules)) problems.push(`${profile.name}: ${problem}`);
   }
   return problems;
 }

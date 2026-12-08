@@ -30,7 +30,11 @@
       "remote"
     ]
   },
+  "provides": [
+    "bus:remote-mirror@1"
+  ],
   "shared": [
+    "bus.ts",
     "kit-source.ts",
     "node-runtime.ts"
   ],

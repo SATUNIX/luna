@@ -9,6 +9,7 @@ import fs from "node:fs";
 import { migrateStoredProfile } from "./shared/profile-names.ts";
 import os from "node:os";
 import path from "node:path";
+import { readBus, type BusName } from "./shared/bus.ts";
 
 // --- numbers ----------------------------------------------------------------------------------
 
@@ -244,7 +245,7 @@ export function readFirewall(): FirewallView | undefined {
 
 // Each registry is read through the shape its publisher documents; anything the footer cannot
 // rely on is `unknown` and checked where it is used.
-const registry = (name: string): unknown => (globalThis as Record<symbol, unknown>)[Symbol.for(name)];
+const registry = (name: BusName): unknown => readBus(name);
 
 export type EffortView = {
   code: string;
@@ -265,7 +266,7 @@ type EffortSnapshotLike = {
 };
 
 export function readEffort(): EffortView | undefined {
-  const reg = registry("pi-kit.effort") as { snapshot(): EffortSnapshotLike | null | undefined } | undefined;
+  const reg = registry("effort") as { snapshot(): EffortSnapshotLike | null | undefined } | undefined;
   if (!reg) return undefined;
   try {
     const s = reg.snapshot();
@@ -288,7 +289,7 @@ function isSecurityRegistry(value: unknown): value is { snapshot: () => unknown 
   return isRecord(value) && typeof value.snapshot === "function";
 }
 export function readSecurity(): SecurityView | undefined {
-  const reg = registry("pi-kit.security");
+  const reg = registry("security");
   if (!isSecurityRegistry(reg)) return undefined;
   try {
     const s: unknown = reg.snapshot();
@@ -304,7 +305,7 @@ export type UnattendedView = { active: boolean; label: string; boundary?: string
  * The variable set without an enforcing registry is shown as a misconfiguration, not as protection.
  */
 export function readUnattended(env: NodeJS.ProcessEnv = process.env): UnattendedView | undefined {
-  const reg = registry("pi-kit.unattended") as { active?: unknown; boundary?: string | null; autoApprove?: boolean; label?: unknown } | undefined;
+  const reg = registry("unattended") as { active?: unknown; boundary?: string | null; autoApprove?: boolean; label?: unknown } | undefined;
   if (reg?.active === true) return { active: true, label: toText(reg.label ?? "unattended"), boundary: reg.boundary ?? undefined, autoApprove: reg.autoApprove };
   if (env.PI_KIT_UNATTENDED === "1") return { active: false, label: "unattended requested, not enforced", misconfigured: true };
   return undefined;
@@ -313,7 +314,7 @@ export function readUnattended(env: NodeJS.ProcessEnv = process.env): Unattended
 export type CompactionView = { enabled: boolean | null; reason?: string | undefined; thresholdTokens?: number | null | undefined };
 
 export function readCompaction(): CompactionView | undefined {
-  const reg = registry("pi-kit.compaction") as { enabled?: boolean | null; reason?: string | null; thresholdTokens?: number | null } | undefined;
+  const reg = registry("compaction") as { enabled?: boolean | null; reason?: string | null; thresholdTokens?: number | null } | undefined;
   if (!reg || (reg.enabled !== true && reg.enabled !== false)) return undefined;
   return { enabled: reg.enabled, reason: reg.reason ?? undefined, thresholdTokens: reg.thresholdTokens ?? undefined };
 }
@@ -322,7 +323,7 @@ export type AgentsView = { live: number; failed: number };
 
 /** Live children and the failures since `failedBase` (the count when this request started). */
 export function readAgents(failedBase = 0): AgentsView | undefined {
-  const reg = registry("pi-kit.subagents") as { snapshot(): { live?: number; failures?: number } } | undefined;
+  const reg = registry("subagents") as { snapshot(): { live?: number; failures?: number } } | undefined;
   if (!reg) return undefined;
   try {
     const s = reg.snapshot();
@@ -333,7 +334,7 @@ export function readAgents(failedBase = 0): AgentsView | undefined {
 }
 
 export function agentFailureCount(): number {
-  const reg = registry("pi-kit.subagents") as { snapshot(): { failures?: number } } | undefined;
+  const reg = registry("subagents") as { snapshot(): { failures?: number } } | undefined;
   try {
     return reg?.snapshot().failures ?? 0;
   } catch {

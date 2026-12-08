@@ -16,7 +16,12 @@
       "boost"
     ]
   },
+  "consumes": [
+    "bus:effort@1?hide",
+    "bus:context@1"
+  ],
   "shared": [
+    "bus.ts",
     "safe-fs.ts"
   ],
   "tests": [
@@ -29,9 +34,6 @@
       "node:crypto"
     ]
   },
-  "profileRequires": [
-    "context-sieve"
-  ],
   "env": [
     "PI_KIT_GUARD_MODE",
     "PI_KIT_GUARD_REPEAT",

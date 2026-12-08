@@ -18,13 +18,15 @@ endorsement. [Architecture](ARCHITECTURE.md) describes the package and runtime b
 `npm run -s distribution:inspect` prints a deterministic JSON view of those sources, including
 declared tools and services per profile. It neither installs nor enables anything. Tool counts
 are declarations, not measurements of dynamic tool visibility. `smoke:distribution-contract`
-and `verify` reject profiles missing the base or a declared `profileRequires` companion, and
-profiles in which two extensions declare the same tool name in `registers.tools` (pi keeps the
-first registration of a name and drops the other without a diagnostic). The tool check covers
-shipped profiles only: `--all`, `--only` and overrides that add `memory-local` next to
-`memory-vault` still load two `memory_search` tools.
-`profileRequires` describes curated profile composition; extraction stays self-contained and
-installing an individual extension does not automatically install its companions.
+and `verify` reject a profile that is missing the base, one in which a module requires a bus
+nothing in the profile provides, and one in which two modules provide a bus that takes a single
+provider (`tests/bus-contract-smoke.ts`; `luna deps --check <profile>` prints the same result).
+A tool name declared by two modules fails `verify` for the whole tree, not only per profile,
+unless all but one declare it as a deprecated alias with `aliasOf` (pi keeps the first
+registration of a name and drops the other without a diagnostic).
+A bus requirement describes what a loadout needs; extraction stays self-contained and
+installing an individual extension does not automatically install the modules that provide its
+buses. The installer warns when a narrowed selection leaves a requirement unmet.
 
 The [capability matrix](capability-matrix.md) and [extension catalogue](EXTENSIONS.md) are
 generated with `npm run catalog`; stale generated pages fail verification. Profiles are

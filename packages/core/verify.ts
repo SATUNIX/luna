@@ -14,6 +14,8 @@ import { noticesContent } from "./gen-notices.ts";
 import { checkDocsNav } from "./docs-nav-check.ts";
 import { checkSharedCopies, SHARED_COPIES } from "./gen-shared.ts";
 import { pendingGeneration } from "./generate.ts";
+import { declarationProblems, loadBuses, loadoutProblems, sourceProblems } from "./lib/buses.ts";
+import { loadModules } from "./lib/manifests.ts";
 import { referenceContent } from "./reference.ts";
 import { skillsCatalogueContent } from "./skills-catalogue.ts";
 import { buildDistributionContract, distributionContractProblems } from "./distribution-contract.ts";
@@ -623,6 +625,26 @@ if (fs.existsSync(sourcesPath)) {
     for (const problem of problems) fail(problem);
     for (const { file } of pending) fail(`${path.relative(ROOT, file)} differs from what the manifests generate: it is generated, never hand-edited (run npm run catalog)`);
     if (problems.length === 0 && pending.length === 0) console.log("  OK: the firewall tool table, its mirror and the test scripts match the manifests");
+  }
+
+  // Buses: every declaration names a bus in the table, the code reaches a bus only through the
+  // accessor and only one it declares, and each shipped profile has a provider for what it requires.
+  console.log("\n[verify] buses");
+  {
+    const before = errors;
+    try {
+      const buses = loadBuses();
+      const modules = loadModules();
+      for (const module of modules) for (const problem of [...declarationProblems(module, buses), ...sourceProblems(module, buses)]) fail(problem);
+      for (const file of fs.readdirSync(PROFILES_DIR).filter((f) => f.endsWith(".json")).sort()) {
+        const def = parseJson(fs.readFileSync(path.join(PROFILES_DIR, file), "utf8"));
+        const include: unknown[] = isRecord(def) && Array.isArray(def.include) ? def.include : [];
+        for (const problem of loadoutProblems(modules.filter((module) => include.includes(module.id)), modules, buses)) fail(`profile ${path.basename(file, ".json")}: ${problem}`);
+      }
+      if (errors === before) console.log(`  OK: ${buses.length} buses; every declaration, access and shipped loadout agrees with packages/core/buses.json`);
+    } catch (error) {
+      fail(`bus check cannot run: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   console.log("\n[verify] shared helper copies");

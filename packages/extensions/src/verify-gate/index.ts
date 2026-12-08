@@ -12,6 +12,7 @@ import {
 	todoFilePath,
 	readTodos as readTodoFile,
 } from "./todo-read.ts";
+import { busKey } from "./shared/bus.ts";
 
 // A compiled `pi` binary is its own process.execPath; only a JS runtime (node/bun/deno) needs
 // the cli.js entry prepended. Prepending it unconditionally made a compiled pi read the script
@@ -839,7 +840,7 @@ export const runReviewerProcess: ReviewRunner = async (
 		// delegation-guard supplies the mandatory protections and refuses the launch when it cannot.
 		// The review is required verification (it runs at every effort tier), so it uses the
 		// "mandatory" launch kind, which never draws on the discretionary delegation budget.
-		const guard = (globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.delegation")] as
+		const guard = (globalThis as Record<symbol, unknown>)[busKey("delegation", "consume")] as
 			| { prepareChild(request: Record<string, unknown>): { ok: true; args: string[]; env: Record<string, string | undefined>; slot: { attach(pid: number | undefined): void; settle(outcome: string): void } } | { ok: false; reason: string } }
 			| undefined;
 		if (!guard)
@@ -1217,7 +1218,7 @@ interface StrategyView {
 /** The effort policy's steer for a FAIL, when it moves to `split`. Never throws. */
 function verifyFailSteer(repeatFail: boolean): string | null {
 	try {
-		const decision = ((globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.effort")] as { strategy?: StrategyView } | undefined)?.strategy?.report({ trigger: "verify-fail", repeatFail });
+		const decision = ((globalThis as Record<symbol, unknown>)[busKey("effort", "consume")] as { strategy?: StrategyView } | undefined)?.strategy?.report({ trigger: "verify-fail", repeatFail });
 		return decision?.move === "split" ? decision.steer : null;
 	} catch {
 		return null;

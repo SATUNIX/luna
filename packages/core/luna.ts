@@ -7,17 +7,21 @@
  *                             a misbehaving session is Luna's doing
  *   luna exec <prompt | ->    one headless run, see docs/headless.md
  *   luna schedule ...         scheduled runs (systemd user timers or crontab), see docs/schedule.md
+ *   luna deps [module]        what a module offers other modules and needs from them (its buses)
  *
  * Everything else is pi's own command line, passed through untouched.
  */
 import { spawnSync } from "node:child_process";
 import { applyPendingDisables, BARE_ARGS, runExec } from "./lib/headless.ts";
+import { runDepsCli } from "./lib/deps-cli.ts";
 import { runScheduleCli } from "./lib/schedule-cli.ts";
 
 const argv = process.argv.slice(2);
 if (argv[0] === "exec") {
   applyPendingDisables();
   process.exitCode = await runExec(argv.slice(1));
+} else if (argv[0] === "deps") {
+  process.exitCode = runDepsCli(argv.slice(1));
 } else if (argv[0] === "schedule") {
   if (argv[1] === "run-now") applyPendingDisables();
   process.exitCode = await runScheduleCli(argv.slice(1));

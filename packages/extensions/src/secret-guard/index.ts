@@ -2,6 +2,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import path from "node:path";
 import { appendRefusal, commandDigest, sessionIdOf } from "./shared/refusal-record.ts";
 import fs from "node:fs";
+import { busKey } from "./shared/bus.ts";
 
 // secret-guard is a pattern-based secrets/protected-path backstop, loaded by the balanced and
 // long-horizon profiles; the others record an exemption (packages/core/lib/protection-coverage.ts).
@@ -803,7 +804,7 @@ function detectSecretContent(content: string): string | null {
 // loaded. Extensions are self-contained, so every one carries this same small helper: whichever
 // loads first creates the registry, the others add to it. It is a consistency check, not a
 // boundary against code running in the same process.
-const PROTECTIONS_KEY = Symbol.for("pi-kit.protections");
+const PROTECTIONS_KEY = busKey("protections", "provide");
 
 /** What another protection may already have stored under the key (every copy of this helper stores a Set). */
 interface RegistryLike extends Iterable<unknown> {

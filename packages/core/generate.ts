@@ -17,12 +17,15 @@
  *                         entry no script runs yet
  *   protection lists      packages/core/shared/protections.ts, from every manifest `protection`
  *                         (modules then carry it as a shared copy)
+ *   bus accessor table    the marked block in packages/core/shared/bus.ts, from
+ *                         packages/core/buses.json
  *
  *   node packages/core/generate.ts           write what differs
  *   node packages/core/generate.ts --check   exit 1 when anything differs, change nothing
  */
 import fs from "node:fs";
 import path from "node:path";
+import { loadBuses } from "./lib/buses.ts";
 import { isRecord, parseJson } from "./lib/guard.ts";
 import { loadModules, TOOL_RISKS, type Module } from "./lib/manifests.ts";
 import { FIRST_PARTY_DIR, POLICIES_DIR, PROFILES_DIR, WORKSPACE_ROOT } from "./lib/paths.ts";
@@ -33,19 +36,36 @@ const POLICY_OUT = path.join(FIRST_PARTY_DIR, "tool-firewall", "default-policy.j
 const POLICY_MIRROR = path.join(POLICIES_DIR, "default.json");
 const PACKAGE_JSON = path.join(WORKSPACE_ROOT, "package.json");
 const PROTECTIONS_OUT = path.join(WORKSPACE_ROOT, "packages", "core", "shared", "protections.ts");
+const BUS_ACCESSOR = path.join(WORKSPACE_ROOT, "packages", "core", "shared", "bus.ts");
+const BUS_BLOCK_BEGIN = "// BEGIN GENERATED BUSES\n";
+const BUS_BLOCK_END = "// END GENERATED BUSES\n";
 
 const rel = (file: string): string => path.relative(WORKSPACE_ROOT, file).split(path.sep).join("/");
 
-/** Problems with the tools the manifests declare: an unknown risk, or one name owned twice or already pinned in the base. */
+/**
+ * Problems with the tools the manifests declare: an unknown risk, a name already pinned in the
+ * base, an alias that does not match its target, or one name owned by two modules. pi keeps the
+ * first tool registered under a name and drops the second silently, so a shared name is allowed
+ * only when all but one module declare it as a deprecated alias (`aliasOf`), which that module
+ * registers only if nobody owns the name (docs/adr/0006-memory-interface.md).
+ */
 export function declaredToolProblems(modules: readonly Module[] = loadModules(), baseTools: Readonly<Record<string, unknown>> = policyBase().tools): string[] {
   const problems: string[] = [];
   const owners = new Map<string, string[]>();
   for (const module of modules) {
     for (const tool of module.tools) {
       if (!TOOL_RISKS.some((risk) => risk === tool.risk)) problems.push(`${module.id}: tool "${tool.name}" declares the risk "${tool.risk}"; known risks: ${TOOL_RISKS.join(", ")}`);
-      owners.set(tool.name, [...(owners.get(tool.name) ?? []), module.id]);
+      if (tool.aliasOf === undefined) owners.set(tool.name, [...(owners.get(tool.name) ?? []), module.id]);
+      else {
+        const target = module.tools.find((other) => other.name === tool.aliasOf && other.aliasOf === undefined);
+        if (target === undefined) problems.push(`${module.id}: tool "${tool.name}" is an alias of "${tool.aliasOf}", which the module does not declare`);
+        else if (target.risk !== tool.risk || target.decision !== tool.decision) problems.push(`${module.id}: alias "${tool.name}" must carry the same risk and decision as "${tool.aliasOf}"`);
+      }
       if (Object.hasOwn(baseTools, tool.name)) problems.push(`${module.id}: tool "${tool.name}" is also pinned in ${rel(POLICY_BASE)}; a module's tool is declared in its manifest only`);
     }
+  }
+  for (const [name, ids] of owners) {
+    if (ids.length > 1) problems.push(`tool "${name}" is declared by ${ids.join(" and ")}: pi would keep one and silently drop the other. Rename one, or declare it there as a deprecated alias ("aliasOf")`);
   }
   return problems;
 }
@@ -64,9 +84,8 @@ export function generatedPolicy(modules: readonly Module[] = loadModules()): str
   const tools: Record<string, unknown> = { ...baseTools };
   for (const module of modules) {
     for (const tool of module.tools) {
-      // Two modules may declare one name (interchangeable providers of one slot); the loadout check
-      // refuses loading both. The entries must then agree, which declaredToolProblems cannot see
-      // across modules, so the first is kept and a disagreement is reported by policyConflicts.
+      // A name may appear twice only as an owner plus deprecated aliases (declaredToolProblems);
+      // the entries must agree, and policyConflicts reports it when they do not.
       if (!Object.hasOwn(tools, tool.name)) tools[tool.name] = { decision: tool.decision, risk_class: tool.risk };
     }
   }
@@ -158,6 +177,16 @@ export const BLANK_INCLUDE: readonly string[] = ${JSON.stringify(ordered.filter(
 `;
 }
 
+/** packages/core/shared/bus.ts with its marked table rewritten from packages/core/buses.json. */
+export function generatedBusAccessor(): string {
+  const current = fs.readFileSync(BUS_ACCESSOR, "utf8");
+  const begin = current.indexOf(BUS_BLOCK_BEGIN);
+  const end = current.indexOf(BUS_BLOCK_END);
+  if (begin === -1 || end === -1 || end < begin) throw new Error(`${rel(BUS_ACCESSOR)}: the generated block markers are missing`);
+  const rows = loadBuses().filter((bus) => bus.carrier !== "file").map((bus) => `  ${JSON.stringify(bus.name)}: { key: ${JSON.stringify(bus.key)}, version: ${bus.version} },\n`);
+  return `${current.slice(0, begin)}${BUS_BLOCK_BEGIN}const BUSES = {\n${rows.join("")}} as const;\n${current.slice(end)}`;
+}
+
 export interface Generated { file: string; text: string }
 
 /** Every generated file whose content differs from what is on disk now. */
@@ -171,6 +200,7 @@ export function pendingGeneration(): { pending: Generated[]; problems: string[] 
     { file: POLICY_OUT, text: policy },
     { file: POLICY_MIRROR, text: policy },
     { file: PROTECTIONS_OUT, text: generatedProtections(modules) },
+    { file: BUS_ACCESSOR, text: generatedBusAccessor() },
     ...(scripts.text === null ? [] : [{ file: PACKAGE_JSON, text: scripts.text }]),
   ];
   const current = (file: string): string | null => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null);

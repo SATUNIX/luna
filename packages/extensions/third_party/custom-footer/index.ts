@@ -9,6 +9,7 @@ import { PHRASES, TIPS, pick, renderTodoWidget, toolPhrase } from "./widgets.ts"
 import type { Tip } from "./widgets.ts";
 import { ANIMATIONS, PRIORITY, TRANSIENT, classifyToolError, finished, indicatorFor, renderCat, resolveCatState, transientHoldMs } from "./cat.ts";
 import type { CatState } from "./cat.ts";
+import { busKey } from "./shared/bus.ts";
 
 // Status bar (custom-footer). This is the ONE owner of the footer: no other extension installs one.
 //
@@ -457,7 +458,7 @@ export default function (pi: ExtensionAPI) {
     reloadPricing(ctx);
     if (settings.footer) installFooter(ctx);
     try {
-      const effort = (globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.effort")] as { onChange?(l: () => void): () => void } | undefined;
+      const effort = (globalThis as Record<symbol, unknown>)[busKey("effort", "consume")] as { onChange?(l: () => void): () => void } | undefined;
       unsubscribeEffort = effort?.onChange?.(() => requestRender?.());
     } catch { /* the tier chip just updates on the next refresh */ }
     refresh(ctx);

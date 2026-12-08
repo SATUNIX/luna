@@ -5,6 +5,7 @@ import path from "node:path";
 import { loadConsoleKey, requestDigest, verifyAnswer } from "./console-auth.ts";
 import { cardTimeoutMs, showWhenFree } from "./shared/input-owner.ts";
 import { appendFileSafe, ensureDirSafe, piWorkspaceOf, piWorkspaceOptions, writeFileSafe, type SafeWriteOptions } from "./shared/safe-fs.ts";
+import { busKey } from "./shared/bus.ts";
 
 type ToolMetadata = {
   action_type?: string;
@@ -83,6 +84,7 @@ const KIT_FIRST_PARTY_TOOLS = new Set([
   "task_create", "task_update", "task_complete", "task_list", "task_next", "task_clear",
   "record_verdict", "verdict_status",
   "memory_store", "memory_delete", "memory_search", "memory_stats",
+  "local_memory_store", "local_memory_delete", "local_memory_search", "local_memory_stats",
   "mem0_add", "mem0_search",
   "skill_synthesise", "skill_archive", "skill_score",
   "branch_create", "branch_switch", "branch_discard", "branch_merge", "branch_list",
@@ -879,7 +881,7 @@ function humanConsoleApproval(ctx: ExtensionContext, toolName: string, input: un
 // governance layer too, so it records its name once its hooks are installed. Extensions are
 // self-contained, so each carries this same small helper (see tool-firewall). It is a consistency
 // check for launchers, not a boundary against code running in the same process.
-const PROTECTIONS_KEY = Symbol.for("pi-kit.protections");
+const PROTECTIONS_KEY = busKey("protections", "provide");
 /** What another protection may already have stored under the key (every copy of this helper stores a Set). */
 interface RegistryLike extends Iterable<unknown> {
   add(name: string): unknown;

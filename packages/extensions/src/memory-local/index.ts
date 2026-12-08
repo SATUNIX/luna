@@ -1,5 +1,5 @@
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { Type } from "typebox";
+import type { ExtensionAPI, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import { Type, type TSchema } from "typebox";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -334,10 +334,25 @@ function clearRecallContribution(cwd: string): void {
 export default function (pi: ExtensionAPI) {
   const embedder = createEmbedder();
 
+  /** Aliases that wait for every extension to load before they claim a name; see below. */
+  const aliases: (() => void)[] = [];
+
   pi.on("session_start", async (_event, ctx) => {
     currentSessionId = resolveSessionId(ctx.sessionManager);
     queryEmbeddingCache.clear();
     clearRecallContribution(ctx.cwd);
+    // memory_search is also memory-vault's name. pi keeps the first tool registered under a name
+    // and drops the second without a word, so this alias is registered only once every extension
+    // has loaded and only if nobody owns the name; otherwise the operator is told once.
+    const pending = aliases.splice(0);
+    if (pending.length === 0) return;
+    // A host that cannot list its tools cannot show the name is free, so the alias is not added.
+    if (typeof pi.getAllTools !== "function") return;
+    if (pi.getAllTools().some((tool) => tool.name === "memory_search")) {
+      if (ctx.hasUI) ctx.ui.notify("memory-local: another extension owns memory_search, so the old name is not aliased here; this store's search is local_memory_search.", "warning");
+      return;
+    }
+    for (const register of pending) register();
   });
 
   // AG-08: automatic task-scoped recall — leave commands, skill invocations, and
@@ -357,8 +372,32 @@ export default function (pi: ExtensionAPI) {
     }
   });
 
-  pi.registerTool({
-    name: "memory_store",
+  // The tools are named after this backend. The names they had before (memory_store, memory_search,
+  // memory_delete, memory_stats) stay as deprecated aliases: each runs the same code and says once,
+  // in its result, which name replaces it (docs/adr/0006-memory-interface.md).
+  const warned = new Set<string>();
+  const registerWithAlias = <P extends TSchema>(tool: ToolDefinition<P, undefined>, alias: string, when: "now" | "if-unowned"): void => {
+    pi.registerTool(tool);
+    const registerAlias = (): void => {
+      pi.registerTool<P, undefined>({
+        ...tool,
+        name: alias,
+        description: `Alias of ${tool.name} (deprecated). ${tool.description}`,
+        async execute(...args) {
+          const result = await tool.execute(...args);
+          if (warned.has(alias)) return result;
+          warned.add(alias);
+          return { ...result, content: [...result.content, { type: "text" as const, text: `Note: ${alias} is deprecated; call ${tool.name} instead.` }] };
+        },
+      });
+    };
+    if (when === "now") registerAlias();
+    else aliases.push(registerAlias);
+  };
+
+
+  registerWithAlias({
+    name: "local_memory_store",
     label: "Memory: store",
     description: "Save a note to persistent local memory. Use for facts, decisions, or context that should survive across sessions.",
     parameters: Type.Object({
@@ -383,10 +422,10 @@ export default function (pi: ExtensionAPI) {
         details: undefined,
       };
     },
-  });
+  }, "memory_store", "now");
 
-  pi.registerTool({
-    name: "memory_search",
+  registerWithAlias({
+    name: "local_memory_search",
     label: "Memory: search",
     description: "Search persistent local memory by semantic vector when configured, otherwise by keyword.",
     parameters: Type.Object({
@@ -403,10 +442,10 @@ export default function (pi: ExtensionAPI) {
       }
       return { content: [{ type: "text" as const, text: formatEntries(scored) }], details: undefined };
     },
-  });
+  }, "memory_search", "if-unowned");
 
-  pi.registerTool({
-    name: "memory_delete",
+  registerWithAlias({
+    name: "local_memory_delete",
     label: "Memory: delete",
     description: "Delete a memory entry by ID.",
     parameters: Type.Object({
@@ -424,10 +463,10 @@ export default function (pi: ExtensionAPI) {
       saveAll(remaining, index);
       return { content: [{ type: "text" as const, text: `Deleted ${params.id}` }], details: undefined };
     },
-  });
+  }, "memory_delete", "now");
 
-  pi.registerTool({
-    name: "memory_stats",
+  registerWithAlias({
+    name: "local_memory_stats",
     label: "Memory: stats",
     description: "Return count and date range of stored memories.",
     parameters: Type.Object({}),
@@ -441,5 +480,5 @@ export default function (pi: ExtensionAPI) {
         details: undefined,
       };
     },
-  });
+  }, "memory_stats", "now");
 }

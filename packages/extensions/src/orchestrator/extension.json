@@ -18,7 +18,12 @@
       "orchestrate-implement-review"
     ]
   },
+  "consumes": [
+    "bus:effort@1?hide",
+    "bus:context@1"
+  ],
   "shared": [
+    "bus.ts",
     "safe-fs.ts"
   ],
   "runtime": {
@@ -29,9 +34,6 @@
       "node:crypto"
     ]
   },
-  "profileRequires": [
-    "context-sieve"
-  ],
   "env": [
     "PI_KIT_ORCH_THRESHOLD",
     "PI_KIT_ORCH_DISABLE"

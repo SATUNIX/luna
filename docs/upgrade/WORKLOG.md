@@ -20,7 +20,7 @@ phase table, then "Next step".
 | 1 | Spikes (`SPIKES.md`) and debates (ADRs 0001-0008) | done |
 | 2 | Ownership inversion: single-source manifest, generated artefacts, drift check | done |
 | 3 | Taxonomy collapse and the single protection field | done |
-| 4 | Declared buses, accessor, loadout checks, undeclared-access detector, memory tool names, `luna deps` | pending |
+| 4 | Declared buses, accessor, loadout checks, undeclared-access detector, memory tool names, `luna deps` | done |
 | 5 | Shipped-profile `extends`, `/loadout` | pending |
 | 6 | Pylon: mount, unmount, mounts, promote, staging, red-team suite | pending |
 | 7 | Command naming, orphan decisions, doc merge, dead-code removal | pending |
@@ -80,6 +80,22 @@ Phases 0 to 3 are done.
   profile's resolved output changed (golden test: no accepted difference).
 - Full suite after phase 3: 238 of 241, the three known baseline failures only.
 
+- Phase 4: twelve buses are declared in `packages/core/buses.json`. Twenty-five manifests state
+  `provides` and `consumes`; every key literal in module code went through the generated accessor
+  `packages/core/shared/bus.ts` (`busKey`, `readBus`), and `verify` fails on a literal key, an
+  undeclared use or a dead declaration. `verify`, the installer, the distribution contract and
+  `luna deps --check <profile>` refuse a loadout with a required bus unprovided or a
+  single-provider bus provided twice. The test harness sets `PI_KIT_BUS_CHECK=1`, under which the
+  accessor throws on an undeclared use. `profileRequires` is gone (a required `bus:context@1`).
+  `memory-local`'s tools are `local_memory_*` with warn-once aliases, and a tool name owned by two
+  modules fails `verify` for the whole tree. The migration is
+  `scripts/migrations/2026-12-declared-buses.ts`. `tests/bus-contract-smoke.ts` pins the checks.
+- Accepted golden differences in phase 4: five, all the `local_memory_*` policy entries and the
+  policy digest they change (`tests/fixtures/golden-profiles.accepted.json`).
+- ADR 0003 carries an "Amendments made while implementing" section (accessor shape, the carrier
+  column, the `context` and `remote-mirror` rows, where the loadout check runs).
+- Full suite after phase 4: 239 of 242, the three known baseline failures only.
+
 ## Decisions
 
 | ADR | Decision |
@@ -103,8 +119,10 @@ scores and where the final call differs.
 
 ## Next step
 
-Phase 4 (ADR 0003, ADR 0006): `packages/core/buses.json`; `provides` and `consumes` in manifests;
-the generated accessor `packages/core/shared/bus.ts` replacing each `Symbol.for("pi-kit.*")`
-literal; the loadout check in verify, the profile check and the installer; the undeclared-access
-detector (`PI_KIT_BUS_CHECK=1`, set by the test harness); `profileRequires` folded into a required
-consumer of the `context` bus; `memory-local` tool renames with aliases; `luna deps <id>`.
+Phase 5 (ADR 0008). The order-gate spike is done and failed for all three child profiles: resolving
+them as "balanced minus removals plus additions" flips handler order on `tool_call` and `input`
+(for example `engagement-governance` would run after seven modules it now precedes). So the
+authored form states where each group goes (`place: [{ after, ids }]`), which reproduces today's
+order exactly; record that in ADR 0008 as an amendment. Then: authored sources in
+`packages/kit/profile-sources/`, the flattening step in `packages/core/generate.ts` with the drift
+check, `extends` kept in the flat file, `/loadout` and `luna loadout`, tests, docs.

@@ -11,6 +11,7 @@
  * Self-containment rule: import only pi peer types. No sibling or toolchain-lib imports.
  */
 import type { ExtensionCommandContext, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { busKey } from "./shared/bus.ts";
 
 /** The page a control belongs on. `levels` are the header rows; the rest are pages. */
 export type ControlGroup = "levels" | "work" | "session" | "connect" | "system" | "lab";
@@ -56,7 +57,7 @@ export interface KitControls {
   snapshot(): Record<string, string>;
 }
 
-const CONTROLS_KEY: unique symbol = Symbol.for("pi-kit.controls");
+const CONTROLS_KEY = busKey("controls", "provide");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

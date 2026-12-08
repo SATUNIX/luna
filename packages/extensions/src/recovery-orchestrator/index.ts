@@ -2,6 +2,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 import fs from "node:fs";
 import path from "node:path";
 import { createFileExclusive, writeFileSafe } from "./shared/safe-fs.ts";
+import { busKey } from "./shared/bus.ts";
 
 // recovery-orchestrator: the DEEP root-cause layer that progress-guard escalates into
 // (docs/recovery-orchestration-mode.md, §2). When assistance (nudging) hasn't broken a loop,
@@ -231,7 +232,7 @@ interface StrategyView {
 }
 
 function strategy(): StrategyView | undefined {
-  return ((globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.effort")] as { strategy?: StrategyView } | undefined)?.strategy;
+  return ((globalThis as Record<symbol, unknown>)[busKey("effort", "consume")] as { strategy?: StrategyView } | undefined)?.strategy;
 }
 
 /** The policy's limits, or today's numbers without it. Never throws. */
@@ -473,7 +474,7 @@ export default function (pi: ExtensionAPI) {
     // code path can: a minimal-effort session may not delegate at will, but it can recover. The budget
     // closes with the next user turn (docs/effort.md).
     try {
-      ((globalThis as Record<symbol, unknown>)[Symbol.for("pi-kit.effort")] as { setRecoveryActive?(active: boolean, reason?: string): void } | undefined)?.setRecoveryActive?.(true, `recovery for ${esc.signature}`);
+      ((globalThis as Record<symbol, unknown>)[busKey("effort", "consume")] as { setRecoveryActive?(active: boolean, reason?: string): void } | undefined)?.setRecoveryActive?.(true, `recovery for ${esc.signature}`);
     } catch { /* effort is optional here */ }
     clearEscalation(cwd); // consumed — don't re-enter for the same escalation marker
     if (c.hasUI) c.ui.notify(`recovery-orchestrator: entered recovery for '${esc.signature}' (attempt ${attempt}/${maxAttempts}). See ${reportRel}.`, "warning");

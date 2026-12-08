@@ -11,6 +11,9 @@
     "tools": [],
     "commands": []
   },
+  "consumes": [
+    "bus:context@1"
+  ],
   "shared": [
     "safe-fs.ts"
   ],
@@ -21,9 +24,6 @@
       "node:crypto"
     ]
   },
-  "profileRequires": [
-    "context-sieve"
-  ],
   "env": [
     "PI_KIT_GUIDELINES_PATH"
   ],

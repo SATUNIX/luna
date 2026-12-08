@@ -14,7 +14,12 @@
     "tools": [],
     "commands": []
   },
+  "consumes": [
+    "bus:effort@1?hide",
+    "bus:context@1"
+  ],
   "shared": [
+    "bus.ts",
     "safe-fs.ts"
   ],
   "runtime": {
@@ -24,9 +29,6 @@
       "node:crypto"
     ]
   },
-  "profileRequires": [
-    "context-sieve"
-  ],
   "env": [
     "PI_KIT_RECOVERY_MAX_ATTEMPTS",
     "PI_KIT_RECOVERY_SCOUTS"

@@ -6,22 +6,43 @@
   "tier": "T1",
   "layer": 3,
   "entry": "index.ts",
-  "hooks": ["session_start"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_start"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path", "node:crypto"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path",
+      "node:crypto"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
-  "profileRequires": ["context-sieve"],
+  "profileRequires": [
+    "context-sieve"
+  ],
   "pulls": [],
-  "env": ["PI_KIT_GUIDELINES_PATH"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_GUIDELINES_PATH"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "stable"
 }

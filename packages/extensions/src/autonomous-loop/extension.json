@@ -6,22 +6,54 @@
   "tier": "T3",
   "layer": 4,
   "entry": "index.ts",
-  "hooks": ["session_start", "agent_end", "session_shutdown"],
-  "registers": { "tools": ["loop_complete"], "commands": ["loop"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_start",
+    "agent_end",
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "loop_complete",
+        "risk": "task_state"
+      }
+    ],
+    "commands": [
+      "loop"
+    ]
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path", "node:crypto"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path",
+      "node:crypto"
+    ],
     "npm": [],
-    "piPeers": ["typebox"],
+    "piPeers": [
+      "typebox"
+    ],
     "services": [],
     "models": []
   },
-  "profileRequires": ["context-sieve"],
+  "profileRequires": [
+    "context-sieve"
+  ],
   "pulls": [],
-  "env": ["PI_KIT_LOOP_MAX"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_LOOP_MAX"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

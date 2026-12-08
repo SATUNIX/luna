@@ -14,7 +14,9 @@
     "tools": [],
     "commands": []
   },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "tests": [
+    "tests/notify-smoke.ts"
+  ],
   "enabledByDefault": true,
   "platforms": [
     "windows",

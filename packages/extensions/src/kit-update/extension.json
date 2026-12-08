@@ -13,7 +13,16 @@
       "update"
     ]
   },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "shared": [
+    "node-runtime.ts",
+    "profile-names.ts"
+  ],
+  "tests": [
+    "tests/kit-update-channel-smoke.ts",
+    "tests/kit-update-local-smoke.ts",
+    "tests/kit-update-smoke.ts",
+    "tests/update-notice-smoke.ts"
+  ],
   "enabledByDefault": true,
   "platforms": [
     "windows",

@@ -6,21 +6,78 @@
   "tier": "T1",
   "layer": 3,
   "entry": "index.ts",
-  "hooks": ["session_start", "session_compact", "before_agent_start", "context", "agent_end", "session_shutdown"],
-  "registers": { "tools": ["memory_save", "memory_search", "memory_forget"], "commands": ["remember", "memory"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_start",
+    "session_compact",
+    "before_agent_start",
+    "context",
+    "agent_end",
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "memory_save",
+        "risk": "memory_write"
+      },
+      {
+        "name": "memory_search",
+        "risk": "read_only"
+      },
+      {
+        "name": "memory_forget",
+        "risk": "memory_write"
+      }
+    ],
+    "commands": [
+      "remember",
+      "memory"
+    ]
+  },
+  "shared": [
+    "carried-notes.ts",
+    "redact.ts"
+  ],
+  "tests": [
+    "tests/memory-recall-smoke.ts",
+    "tests/memory-vault-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:crypto", "node:fs", "node:os", "node:path"],
+    "nodeBuiltins": [
+      "node:crypto",
+      "node:fs",
+      "node:os",
+      "node:path"
+    ],
     "npm": [],
-    "piPeers": ["typebox", "@earendil-works/pi-ai"],
+    "piPeers": [
+      "typebox",
+      "@earendil-works/pi-ai"
+    ],
     "services": [],
-    "models": ["the session model, or PI_KIT_RECAP_MODEL (provider/id), for recaps"]
+    "models": [
+      "the session model, or PI_KIT_RECAP_MODEL (provider/id), for recaps"
+    ]
   },
   "pulls": [],
-  "env": ["PI_KIT_VAULT", "PI_KIT_RECAPS", "PI_KIT_RECAP_MODEL", "PI_KIT_MEMORY_AUTOPROMOTE", "PI_KIT_MEMORY_RECALL_LIMIT", "PI_KIT_MEMORY_MIN_SCORE", "PI_KIT_MEMORY_DIR"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_VAULT",
+    "PI_KIT_RECAPS",
+    "PI_KIT_RECAP_MODEL",
+    "PI_KIT_MEMORY_AUTOPROMOTE",
+    "PI_KIT_MEMORY_RECALL_LIMIT",
+    "PI_KIT_MEMORY_MIN_SCORE",
+    "PI_KIT_MEMORY_DIR"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

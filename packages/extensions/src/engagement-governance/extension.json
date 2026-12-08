@@ -6,21 +6,48 @@
   "tier": "T0",
   "layer": 2,
   "entry": "index.ts",
-  "hooks": ["tool_call", "session_start"],
-  "registers": { "tools": [], "commands": ["engagement:status", "engagement:actions", "engagement:reload-policy"] },
-  "profiles": ["engagement"],
+  "hooks": [
+    "tool_call",
+    "session_start"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "engagement:status",
+      "engagement:actions",
+      "engagement:reload-policy"
+    ]
+  },
+  "shared": [
+    "input-owner.ts",
+    "safe-fs.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:crypto", "node:fs", "node:os", "node:path"],
+    "nodeBuiltins": [
+      "node:crypto",
+      "node:fs",
+      "node:os",
+      "node:path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_HUMAN_CONSOLE_DIR", "PI_KIT_HUMAN_CONSOLE_TIMEOUT_MS"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_HUMAN_CONSOLE_DIR",
+    "PI_KIT_HUMAN_CONSOLE_TIMEOUT_MS"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta",
   "childGovernance": true

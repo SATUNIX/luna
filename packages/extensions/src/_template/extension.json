@@ -4,11 +4,19 @@
   "summary": "Copy-me starter extension. Rename the folder and update all fields.",
   "category": "workflow",
   "entry": "index.ts",
-  "hooks": ["tool_call"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": [],
+  "hooks": [
+    "tool_call"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
     "nodeBuiltins": [],
     "npm": [],
@@ -18,7 +26,9 @@
   },
   "pulls": [],
   "env": [],
-  "provenance": { "origin": "custom" },
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "experimental"
 }

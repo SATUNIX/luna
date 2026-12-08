@@ -346,7 +346,7 @@
     "install:web": "node packages/web-ui/install.ts",
     "docs:serve": "python -m mkdocs serve",
     "docs:build": "python -m mkdocs build",
-    "catalog": "node packages/core/sync-manifest-profiles.ts && node packages/core/registry.ts --write-docs && node packages/core/skills-catalogue.ts && node packages/core/capability-matrix.ts && node packages/core/reference.ts",
+    "catalog": "node packages/core/generate.ts && node packages/core/gen-shared.ts && node packages/core/registry.ts --write-docs && node packages/core/skills-catalogue.ts && node packages/core/capability-matrix.ts && node packages/core/reference.ts",
     "docs:check": "node packages/core/docs-nav-check.ts",
     "docs:mermaid": "node packages/core/check-mermaid.ts",
     "art": "node packages/core/readme-art.ts",

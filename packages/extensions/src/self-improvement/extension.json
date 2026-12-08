@@ -7,20 +7,42 @@
   "layer": 6,
   "entry": "index.ts",
   "hooks": [],
-  "registers": { "tools": [], "commands": ["improve"] },
-  "profiles": ["self-improving"],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "improve"
+    ]
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/self-improvement-smoke.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:crypto", "node:fs", "node:path"],
+    "nodeBuiltins": [
+      "node:crypto",
+      "node:fs",
+      "node:path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
-  "pulls": ["trace-ledger"],
+  "pulls": [
+    "trace-ledger"
+  ],
   "env": [],
-  "provenance": { "origin": "custom" },
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

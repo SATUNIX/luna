@@ -14,9 +14,12 @@
  * Besides the table, a changed file that a check script directly runs (a test file) plans that
  * check too, so a diff cannot break a check and not name it: `scriptTargets` (lib/wiring.ts) maps
  * each file to the scripts that run it. Only names in the check namespace are added, so the table
- * stays the data spine. A byte-copy pair is still a table row: the copying is an assertion, not a
+ * stays the data spine. A changed file inside a module plans the checks that run the tests its
+ * manifest names (`tests` in `extension.json`), so a module's own checks are declared in the module
+ * and not as a row here. A byte-copy pair is still a table row: the copying is an assertion, not a
  * script run, so no script names the two source files.
  */
+import { loadModules } from "./manifests.ts";
 import { scriptTargets } from "./wiring.ts";
 
 /** Name prefixes that make a package.json script a check (`smoke:`, `test:`). */
@@ -87,6 +90,12 @@ export const CHANGED_PATH_CHECKS: readonly CheckRule[] = [
   { glob: ".github/dependabot.yml", checks: ["smoke:scan-coverage"] },
 ];
 
+/** What the changed-path plan needs of a module: its directory and the tests its manifest names. */
+export interface ModuleTests {
+  readonly rel: string;
+  readonly tests: readonly string[];
+}
+
 /** Checks every change must run, whatever paths it touches. */
 export const ALWAYS_CHECKS: readonly string[] = ["verify", "test:typecheck", "test:lint"];
 
@@ -145,13 +154,17 @@ const normalisePath = (p: string): string => p.replace(/\\/g, "/").replace(/^\.\
  * directly (`scriptTargets`) contributes that check too, so a changed test file plans the check
  * that runs it. Only names in the check namespace are added; the table remains the spine.
  */
-export function checksForChangedPaths(paths: readonly string[], scripts?: Readonly<Record<string, unknown>>): string[] {
+export function checksForChangedPaths(paths: readonly string[], scripts?: Readonly<Record<string, unknown>>, modules: readonly ModuleTests[] | undefined = scripts === undefined ? undefined : loadModules()): string[] {
   const out = new Set<string>(ALWAYS_CHECKS);
   const targets = scripts === undefined ? null : scriptTargets(scripts);
+  const addRunnersOf = (file: string): void => {
+    if (targets !== null) for (const name of targets.get(file) ?? []) if (isCheckName(name)) out.add(name);
+  };
   for (const raw of paths) {
     const p = normalisePath(raw);
     for (const rule of CHANGED_PATH_CHECKS) if (globMatches(rule.glob, p)) for (const name of rule.checks) out.add(name);
-    if (targets !== null) for (const name of targets.get(p) ?? []) if (isCheckName(name)) out.add(name);
+    addRunnersOf(p);
+    for (const module of modules ?? []) if (p.startsWith(`${module.rel}/`)) for (const test of module.tests) addRunnersOf(test);
   }
   return [...out].sort();
 }

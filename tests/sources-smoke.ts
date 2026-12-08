@@ -45,7 +45,7 @@ const tests = {
     const dir = scratch("pi-kit-sources-good-");
     try {
       const file = path.join(dir, "sources.json");
-      const value = { external: [{ name: "x", mode: "reference", source: "npm:x", provides: ["x"], profiles: ["lite"] }] };
+      const value = { external: [{ name: "x", mode: "reference", source: "npm:x", provides: ["x"] }] };
       fs.writeFileSync(file, JSON.stringify(value));
       assert.deepEqual(readSources(file), value);
     } finally {

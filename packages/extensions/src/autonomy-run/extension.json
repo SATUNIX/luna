@@ -6,21 +6,56 @@
   "tier": "T3",
   "layer": 4,
   "entry": "index.ts",
-  "hooks": ["session_start", "session_shutdown"],
-  "registers": { "tools": [], "commands": ["autonomy"] },
-  "profiles": ["long-horizon"],
+  "hooks": [
+    "session_start",
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "autonomy"
+    ]
+  },
+  "shared": [
+    "node-runtime.ts",
+    "visible-text.ts"
+  ],
+  "tests": [
+    "tests/autonomy-command-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["linux", "darwin"],
+  "platforms": [
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["child_process", "fs", "os", "path", "url"],
+    "nodeBuiltins": [
+      "child_process",
+      "fs",
+      "os",
+      "path",
+      "url"
+    ],
     "npm": [],
-    "piPeers": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-tui"],
-    "services": ["a container engine (Podman or Docker) for the runs themselves"],
+    "piPeers": [
+      "@earendil-works/pi-coding-agent",
+      "@earendil-works/pi-tui"
+    ],
+    "services": [
+      "a container engine (Podman or Docker) for the runs themselves"
+    ],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_NODE", "PI_AUTONOMY_CLI", "PI_AUTONOMY_HOME", "PI_AUTONOMY_GATE_SLOTS"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_NODE",
+    "PI_AUTONOMY_CLI",
+    "PI_AUTONOMY_HOME",
+    "PI_AUTONOMY_GATE_SLOTS"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

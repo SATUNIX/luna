@@ -6,21 +6,70 @@
   "tier": "T3",
   "layer": 1,
   "entry": "index.ts",
-  "hooks": ["session_start"],
-  "registers": { "tools": ["branch_create", "branch_list", "branch_switch", "branch_discard", "branch_merge"], "commands": [] },
-  "profiles": ["long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_start"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "branch_create",
+        "risk": "branch_write"
+      },
+      {
+        "name": "branch_list",
+        "risk": "read_only"
+      },
+      {
+        "name": "branch_switch",
+        "risk": "branch_write"
+      },
+      {
+        "name": "branch_discard",
+        "risk": "branch_write",
+        "decision": "ask"
+      },
+      {
+        "name": "branch_merge",
+        "risk": "branch_write"
+      }
+    ],
+    "commands": []
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/branch-lab-smoke.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:child_process", "node:crypto", "node:fs", "node:os", "node:path"],
+    "nodeBuiltins": [
+      "node:child_process",
+      "node:crypto",
+      "node:fs",
+      "node:os",
+      "node:path"
+    ],
     "npm": [],
-    "piPeers": ["typebox"],
+    "piPeers": [
+      "typebox"
+    ],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_BRANCH_LEASES_FILE", "PI_KIT_MAX_BRANCHES"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_BRANCH_LEASES_FILE",
+    "PI_KIT_MAX_BRANCHES"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

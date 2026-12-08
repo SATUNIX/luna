@@ -6,21 +6,53 @@
   "tier": "T1",
   "layer": 3,
   "entry": "index.ts",
-  "hooks": ["session_start", "session_compact", "tool_call", "before_agent_start", "context", "agent_end"],
-  "registers": { "tools": ["skill_search"], "commands": ["skills"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_start",
+    "session_compact",
+    "tool_call",
+    "before_agent_start",
+    "context",
+    "agent_end"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "skill_search",
+        "risk": "read_only"
+      }
+    ],
+    "commands": [
+      "skills"
+    ]
+  },
+  "shared": [
+    "carried-notes.ts",
+    "safe-regex.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path", "node:vm"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path",
+      "node:vm"
+    ],
     "npm": [],
-    "piPeers": ["typebox"],
+    "piPeers": [
+      "typebox"
+    ],
     "services": [],
     "models": []
   },
   "pulls": [],
   "env": [],
-  "provenance": { "origin": "custom" },
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

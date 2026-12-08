@@ -31,7 +31,13 @@
       "tips"
     ]
   },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "shared": [
+    "profile-names.ts",
+    "visible-text.ts"
+  ],
+  "tests": [
+    "tests/status-bar-smoke.ts"
+  ],
   "enabledByDefault": true,
   "platforms": [
     "windows",
@@ -39,7 +45,12 @@
     "darwin"
   ],
   "runtime": {
-    "nodeBuiltins": ["child_process", "fs", "os", "path"],
+    "nodeBuiltins": [
+      "child_process",
+      "fs",
+      "os",
+      "path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],

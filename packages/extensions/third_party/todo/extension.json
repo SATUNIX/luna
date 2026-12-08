@@ -7,20 +7,49 @@
   "layer": 3,
   "entry": "index.ts",
   "hooks": [],
-  "registers": { "tools": ["todo"], "commands": ["todos"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "registers": {
+    "tools": [
+      {
+        "name": "todo",
+        "risk": "task_state"
+      }
+    ],
+    "commands": [
+      "todos"
+    ]
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/todo-session-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path", "node:crypto"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path",
+      "node:crypto"
+    ],
     "npm": [],
-    "piPeers": ["typebox"],
+    "piPeers": [
+      "typebox"
+    ],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_TODO_FILE"],
-  "provenance": { "origin": "vendored" },
+  "env": [
+    "PI_KIT_TODO_FILE"
+  ],
+  "provenance": {
+    "origin": "vendored"
+  },
   "homeRepo": null,
   "status": "stable"
 }

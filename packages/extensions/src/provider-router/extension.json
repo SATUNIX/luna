@@ -6,21 +6,37 @@
   "tier": "T3",
   "layer": 4,
   "entry": "index.ts",
-  "hooks": ["before_agent_start", "session_start"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": ["long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "before_agent_start",
+    "session_start"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_ROUTING_POLICY"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_ROUTING_POLICY"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

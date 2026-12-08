@@ -6,15 +6,54 @@
   "tier": "T1",
   "layer": 2,
   "entry": "index.ts",
-  "hooks": ["session_start", "session_shutdown"],
-  "registers": { "tools": ["ask_human"], "commands": [] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_start",
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "ask_human",
+        "risk": "human_interaction"
+      }
+    ],
+    "commands": []
+  },
+  "shared": [
+    "input-owner.ts",
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/human-console-auth-smoke.ts",
+    "tests/human-console-broker-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
-  "runtime": { "nodeBuiltins": ["node:crypto", "node:fs", "node:os", "node:path"], "npm": ["typebox"], "piPeers": [], "services": [], "models": [] },
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
+  "runtime": {
+    "nodeBuiltins": [
+      "node:crypto",
+      "node:fs",
+      "node:os",
+      "node:path"
+    ],
+    "npm": [
+      "typebox"
+    ],
+    "piPeers": [],
+    "services": [],
+    "models": []
+  },
   "pulls": [],
-  "env": ["PI_KIT_HUMAN_CONSOLE_DIR"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_HUMAN_CONSOLE_DIR"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

@@ -6,21 +6,47 @@
   "tier": "T1",
   "layer": 3,
   "entry": "index.ts",
-  "hooks": ["turn_end", "agent_settled"],
-  "registers": { "tools": [], "commands": ["trigger-compact", "compact-threshold"] },
-  "profiles": ["long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "turn_end",
+    "agent_settled"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "trigger-compact",
+      "compact-threshold"
+    ]
+  },
+  "tests": [
+    "tests/trigger-compact-threshold-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["fs", "os", "path"],
+    "nodeBuiltins": [
+      "fs",
+      "os",
+      "path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_COMPACT_THRESHOLD_TOKENS", "PI_KIT_COMPACT_COOLDOWN_MS", "PI_KIT_INTERNAL_CHILD", "PI_CODING_AGENT_DIR"],
-  "provenance": { "origin": "vendored" },
+  "env": [
+    "PI_KIT_COMPACT_THRESHOLD_TOKENS",
+    "PI_KIT_COMPACT_COOLDOWN_MS",
+    "PI_KIT_INTERNAL_CHILD",
+    "PI_CODING_AGENT_DIR"
+  ],
+  "provenance": {
+    "origin": "vendored"
+  },
   "homeRepo": null,
   "status": "stable"
 }

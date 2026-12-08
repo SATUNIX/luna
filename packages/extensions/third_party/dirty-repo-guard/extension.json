@@ -6,11 +6,20 @@
   "tier": "T0",
   "layer": 1,
   "entry": "index.ts",
-  "hooks": ["session_before_switch", "session_before_fork"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": ["self-improving"],
+  "hooks": [
+    "session_before_switch",
+    "session_before_fork"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
     "nodeBuiltins": [],
     "npm": [],
@@ -20,7 +29,9 @@
   },
   "pulls": [],
   "env": [],
-  "provenance": { "origin": "vendored" },
+  "provenance": {
+    "origin": "vendored"
+  },
   "homeRepo": null,
   "status": "stable"
 }

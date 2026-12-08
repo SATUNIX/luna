@@ -13,6 +13,7 @@ import { extensionsCatalogueDrift, type ExtensionManifest } from "./registry.ts"
 import { noticesContent } from "./gen-notices.ts";
 import { checkDocsNav } from "./docs-nav-check.ts";
 import { checkSharedCopies, SHARED_COPIES } from "./gen-shared.ts";
+import { pendingGeneration } from "./generate.ts";
 import { referenceContent } from "./reference.ts";
 import { skillsCatalogueContent } from "./skills-catalogue.ts";
 import { buildDistributionContract, distributionContractProblems } from "./distribution-contract.ts";
@@ -440,37 +441,15 @@ if (fs.existsSync(sourcesPath)) {
       fail(`profile include "${name}" (in ${[...inProfiles].join(", ")}) has no extension.json and no sources.json entry`);
     }
   }
-  // Bidirectional: declared profiles must exactly equal actual membership.
+  // Membership is read from the profile files only; a manifest does not restate it.
   for (const [name, { meta }] of manifests) {
-    const declared = [...new Set(strings(meta.profiles))].sort();
     const actual = [...(membership.get(name) ?? new Set<string>())].sort();
-    if (declared.join(",") !== actual.join(",")) {
-      fail(
-        `profile metadata drift for "${name}": extension.json profiles [${declared.join(", ")}] != profiles/*.json membership [${actual.join(", ")}] (run 'npm run catalog': it derives the array from the profile files)`,
-      );
-    }
     // A real (stable/beta) extension must ship in at least one profile.
     if ((meta.status === "stable" || meta.status === "beta") && actual.length === 0) {
       fail(`orphaned extension "${name}": status ${meta.status} but shipped in no profile`);
     }
   }
   if (errors === 0) console.log(`  OK: ${manifests.size} manifests consistent with profiles/*.json`);
-
-  // 8a2. External source profile metadata must exactly match actual membership.
-  console.log("\n[verify] external source/profile cross-check");
-  const externalProfileErrors = errors;
-  for (const entry of sources?.external ?? []) {
-    const declared = [...new Set(entry.profiles ?? [])].sort();
-    for (const name of entry.provides ?? [entry.name]) {
-      const actual = [...(membership.get(name) ?? new Set<string>())].sort();
-      if (declared.join(",") !== actual.join(",")) {
-        fail(
-          `external source profile drift for "${name}" (source "${entry.name}"): sources.json profiles [${declared.join(", ")}] != profiles/*.json membership [${actual.join(", ")}]`,
-        );
-      }
-    }
-  }
-  if (errors === externalProfileErrors) console.log("  OK: external source profiles consistent with profiles/*.json");
 
   // 8b. Stub/TODO quarantine: nothing shipped in a non-experimental profile or the
   //     may be a stub/experimental or emit "(stub)"/": TODO" strings.
@@ -631,6 +610,20 @@ if (fs.existsSync(sourcesPath)) {
 
   // 8d''. Shared security helpers: every generated copy of packages/core/shared/* (safe-fs, redact,
   //       safe-regex, kit-source, inline-guard) is byte-identical to its source plus the fixed header (packages/core/gen-shared.ts).
+  console.log("\n[verify] generated from manifests");
+  {
+    let generation: ReturnType<typeof pendingGeneration>;
+    try {
+      generation = pendingGeneration();
+    } catch (error) {
+      generation = { pending: [], problems: [`cannot work out what the manifests generate: ${error instanceof Error ? error.message : String(error)}`] };
+    }
+    const { pending, problems } = generation;
+    for (const problem of problems) fail(problem);
+    for (const { file } of pending) fail(`${path.relative(ROOT, file)} differs from what the manifests generate: it is generated, never hand-edited (run npm run catalog)`);
+    if (problems.length === 0 && pending.length === 0) console.log("  OK: the firewall tool table, its mirror and the test scripts match the manifests");
+  }
+
   console.log("\n[verify] shared helper copies");
   {
     const problems = checkSharedCopies(ROOT);

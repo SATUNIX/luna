@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { loadExtension, loadModule, fakePi, tmpWorkspace, rmWorkspace } from "../packages/core/eval/harness.ts";
+import { isRecord } from "../packages/core/lib/guard.ts";
 
 async function testReportIncludesRealTraceData() {
   const ws = tmpWorkspace("pi-kit-recovery-ground-");
@@ -194,7 +195,7 @@ async function testSteerNamesOnlyModelCallableActions() {
         if (!fs.existsSync(file)) continue;
         const manifest: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
         const tools = typeof manifest === "object" && manifest !== null && "registers" in manifest && typeof manifest.registers === "object" && manifest.registers !== null && "tools" in manifest.registers ? manifest.registers.tools : [];
-        if (Array.isArray(tools)) for (const t of tools) if (typeof t === "string") registered.add(t);
+        if (Array.isArray(tools)) for (const t of tools as unknown[]) if (isRecord(t) && typeof t.name === "string") registered.add(t.name);
       }
     }
     const named = [...steer.matchAll(/the `([a-z_]+)`\s+tool/g)].map((m) => m[1]);

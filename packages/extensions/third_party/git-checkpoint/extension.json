@@ -6,21 +6,46 @@
   "tier": "T0",
   "layer": 1,
   "entry": "index.ts",
-  "hooks": ["session_start", "tool_result", "turn_start", "session_before_fork"],
-  "registers": { "tools": [], "commands": ["checkpoints", "undo"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_start",
+    "tool_result",
+    "turn_start",
+    "session_before_fork"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "checkpoints",
+      "undo"
+    ]
+  },
+  "tests": [
+    "tests/git-checkpoint-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:child_process", "node:fs", "node:path"],
+    "nodeBuiltins": [
+      "node:child_process",
+      "node:fs",
+      "node:path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_CHECKPOINT_MAX"],
-  "provenance": { "origin": "vendored" },
+  "env": [
+    "PI_KIT_CHECKPOINT_MAX"
+  ],
+  "provenance": {
+    "origin": "vendored"
+  },
   "homeRepo": null,
   "status": "stable"
 }

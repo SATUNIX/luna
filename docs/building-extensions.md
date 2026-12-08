@@ -27,11 +27,10 @@ Keep the extension self-contained. Runtime code may import Node built-ins and de
 
 ## Add to a Profile
 
-The template declares `"profiles": []`, so a new extension ships in no profile. To include it in
-a profile (for example `lite`), add its stable extension name to the profile's `include` list in
-`packages/kit/profiles/<profile>.json`, then run `npm run catalog`: it derives the `profiles` field
-of every `extension.json` from the profile files, so that one edit is the whole change (and
-`npm run verify` fails if the two ever differ). Then check:
+A new extension ships in no profile. To include it in a profile (for example `lite`), add its
+stable extension name to the profile's `include` list in `packages/kit/profiles/<profile>.json`.
+That one line is the whole change: the manifest does not restate its profiles, and the catalogue
+reads membership from the profile files (`tests/profile-protections-smoke.ts`). Then check:
 
 ```sh
 npm run profile:check -- --profile lite

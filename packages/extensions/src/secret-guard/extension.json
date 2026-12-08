@@ -6,21 +6,47 @@
   "tier": "T0",
   "layer": 1,
   "entry": "index.ts",
-  "hooks": ["tool_call"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": ["balanced", "long-horizon"],
+  "hooks": [
+    "tool_call"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
+  "shared": [
+    "refusal-record.ts",
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/secret-guard-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:crypto", "node:fs", "node:path"],
+    "nodeBuiltins": [
+      "node:crypto",
+      "node:fs",
+      "node:path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_FIREWALL_POLICY", "PI_KIT_FIREWALL_AUDIT_LOG", "PI_KIT_FIREWALL_APPROVALS", "PI_KIT_UNATTENDED_CONTRACT"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_FIREWALL_POLICY",
+    "PI_KIT_FIREWALL_AUDIT_LOG",
+    "PI_KIT_FIREWALL_APPROVALS",
+    "PI_KIT_UNATTENDED_CONTRACT"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta",
   "childGovernance": true

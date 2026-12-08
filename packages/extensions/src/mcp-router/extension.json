@@ -6,11 +6,20 @@
   "tier": "T3",
   "layer": 2,
   "entry": "index.ts",
-  "hooks": ["tool_call", "session_start"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": [],
+  "hooks": [
+    "tool_call",
+    "session_start"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
     "nodeBuiltins": [],
     "npm": [],
@@ -20,7 +29,9 @@
   },
   "pulls": [],
   "env": [],
-  "provenance": { "origin": "custom" },
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "stub"
 }

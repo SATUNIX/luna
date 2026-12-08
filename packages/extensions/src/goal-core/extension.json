@@ -6,22 +6,54 @@
   "tier": "T3",
   "layer": 4,
   "entry": "index.ts",
-  "hooks": ["session_start", "message_end", "turn_end", "tool_call", "agent_start", "agent_end", "session_shutdown"],
-  "registers": { "tools": [], "commands": ["goal"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_start",
+    "message_end",
+    "turn_end",
+    "tool_call",
+    "agent_start",
+    "agent_end",
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "goal"
+    ]
+  },
+  "shared": [
+    "ceiling.ts",
+    "safe-fs.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path", "node:crypto"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path",
+      "node:crypto"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
-  "profileRequires": ["context-sieve"],
+  "profileRequires": [
+    "context-sieve"
+  ],
   "pulls": [],
-  "env": ["PI_KIT_CEILING_TURNS", "PI_KIT_CEILING_USD", "PI_KIT_CEILING_SECONDS"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_CEILING_TURNS",
+    "PI_KIT_CEILING_USD",
+    "PI_KIT_CEILING_SECONDS"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

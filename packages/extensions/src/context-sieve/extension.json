@@ -6,21 +6,45 @@
   "tier": "T3",
   "layer": 3,
   "entry": "index.ts",
-  "hooks": ["session_compact", "session_start", "before_agent_start", "session_before_compact"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_compact",
+    "session_start",
+    "before_agent_start",
+    "session_before_compact"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:os", "node:path", "node:crypto"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:os",
+      "node:path",
+      "node:crypto"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_CTX_BUDGET_TOKENS", "PI_KIT_CTX_MESSAGE_BUDGET_TOKENS"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_CTX_BUDGET_TOKENS",
+    "PI_KIT_CTX_MESSAGE_BUDGET_TOKENS"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

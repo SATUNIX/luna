@@ -6,21 +6,45 @@
   "tier": "T0",
   "layer": 1,
   "entry": "index.ts",
-  "hooks": ["message_end", "session_compact_failed", "session_start", "input", "before_provider_request", "tool_result"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "message_end",
+    "session_compact_failed",
+    "session_start",
+    "input",
+    "before_provider_request",
+    "tool_result"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
+  "tests": [
+    "tests/finish-reason-retry-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:os", "node:path"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:os",
+      "node:path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_CODING_AGENT_DIR"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_CODING_AGENT_DIR"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

@@ -6,21 +6,59 @@
   "tier": "T0",
   "layer": 3,
   "entry": "index.ts",
-  "hooks": ["session_start", "agent_start", "agent_end", "message_end", "session_shutdown"],
-  "registers": { "tools": [], "commands": ["herdr"] },
-  "profiles": ["lite", "balanced", "long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_start",
+    "agent_start",
+    "agent_end",
+    "message_end",
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "herdr"
+    ]
+  },
+  "shared": [
+    "agent-state.ts",
+    "redact.ts",
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/herdr-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["linux", "darwin"],
+  "platforms": [
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:net", "node:fs", "node:os", "node:path", "node:crypto", "node:child_process"],
+    "nodeBuiltins": [
+      "node:net",
+      "node:fs",
+      "node:os",
+      "node:path",
+      "node:crypto",
+      "node:child_process"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["LUNA_AGENT_STATE_DIR", "XDG_STATE_HOME", "PI_KIT_HERDR", "PI_KIT_HERDR_NOTIFY_MIN_SECONDS", "HERDR_ENV", "HERDR_PANE_ID", "HERDR_SOCKET_PATH"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "LUNA_AGENT_STATE_DIR",
+    "XDG_STATE_HOME",
+    "PI_KIT_HERDR",
+    "PI_KIT_HERDR_NOTIFY_MIN_SECONDS",
+    "HERDR_ENV",
+    "HERDR_PANE_ID",
+    "HERDR_SOCKET_PATH"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

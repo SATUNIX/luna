@@ -3,23 +3,54 @@
   "$id": "extension.schema.json",
   "title": "Extension metadata",
   "type": "object",
-  "required": ["name", "summary", "category", "entry", "hooks", "profiles", "platforms", "runtime", "status"],
+  "required": [
+    "name",
+    "summary",
+    "category",
+    "entry",
+    "hooks",
+    "platforms",
+    "runtime",
+    "status"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "name": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Stable identity — never changes across avenues"
+      "description": "Stable identity \u2014 never changes across avenues"
     },
-    "summary": { "type": "string", "minLength": 10 },
+    "summary": {
+      "type": "string",
+      "minLength": 10
+    },
     "category": {
       "type": "string",
-      "enum": ["safety", "workflow", "planning", "memory", "execution", "ui"]
+      "enum": [
+        "safety",
+        "workflow",
+        "planning",
+        "memory",
+        "execution",
+        "ui"
+      ]
     },
     "tier": {
       "type": "string",
-      "enum": ["T0", "T1", "T2", "T3", "T4", "T1-T4", "T2-T4", "T2-T3", "T1-T3"],
+      "enum": [
+        "T0",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T1-T4",
+        "T2-T4",
+        "T2-T3",
+        "T1-T3"
+      ],
       "description": "Capability tier (docs/concepts.md, Tiers)"
     },
     "layer": {
@@ -28,96 +59,262 @@
       "maximum": 6,
       "description": "Architecture layer (docs/concepts.md, Layers): 1=substrate, 2=tool-surface, 3=context+memory, 4=orchestration, 5=verification, 6=observability"
     },
-    "entry": { "type": "string", "pattern": "\\.ts$" },
+    "entry": {
+      "type": "string",
+      "pattern": "\\.ts$"
+    },
     "hooks": {
       "type": "array",
       "items": {
         "type": "string",
         "enum": [
-          "tool_call", "tool_result",
-          "project_trust", "resources_discover",
-          "session_start", "session_info_changed", "session_shutdown",
-          "session_before_switch", "session_before_fork", "session_before_compact",
-          "session_compact", "session_compact_failed", "session_before_tree", "session_tree",
-          "before_agent_start", "agent_start", "agent_end", "agent_settled",
-          "before_provider_request", "before_provider_headers", "after_provider_response",
-          "ui_prompt_start", "ui_prompt_end",
-          "turn_start", "turn_end",
-          "message_start", "message_update", "message_end",
-          "tool_execution_start", "tool_execution_update", "tool_execution_end",
-          "context", "user_bash", "input",
-          "model_select", "thinking_level_select"
+          "tool_call",
+          "tool_result",
+          "project_trust",
+          "resources_discover",
+          "session_start",
+          "session_info_changed",
+          "session_shutdown",
+          "session_before_switch",
+          "session_before_fork",
+          "session_before_compact",
+          "session_compact",
+          "session_compact_failed",
+          "session_before_tree",
+          "session_tree",
+          "before_agent_start",
+          "agent_start",
+          "agent_end",
+          "agent_settled",
+          "before_provider_request",
+          "before_provider_headers",
+          "after_provider_response",
+          "ui_prompt_start",
+          "ui_prompt_end",
+          "turn_start",
+          "turn_end",
+          "message_start",
+          "message_update",
+          "message_end",
+          "tool_execution_start",
+          "tool_execution_update",
+          "tool_execution_end",
+          "context",
+          "user_bash",
+          "input",
+          "model_select",
+          "thinking_level_select"
         ]
       },
       "minItems": 0
     },
     "registers": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "tools": { "type": "array", "items": { "type": "string" } },
-        "commands": { "type": "array", "items": { "type": "string" } }
+        "tools": {
+          "type": "array",
+          "description": "The tools this module registers. The firewall's tool table is generated from these entries (packages/core/generate.ts): a tool with no entry here is unknown to the firewall and asks on every call.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "risk"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "risk": {
+                "type": "string",
+                "enum": [
+                  "read_only",
+                  "network_read",
+                  "task_state",
+                  "memory_write",
+                  "skill_write",
+                  "branch_write",
+                  "file_write",
+                  "delegation",
+                  "verdict",
+                  "human_interaction",
+                  "tool_discovery",
+                  "process_control",
+                  "code_exec",
+                  "shell"
+                ],
+                "description": "The firewall risk class (risk_class in the generated policy)."
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "allow",
+                  "ask"
+                ],
+                "description": "allow (the default): a known tool, its content still analysed. ask: every call goes to a human."
+              }
+            }
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
-    "profiles": {
+    "shared": {
       "type": "array",
+      "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": ["balanced", "long-horizon", "self-improving", "engagement", "lite"]
+        "pattern": "^[a-z][a-z0-9-]*\\.ts$"
       },
-      "minItems": 0,
-      "description": "Profiles the extension ships in (docs/profiles.md). lite=low-context set for quick tasks and small local models, balanced=T0-T3 core, long-horizon=T0-T3 full plus the autonomous loop, self-improving=T0-T4, engagement=security-engagement-optimised Conductor composition Empty [] means quarantined (status stub) — kept in-repo but shipped in no profile. Generated from profiles/*.json by `npm run catalog` (packages/core/sync-manifest-profiles.ts); verify.ts cross-checks it exactly."
+      "description": "File names under packages/core/shared/ this module carries a generated copy of, in its own shared/ directory. packages/core/gen-shared.ts writes and checks the copies from this list."
     },
-    "enabledByDefault": { "type": "boolean" },
+    "tests": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_./-]+\\.ts$"
+      },
+      "description": "Repository-relative test entry points this module owns. Each gets a package.json script (packages/core/generate.ts), and a change under the module's directory plans them (packages/core/lib/check-map.ts)."
+    },
+    "enabledByDefault": {
+      "type": "boolean"
+    },
     "childGovernance": {
       "type": "boolean",
       "description": "true = the extension is a mandatory protection or task governance that every child session (subagent, reviewer, validator, grandchild) must load whenever the parent session has it enabled. Read by delegation-guard; a child that cannot load one fails closed."
     },
     "platforms": {
       "type": "array",
-      "items": { "type": "string", "enum": ["windows", "linux", "darwin"] },
+      "items": {
+        "type": "string",
+        "enum": [
+          "windows",
+          "linux",
+          "darwin"
+        ]
+      },
       "minItems": 1
     },
     "runtime": {
       "type": "object",
-      "required": ["nodeBuiltins", "npm", "piPeers", "services", "models"],
+      "required": [
+        "nodeBuiltins",
+        "npm",
+        "piPeers",
+        "services",
+        "models"
+      ],
       "properties": {
-        "nodeBuiltins": { "type": "array", "items": { "type": "string" } },
-        "npm": { "type": "array", "items": { "type": "string" } },
-        "piPeers": { "type": "array", "items": { "type": "string" } },
-        "services": { "type": "array", "items": { "type": "string" } },
-        "models": { "type": "array", "items": { "type": "string" } }
+        "nodeBuiltins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "npm": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "piPeers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
-    "pulls": { "type": "array" },
+    "pulls": {
+      "type": "array"
+    },
     "profileRequires": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
       "description": "Companion capabilities required when this extension is selected by a curated profile. Does not create a runtime import or auto-install dependency."
     },
-    "env": { "type": "array", "items": { "type": "string" } },
+    "env": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "offSwitch": {
       "type": "object",
       "description": "The one environment variable that deliberately turns this extension off so it registers nothing, and the values that mean off. Only such an extension may show as idle on the launch screen; a safety protection never declares one.",
-      "required": ["env", "values"],
+      "required": [
+        "env",
+        "values"
+      ],
       "additionalProperties": false,
       "properties": {
-        "env": { "type": "string" },
-        "values": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        "env": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "provenance": {
       "type": "object",
-      "required": ["origin"],
+      "required": [
+        "origin"
+      ],
       "properties": {
-        "origin": { "type": "string", "enum": ["custom", "vendored", "external"] }
+        "origin": {
+          "type": "string",
+          "enum": [
+            "custom",
+            "vendored",
+            "external"
+          ]
+        }
       }
     },
-    "homeRepo": { "type": ["string", "null"] },
+    "homeRepo": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "status": {
       "type": "string",
-      "enum": ["stable", "beta", "experimental", "stub"],
-      "description": "Maturity. stable/beta may ship in any profile; experimental/stub may ship only in experimental profiles (see profiles/*.json \"experimental\": true). stub = advertises capability it does not yet have; must be quarantined (profiles []) or confined to an experimental profile."
+      "enum": [
+        "stable",
+        "beta",
+        "experimental",
+        "stub"
+      ],
+      "description": "Maturity. stable/beta may ship in any profile; experimental/stub may ship only in experimental profiles (see profiles/*.json \"experimental\": true). stub = advertises capability it does not yet have; it ships in no profile or only in an experimental one. Which profiles load a module is read from the profile files, never stated here."
     }
   }
 }

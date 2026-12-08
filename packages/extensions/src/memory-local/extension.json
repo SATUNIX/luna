@@ -6,22 +6,72 @@
   "tier": "T1",
   "layer": 3,
   "entry": "index.ts",
-  "hooks": ["session_start", "input"],
-  "registers": { "tools": ["memory_store", "memory_search", "memory_delete", "memory_stats"], "commands": [] },
-  "profiles": [],
-  "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
-  "runtime": {
-    "nodeBuiltins": ["node:fs", "node:http", "node:https", "node:os", "node:path", "node:url", "node:crypto"],
-    "npm": [],
-    "piPeers": ["typebox"],
-    "services": [],
-    "models": ["optional OpenAI-compatible embedding model"]
+  "hooks": [
+    "session_start",
+    "input"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "memory_store",
+        "risk": "memory_write"
+      },
+      {
+        "name": "memory_search",
+        "risk": "read_only"
+      },
+      {
+        "name": "memory_delete",
+        "risk": "memory_write"
+      },
+      {
+        "name": "memory_stats",
+        "risk": "read_only"
+      }
+    ],
+    "commands": []
   },
-  "profileRequires": ["context-sieve"],
+  "shared": [
+    "safe-fs.ts"
+  ],
+  "enabledByDefault": false,
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
+  "runtime": {
+    "nodeBuiltins": [
+      "node:fs",
+      "node:http",
+      "node:https",
+      "node:os",
+      "node:path",
+      "node:url",
+      "node:crypto"
+    ],
+    "npm": [],
+    "piPeers": [
+      "typebox"
+    ],
+    "services": [],
+    "models": [
+      "optional OpenAI-compatible embedding model"
+    ]
+  },
+  "profileRequires": [
+    "context-sieve"
+  ],
   "pulls": [],
-  "env": ["PI_KIT_MEMORY_DIR", "PI_KIT_MEMORY_MAX_ENTRIES", "LMSTUDIO_BASE_URL", "PI_KIT_EMBED_MODEL"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_MEMORY_DIR",
+    "PI_KIT_MEMORY_MAX_ENTRIES",
+    "LMSTUDIO_BASE_URL",
+    "PI_KIT_EMBED_MODEL"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "experimental"
 }

@@ -6,15 +6,105 @@
   "tier": "T3",
   "layer": 4,
   "entry": "index.ts",
-  "hooks": ["session_start", "session_shutdown", "tool_call", "before_agent_start"],
-  "registers": { "tools": ["subagent", "workflow_run", "workflow_status", "workflow_control", "workflow", "StructuredOutput"], "commands": ["workflows"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_start",
+    "session_shutdown",
+    "tool_call",
+    "before_agent_start"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "subagent",
+        "risk": "delegation"
+      },
+      {
+        "name": "workflow_run",
+        "risk": "delegation"
+      },
+      {
+        "name": "workflow_status",
+        "risk": "read_only"
+      },
+      {
+        "name": "workflow_control",
+        "risk": "process_control"
+      },
+      {
+        "name": "workflow",
+        "risk": "delegation",
+        "decision": "ask"
+      },
+      {
+        "name": "StructuredOutput",
+        "risk": "verdict"
+      }
+    ],
+    "commands": [
+      "workflows"
+    ]
+  },
+  "shared": [
+    "fingerprint.ts",
+    "input-owner.ts",
+    "node-runtime.ts",
+    "open-tool-calls.ts",
+    "redact.ts",
+    "safe-fs.ts",
+    "safe-regex.ts",
+    "visible-text.ts"
+  ],
+  "tests": [
+    "tests/subagent-containment-smoke.ts",
+    "tests/subagent-nesting-smoke.ts",
+    "tests/subagent-observability-smoke.ts",
+    "tests/subagent-progress-smoke.ts",
+    "tests/subagent-roles-isolation-smoke.ts",
+    "tests/workflow-builtin-smoke.ts",
+    "tests/workflow-control-smoke.ts",
+    "tests/workflow-hooks-smoke.ts",
+    "tests/workflow-kernel-regress-smoke.ts",
+    "tests/workflow-ledger-smoke.ts",
+    "tests/workflow-meta-smoke.ts",
+    "tests/workflow-notify-smoke.ts",
+    "tests/workflow-panel-smoke.ts",
+    "tests/workflow-plan-smoke.ts",
+    "tests/workflow-policy-smoke.ts",
+    "tests/workflow-recovery-smoke.ts",
+    "tests/workflow-redaction-smoke.ts",
+    "tests/workflow-registry-smoke.ts",
+    "tests/workflow-resume-smoke.ts",
+    "tests/workflow-sandbox-smoke.ts",
+    "tests/workflow-smoke.ts",
+    "tests/workflow-strategy-smoke.ts",
+    "tests/workflow-structured-smoke.ts",
+    "tests/workflow-telemetry-smoke.ts",
+    "tests/workflow-worktree-smoke.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:child_process", "node:fs", "node:path", "node:os", "node:url", "node:crypto", "node:module", "node:vm", "node:worker_threads"],
+    "nodeBuiltins": [
+      "node:child_process",
+      "node:fs",
+      "node:path",
+      "node:os",
+      "node:url",
+      "node:crypto",
+      "node:module",
+      "node:vm",
+      "node:worker_threads"
+    ],
     "npm": [],
-    "piPeers": ["@earendil-works/pi-coding-agent", "@earendil-works/pi-tui", "typebox"],
+    "piPeers": [
+      "@earendil-works/pi-coding-agent",
+      "@earendil-works/pi-tui",
+      "typebox"
+    ],
     "services": [],
     "models": []
   },
@@ -46,7 +136,9 @@
     "PI_KIT_WORKFLOW_RUN_ID",
     "PI_KIT_WORKFLOW_STEP"
   ],
-  "provenance": { "origin": "vendored" },
+  "provenance": {
+    "origin": "vendored"
+  },
   "homeRepo": "https://github.com/earendil-works/pi",
   "status": "beta"
 }

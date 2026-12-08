@@ -18,7 +18,14 @@
       "effort"
     ]
   },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "shared": [
+    "input-owner.ts",
+    "profile-names.ts"
+  ],
+  "tests": [
+    "tests/effort-smoke.ts",
+    "tests/effort-standing-smoke.ts"
+  ],
   "enabledByDefault": true,
   "platforms": [
     "windows",

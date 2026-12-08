@@ -6,22 +6,44 @@
   "tier": "T3",
   "layer": 4,
   "entry": "index.ts",
-  "hooks": ["session_start", "tool_call"],
-  "registers": { "tools": [], "commands": ["plan"] },
-  "profiles": ["self-improving"],
+  "hooks": [
+    "session_start",
+    "tool_call"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "plan"
+    ]
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path", "node:crypto"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path",
+      "node:crypto"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
-  "profileRequires": ["context-sieve"],
+  "profileRequires": [
+    "context-sieve"
+  ],
   "pulls": [],
   "env": [],
-  "provenance": { "origin": "vendored" },
+  "provenance": {
+    "origin": "vendored"
+  },
   "homeRepo": null,
   "status": "stable"
 }

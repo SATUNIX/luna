@@ -90,7 +90,6 @@ async function run(): Promise<void> {
     // Opt-in: no shipped profile enables auto-commit-on-exit and it is not on by default.
     const manifest: unknown = JSON.parse(fs.readFileSync(path.join(ROOT, "packages/extensions/third_party/auto-commit-on-exit/extension.json"), "utf8"));
     assert(isRecord(manifest) && manifest.enabledByDefault === false, "auto-commit-on-exit must have enabledByDefault false");
-    assert(Array.isArray(manifest.profiles) && manifest.profiles.length === 0, "auto-commit-on-exit must list no profiles");
     assert(manifest.status === "experimental", "an extension in no profile is experimental (verify rejects orphaned stable ones)");
     const profilesDir = path.join(ROOT, "packages/kit/profiles");
     for (const file of fs.readdirSync(profilesDir).filter((f) => f.endsWith(".json"))) {

@@ -9,7 +9,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["name", "mode", "source", "provides", "profiles"],
+        "required": ["name", "mode", "source", "provides"],
         "properties": {
           "name": { "type": "string" },
           "mode": { "type": "string", "enum": ["reference", "bundle"] },
@@ -19,7 +19,6 @@
             "description": "Entry path within the installed package (relative to its node_modules root) used when embedding the package into a generated surface."
           },
           "provides": { "type": "array", "items": { "type": "string" } },
-          "profiles": { "type": "array", "items": { "type": "string" } },
           "review": { "type": "string" },
           "integrity": {
             "type": "string",

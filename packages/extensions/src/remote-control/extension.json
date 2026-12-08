@@ -26,14 +26,38 @@
     "thinking_level_select",
     "ui_prompt_start"
   ],
-  "registers": { "tools": [], "commands": ["remote"] },
-  "profiles": ["balanced", "long-horizon", "self-improving"],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "remote"
+    ]
+  },
+  "shared": [
+    "kit-source.ts",
+    "node-runtime.ts"
+  ],
+  "tests": [
+    "tests/remote-control-extension-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["linux", "darwin"],
+  "platforms": [
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:child_process", "node:crypto", "node:fs", "node:net", "node:os", "node:path", "node:url"],
+    "nodeBuiltins": [
+      "node:child_process",
+      "node:crypto",
+      "node:fs",
+      "node:net",
+      "node:os",
+      "node:path",
+      "node:url"
+    ],
     "npm": [],
-    "piPeers": ["@earendil-works/pi-tui"],
+    "piPeers": [
+      "@earendil-works/pi-tui"
+    ],
     "services": [],
     "models": []
   },
@@ -49,7 +73,9 @@
     "PI_REMOTE_TOKEN_TTL_MIN",
     "PI_REMOTE_AUTO_ATTACH"
   ],
-  "provenance": { "origin": "custom" },
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

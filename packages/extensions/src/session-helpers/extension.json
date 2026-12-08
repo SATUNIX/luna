@@ -4,21 +4,65 @@
   "summary": "Session-control helpers: /clear (new session, optional --handoff note; keeps the model and thinking level the session started with across a pi /new), all-or-nothing /profile switching (snapshots every config file, verifies marker, extension list and firewall, rolls back byte-for-byte on any failure, /profile status prints the effective configuration; /profile create writes a user profile), /packages (your own pi packages: search and review here; add and remove only at a terminal, which pins version and sha512 with scripts off), /compaction status and toggles backed by the real effective compaction state (published on globalThis, warned once per session), and a lean-ctx binary preflight.",
   "category": "ui",
   "entry": "index.ts",
-  "hooks": ["session_start", "model_select", "before_agent_start", "session_shutdown"],
-  "registers": { "tools": [], "commands": ["clear", "profile", "compaction", "packages"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_start",
+    "model_select",
+    "before_agent_start",
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "clear",
+      "profile",
+      "compaction",
+      "packages"
+    ]
+  },
+  "shared": [
+    "kit-source.ts",
+    "node-runtime.ts",
+    "profile-names.ts",
+    "redact.ts",
+    "safe-fs.ts",
+    "say.ts",
+    "user-profile.ts"
+  ],
+  "tests": [
+    "tests/compaction-state-smoke.ts",
+    "tests/profile-command-smoke.ts",
+    "tests/profile-transaction-smoke.ts",
+    "tests/session-commands-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["crypto", "fs", "os", "path", "url"],
+    "nodeBuiltins": [
+      "crypto",
+      "fs",
+      "os",
+      "path",
+      "url"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_NODE", "PI_KIT_ROOT", "PI_KIT_AUTO_PROFILE", "PI_KIT_LEAN_CTX"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_NODE",
+    "PI_KIT_ROOT",
+    "PI_KIT_AUTO_PROFILE",
+    "PI_KIT_LEAN_CTX"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

@@ -6,22 +6,61 @@
   "tier": "T1-T4",
   "layer": 6,
   "entry": "index.ts",
-  "hooks": ["session_start", "tool_execution_start", "tool_execution_end", "session_shutdown"],
-  "registers": { "tools": [], "commands": ["capture"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_start",
+    "tool_execution_start",
+    "tool_execution_end",
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "capture"
+    ]
+  },
+  "tests": [
+    "tests/tool-capture-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:crypto", "node:fs", "node:os", "node:path", "node:stream/promises", "node:zlib"],
+    "nodeBuiltins": [
+      "node:crypto",
+      "node:fs",
+      "node:os",
+      "node:path",
+      "node:stream/promises",
+      "node:zlib"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "offSwitch": { "env": "PI_KIT_CAPTURE", "values": ["0"] },
-  "env": ["PI_KIT_CAPTURE", "PI_KIT_CAPTURE_DIR", "PI_KIT_CAPTURE_REDACT", "PI_KIT_CAPTURE_MAX_BYTES", "PI_KIT_CAPTURE_MIN_FREE_BYTES", "PI_KIT_CAPTURE_SEGMENT_BYTES", "PI_KIT_CAPTURE_INLINE_BYTES", "PI_KIT_CAPTURE_MAX_BLOB_BYTES"],
-  "provenance": { "origin": "custom" },
+  "offSwitch": {
+    "env": "PI_KIT_CAPTURE",
+    "values": [
+      "0"
+    ]
+  },
+  "env": [
+    "PI_KIT_CAPTURE",
+    "PI_KIT_CAPTURE_DIR",
+    "PI_KIT_CAPTURE_REDACT",
+    "PI_KIT_CAPTURE_MAX_BYTES",
+    "PI_KIT_CAPTURE_MIN_FREE_BYTES",
+    "PI_KIT_CAPTURE_SEGMENT_BYTES",
+    "PI_KIT_CAPTURE_INLINE_BYTES",
+    "PI_KIT_CAPTURE_MAX_BLOB_BYTES"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

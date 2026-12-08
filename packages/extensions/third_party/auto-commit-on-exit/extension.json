@@ -6,11 +6,22 @@
   "tier": "T0",
   "layer": 1,
   "entry": "index.ts",
-  "hooks": ["session_shutdown"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": [],
+  "hooks": [
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
+  "tests": [
+    "tests/auto-commit-smoke.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
     "nodeBuiltins": [],
     "npm": [],
@@ -20,7 +31,9 @@
   },
   "pulls": [],
   "env": [],
-  "provenance": { "origin": "vendored" },
+  "provenance": {
+    "origin": "vendored"
+  },
   "homeRepo": null,
   "status": "experimental"
 }

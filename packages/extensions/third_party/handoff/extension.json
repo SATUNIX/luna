@@ -6,21 +6,42 @@
   "tier": "T1",
   "layer": 3,
   "entry": "index.ts",
-  "hooks": ["session_shutdown"],
-  "registers": { "tools": [], "commands": ["handoff"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_shutdown"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "handoff"
+    ]
+  },
+  "tests": [
+    "tests/handoff-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_HANDOFF_FILE", "PI_KIT_HANDOFF_AUTO"],
-  "provenance": { "origin": "vendored" },
+  "env": [
+    "PI_KIT_HANDOFF_FILE",
+    "PI_KIT_HANDOFF_AUTO"
+  ],
+  "provenance": {
+    "origin": "vendored"
+  },
   "homeRepo": null,
   "status": "stable"
 }

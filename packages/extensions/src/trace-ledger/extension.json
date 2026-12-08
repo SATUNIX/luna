@@ -6,13 +6,38 @@
   "tier": "T1-T4",
   "layer": 6,
   "entry": "index.ts",
-  "hooks": ["session_start", "tool_call", "tool_result", "turn_end", "message_end"],
-  "registers": { "tools": [], "commands": ["trace", "usage"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_start",
+    "tool_call",
+    "tool_result",
+    "turn_end",
+    "message_end"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "trace",
+      "usage"
+    ]
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/trace-ledger-bound-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:crypto", "node:fs", "node:path"],
+    "nodeBuiltins": [
+      "node:crypto",
+      "node:fs",
+      "node:path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
@@ -20,7 +45,9 @@
   },
   "pulls": [],
   "env": [],
-  "provenance": { "origin": "custom" },
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

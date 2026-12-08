@@ -6,15 +6,47 @@
   "tier": "T2",
   "layer": 5,
   "entry": "index.ts",
-  "hooks": ["session_start", "input", "tool_result", "turn_end"],
-  "registers": { "tools": ["verify_completion"], "commands": ["verify"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_start",
+    "input",
+    "tool_result",
+    "turn_end"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "verify_completion",
+        "risk": "delegation"
+      }
+    ],
+    "commands": [
+      "verify"
+    ]
+  },
+  "shared": [
+    "fingerprint.ts",
+    "safe-fs.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:child_process", "node:fs", "node:os", "node:path", "node:url", "node:crypto"],
+    "nodeBuiltins": [
+      "node:child_process",
+      "node:fs",
+      "node:os",
+      "node:path",
+      "node:url",
+      "node:crypto"
+    ],
     "npm": [],
-    "piPeers": ["typebox", "@earendil-works/pi-coding-agent"],
+    "piPeers": [
+      "typebox",
+      "@earendil-works/pi-coding-agent"
+    ],
     "services": [],
     "models": []
   },
@@ -27,7 +59,9 @@
     "PI_KIT_VERIFY_REVIEW_TIMEOUT_MS",
     "PI_KIT_VERIFY_PENDING_TTL_MS"
   ],
-  "provenance": { "origin": "custom" },
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

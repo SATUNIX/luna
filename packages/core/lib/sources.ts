@@ -12,7 +12,6 @@ export const ExternalSourceSchema = object({
   /** Opt-in companions are in no profile and are installed only when their prerequisite exists. */
   optional: optional(boolean()),
   provides: optional(array(string())),
-  profiles: optional(array(string())),
   review: optional(string()),
   /** The package's sha512 dist.integrity; the installer compares npm's record with it (lib/companions.ts). */
   integrity: optional(string()),

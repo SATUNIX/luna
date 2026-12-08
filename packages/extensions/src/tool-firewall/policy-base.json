@@ -1,0 +1,341 @@
+{
+  "version": 2,
+  "_comment": "Shipped firewall policy (v2). AUTHORITATIVE runtime copy: packages/core/policies/default.json is a byte-identical mirror (verify.ts enforces it). Override with PI_KIT_FIREWALL_POLICY=/path/to/policy.json. Shell commands are analysed by tool-firewall's parser and classifier (tiers low/medium/high/critical), not by regexes; `tools` pins non-shell tools (allow = known, content still analysed; ask = always ask a human; deny = never). `defaults.unknown` applies to external tools with no exact entry; names and command fields do not grant authority (ask -> high, deny -> critical). Only exact, case-sensitive pi core identities (read/bash/powershell/edit/write/grep/find/ls) and bundled codemode/tool_search remain known under ask; aliases merely select adapters and confer no trust. Incomplete adapters require operator approval, even with allow. Codemode scripts need approval and every nested call is independently gated; a deny default requires exact entries for every tool. Explicit tool ask/deny applies to every adapter. Invalid policy files/rules deny ALL calls until repaired; content digests detect revisions, and pending approvals are re-evaluated after a revision. Reviewed companion read helpers are allowed explicitly; multi-target mutation/code-execution helpers ask. Exact names cannot authenticate implementations. External network_read adapters require an exact allow entry with risk_class network_read. `command_rules` are OPERATOR rules matched in every policy against the raw command and each parsed step (deny -> critical, ask -> high). `policies.engagement.command_rules` add the strict engagement rules (a superset of engagement-governance's DESTRUCTIVE_COMMANDS, checked by verify.ts) when firewall.json selects the engagement policy.",
+  "defaults": {
+    "unknown": "ask"
+  },
+  "tools": {
+    "read": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "grep": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "glob": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "ls": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "find": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "write": {
+      "decision": "allow",
+      "risk_class": "file_write"
+    },
+    "edit": {
+      "decision": "allow",
+      "risk_class": "file_write"
+    },
+    "bash": {
+      "decision": "allow",
+      "risk_class": "shell"
+    },
+    "lsp_diagnostics": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "lens_diagnostics": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "read_symbol": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "goal_set": {
+      "decision": "allow",
+      "risk_class": "task_state"
+    },
+    "goal_status": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_analyze": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_diagnostics": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_latency": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_project_scan": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_symbol_search": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_module_report": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_read_symbol": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_health": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_ast_grep_search": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "pilens_lsp_navigation": {
+      "decision": "ask",
+      "risk_class": "code_exec"
+    },
+    "pilens_lsp_diagnostics": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "symbol_search": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "project_report": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "effective_config": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "lens_diagnostic_mark": {
+      "decision": "ask",
+      "risk_class": "file_write"
+    },
+    "pi_lens_activate_tools": {
+      "decision": "allow",
+      "risk_class": "tool_discovery"
+    },
+    "powershell": {
+      "decision": "allow",
+      "risk_class": "shell"
+    },
+    "codemode": {
+      "decision": "ask",
+      "risk_class": "code_exec"
+    },
+    "tool_search": {
+      "decision": "allow",
+      "risk_class": "tool_discovery"
+    },
+    "ast_grep_search": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "ast_grep_outline": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "ast_grep_dump": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "ast_dump": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "module_report": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "read_enclosing": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "ast_grep_replace": {
+      "decision": "ask",
+      "risk_class": "file_write"
+    },
+    "lsp_navigation": {
+      "decision": "ask",
+      "risk_class": "code_exec"
+    },
+    "search": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "refs": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "def": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "hover": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "rename": {
+      "decision": "ask",
+      "risk_class": "file_write"
+    }
+  },
+  "command_rules": {
+    "deny": [],
+    "ask": []
+  },
+  "policies": {
+    "engagement": {
+      "command_rules": {
+        "deny": [
+          {
+            "pattern": "\\brm\\s+(?:-\\S*\\s+)*-(?:[a-zA-Z]*[rR][a-zA-Z]*|-recursive)\\b",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "recursive delete (rm -r)"
+          },
+          {
+            "pattern": "\\bshred\\b",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "secure file wipe"
+          },
+          {
+            "pattern": "\\bdd\\s+if=",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "raw disk/image write"
+          },
+          {
+            "pattern": "\\bmkfs\\b",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "filesystem format"
+          },
+          {
+            "pattern": "\\bchmod\\s+777\\b",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "world-writable permissions"
+          },
+          {
+            "pattern": "\\bchown\\b[^\\n]*\\s\\/(?:\\s|$)",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "chown of filesystem root"
+          },
+          {
+            "pattern": "\\bfind\\b[^\\n]*\\s-delete\\b",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "find -delete sweep"
+          },
+          {
+            "pattern": "\\bkubectl\\s+delete\\b",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "kubernetes resource deletion"
+          },
+          {
+            "pattern": "\\bdocker\\s+(?:rm|rmi|system\\s+prune|volume\\s+rm)\\b",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "docker resource removal"
+          },
+          {
+            "pattern": "\\btruncate\\s+-s\\s+0\\b",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "truncate file to zero"
+          },
+          {
+            "pattern": ":\\(\\)\\s*\\{\\s*:\\s*\\|\\s*:\\s*&\\s*\\}\\s*;\\s*:",
+            "flags": "",
+            "risk_class": "destructive",
+            "reason": "fork bomb"
+          },
+          {
+            "pattern": ">\\s*/dev/sd[a-z]",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "write to raw block device"
+          },
+          {
+            "pattern": "\\bremove-item\\b[^\\n]*-recurse\\b",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "PowerShell recursive delete (Remove-Item -Recurse)"
+          },
+          {
+            "pattern": "(?:require\\(['\"]fs['\"]\\)|\\bfs)(?:\\.promises)?\\.rm(?:Sync)?\\s*\\([^)]*recursive\\s*:\\s*true",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "Node recursive delete (fs.rmSync/fs.rm with recursive:true)"
+          },
+          {
+            "pattern": "\\bgit\\s+clean\\b[^\\n]*-\\S*f",
+            "flags": "i",
+            "risk_class": "destructive",
+            "reason": "git clean force-removes untracked files"
+          }
+        ],
+        "ask": [
+          {
+            "pattern": "\\bsudo\\b",
+            "flags": "i",
+            "risk_class": "privilege",
+            "reason": "privilege escalation"
+          },
+          {
+            "pattern": "\\bchmod\\s+-R\\b",
+            "flags": "i",
+            "risk_class": "permissions",
+            "reason": "recursive permission change"
+          },
+          {
+            "pattern": "(?:curl|wget)\\b[^\\n|]*\\|\\s*(?:sudo\\s+)?(?:ba)?sh\\b",
+            "flags": "i",
+            "risk_class": "remote_exec",
+            "reason": "pipe remote script to shell"
+          },
+          {
+            "pattern": "\\bgit\\s+push\\b[^\\n]*--force",
+            "flags": "i",
+            "risk_class": "history_rewrite",
+            "reason": "force push"
+          },
+          {
+            "pattern": "\\bgit\\s+reset\\s+--hard\\b",
+            "flags": "i",
+            "risk_class": "history_rewrite",
+            "reason": "hard reset discards changes"
+          },
+          {
+            "pattern": "\\bnpm\\s+publish\\b",
+            "flags": "i",
+            "risk_class": "supply_chain",
+            "reason": "package publish"
+          },
+          {
+            "pattern": "\\bssh\\b",
+            "flags": "i",
+            "risk_class": "remote_access",
+            "reason": "SSH remote access (also covers commands run on a remote host over SSH)"
+          },
+          {
+            "pattern": "\\baws\\s",
+            "flags": "i",
+            "risk_class": "cloud_control",
+            "reason": "AWS CLI cloud control-plane action"
+          }
+        ]
+      }
+    }
+  }
+}

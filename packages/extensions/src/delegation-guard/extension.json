@@ -6,21 +6,48 @@
   "tier": "T1",
   "layer": 4,
   "entry": "index.ts",
-  "hooks": ["session_start", "session_shutdown", "tool_call"],
-  "registers": { "tools": [], "commands": [] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_start",
+    "session_shutdown",
+    "tool_call"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": []
+  },
+  "tests": [
+    "tests/delegation-guard-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["crypto", "fs", "os", "path", "url"],
+    "nodeBuiltins": [
+      "crypto",
+      "fs",
+      "os",
+      "path",
+      "url"
+    ],
     "npm": [],
-    "piPeers": ["@earendil-works/pi-coding-agent"],
+    "piPeers": [
+      "@earendil-works/pi-coding-agent"
+    ],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_CHILD_REQUIRE", "PI_KIT_SUBAGENT_EXTENSIONS", "PI_KIT_EXTENSIONS_ROOT"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_CHILD_REQUIRE",
+    "PI_KIT_SUBAGENT_EXTENSIONS",
+    "PI_KIT_EXTENSIONS_ROOT"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta",
   "childGovernance": true

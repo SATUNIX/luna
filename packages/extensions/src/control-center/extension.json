@@ -18,7 +18,18 @@
       "status"
     ]
   },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "shared": [
+    "input-owner.ts",
+    "profile-names.ts",
+    "safe-fs.ts",
+    "say.ts",
+    "visible-text.ts"
+  ],
+  "tests": [
+    "tests/command-menu-smoke.ts",
+    "tests/control-center-smoke.ts",
+    "tests/launch-screen-smoke.ts"
+  ],
   "enabledByDefault": true,
   "platforms": [
     "windows",

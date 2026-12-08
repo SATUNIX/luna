@@ -25,14 +25,6 @@
       "decision": "allow",
       "risk_class": "read_only"
     },
-    "ask_human": {
-      "decision": "allow",
-      "risk_class": "human_interaction"
-    },
-    "todo": {
-      "decision": "allow",
-      "risk_class": "task_state"
-    },
     "write": {
       "decision": "allow",
       "risk_class": "file_write"
@@ -44,138 +36,6 @@
     "bash": {
       "decision": "allow",
       "risk_class": "shell"
-    },
-    "subagent": {
-      "decision": "allow",
-      "risk_class": "delegation"
-    },
-    "dual_review": {
-      "decision": "allow",
-      "risk_class": "delegation"
-    },
-    "task_create": {
-      "decision": "allow",
-      "risk_class": "task_state"
-    },
-    "task_update": {
-      "decision": "allow",
-      "risk_class": "task_state"
-    },
-    "task_complete": {
-      "decision": "allow",
-      "risk_class": "task_state"
-    },
-    "task_list": {
-      "decision": "allow",
-      "risk_class": "read_only"
-    },
-    "task_next": {
-      "decision": "allow",
-      "risk_class": "read_only"
-    },
-    "task_clear": {
-      "decision": "allow",
-      "risk_class": "task_state"
-    },
-    "record_verdict": {
-      "decision": "allow",
-      "risk_class": "verdict"
-    },
-    "StructuredOutput": {
-      "decision": "allow",
-      "risk_class": "verdict"
-    },
-    "verdict_status": {
-      "decision": "allow",
-      "risk_class": "read_only"
-    },
-    "memory_store": {
-      "decision": "allow",
-      "risk_class": "memory_write"
-    },
-    "memory_delete": {
-      "decision": "allow",
-      "risk_class": "memory_write"
-    },
-    "memory_search": {
-      "decision": "allow",
-      "risk_class": "read_only"
-    },
-    "memory_stats": {
-      "decision": "allow",
-      "risk_class": "read_only"
-    },
-    "mem0_add": {
-      "decision": "allow",
-      "risk_class": "memory_write"
-    },
-    "mem0_search": {
-      "decision": "allow",
-      "risk_class": "read_only"
-    },
-    "skill_synthesise": {
-      "decision": "allow",
-      "risk_class": "skill_write"
-    },
-    "skill_archive": {
-      "decision": "allow",
-      "risk_class": "skill_write"
-    },
-    "skill_score": {
-      "decision": "allow",
-      "risk_class": "skill_write"
-    },
-    "branch_create": {
-      "decision": "allow",
-      "risk_class": "branch_write"
-    },
-    "branch_switch": {
-      "decision": "allow",
-      "risk_class": "branch_write"
-    },
-    "branch_discard": {
-      "decision": "ask",
-      "risk_class": "branch_write"
-    },
-    "branch_merge": {
-      "decision": "allow",
-      "risk_class": "branch_write"
-    },
-    "branch_list": {
-      "decision": "allow",
-      "risk_class": "read_only"
-    },
-    "memory_save": {
-      "decision": "allow",
-      "risk_class": "memory_write"
-    },
-    "memory_forget": {
-      "decision": "allow",
-      "risk_class": "memory_write"
-    },
-    "skill_search": {
-      "decision": "allow",
-      "risk_class": "read_only"
-    },
-    "workflow_run": {
-      "decision": "allow",
-      "risk_class": "delegation"
-    },
-    "workflow": {
-      "decision": "ask",
-      "risk_class": "delegation"
-    },
-    "workflow_status": {
-      "decision": "allow",
-      "risk_class": "read_only"
-    },
-    "workflow_control": {
-      "decision": "allow",
-      "risk_class": "process_control"
-    },
-    "verify_completion": {
-      "decision": "allow",
-      "risk_class": "delegation"
     },
     "lsp_diagnostics": {
       "decision": "allow",
@@ -196,10 +56,6 @@
     "goal_status": {
       "decision": "allow",
       "risk_class": "read_only"
-    },
-    "loop_complete": {
-      "decision": "allow",
-      "risk_class": "task_state"
     },
     "pilens_analyze": {
       "decision": "allow",
@@ -277,14 +133,6 @@
       "decision": "allow",
       "risk_class": "tool_discovery"
     },
-    "dispatch_specialist": {
-      "decision": "allow",
-      "risk_class": "delegation"
-    },
-    "dispatch_validator": {
-      "decision": "allow",
-      "risk_class": "delegation"
-    },
     "ast_grep_search": {
       "decision": "allow",
       "risk_class": "read_only"
@@ -336,6 +184,158 @@
     "rename": {
       "decision": "ask",
       "risk_class": "file_write"
+    },
+    "loop_complete": {
+      "decision": "allow",
+      "risk_class": "task_state"
+    },
+    "branch_create": {
+      "decision": "allow",
+      "risk_class": "branch_write"
+    },
+    "branch_list": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "branch_switch": {
+      "decision": "allow",
+      "risk_class": "branch_write"
+    },
+    "branch_discard": {
+      "decision": "ask",
+      "risk_class": "branch_write"
+    },
+    "branch_merge": {
+      "decision": "allow",
+      "risk_class": "branch_write"
+    },
+    "dispatch_validator": {
+      "decision": "allow",
+      "risk_class": "delegation"
+    },
+    "dispatch_specialist": {
+      "decision": "allow",
+      "risk_class": "delegation"
+    },
+    "dual_review": {
+      "decision": "allow",
+      "risk_class": "delegation"
+    },
+    "ask_human": {
+      "decision": "allow",
+      "risk_class": "human_interaction"
+    },
+    "memory_store": {
+      "decision": "allow",
+      "risk_class": "memory_write"
+    },
+    "memory_search": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "memory_delete": {
+      "decision": "allow",
+      "risk_class": "memory_write"
+    },
+    "memory_stats": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "mem0_add": {
+      "decision": "allow",
+      "risk_class": "memory_write"
+    },
+    "mem0_search": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "memory_save": {
+      "decision": "allow",
+      "risk_class": "memory_write"
+    },
+    "memory_forget": {
+      "decision": "allow",
+      "risk_class": "memory_write"
+    },
+    "skill_synthesise": {
+      "decision": "allow",
+      "risk_class": "skill_write"
+    },
+    "skill_score": {
+      "decision": "allow",
+      "risk_class": "skill_write"
+    },
+    "skill_archive": {
+      "decision": "allow",
+      "risk_class": "skill_write"
+    },
+    "skill_search": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "subagent": {
+      "decision": "allow",
+      "risk_class": "delegation"
+    },
+    "workflow_run": {
+      "decision": "allow",
+      "risk_class": "delegation"
+    },
+    "workflow_status": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "workflow_control": {
+      "decision": "allow",
+      "risk_class": "process_control"
+    },
+    "workflow": {
+      "decision": "ask",
+      "risk_class": "delegation"
+    },
+    "StructuredOutput": {
+      "decision": "allow",
+      "risk_class": "verdict"
+    },
+    "task_create": {
+      "decision": "allow",
+      "risk_class": "task_state"
+    },
+    "task_update": {
+      "decision": "allow",
+      "risk_class": "task_state"
+    },
+    "task_list": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "task_next": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "task_complete": {
+      "decision": "allow",
+      "risk_class": "task_state"
+    },
+    "task_clear": {
+      "decision": "allow",
+      "risk_class": "task_state"
+    },
+    "todo": {
+      "decision": "allow",
+      "risk_class": "task_state"
+    },
+    "record_verdict": {
+      "decision": "allow",
+      "risk_class": "verdict"
+    },
+    "verdict_status": {
+      "decision": "allow",
+      "risk_class": "read_only"
+    },
+    "verify_completion": {
+      "decision": "allow",
+      "risk_class": "delegation"
     }
   },
   "command_rules": {

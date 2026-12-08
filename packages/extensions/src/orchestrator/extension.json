@@ -20,7 +20,9 @@
       "orchestrate-implement-review"
     ]
   },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement"],
+  "shared": [
+    "safe-fs.ts"
+  ],
   "enabledByDefault": true,
   "platforms": [
     "windows",
@@ -39,7 +41,9 @@
     "services": [],
     "models": []
   },
-  "profileRequires": ["context-sieve"],
+  "profileRequires": [
+    "context-sieve"
+  ],
   "pulls": [
     "subagent"
   ],

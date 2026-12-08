@@ -6,21 +6,53 @@
   "tier": "T2-T4",
   "layer": 5,
   "entry": "index.ts",
-  "hooks": ["session_start", "input", "session_shutdown", "session_before_switch"],
-  "registers": { "tools": ["dual_review"], "commands": ["review"] },
-  "profiles": ["self-improving"],
+  "hooks": [
+    "session_start",
+    "input",
+    "session_shutdown",
+    "session_before_switch"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "dual_review",
+        "risk": "delegation"
+      }
+    ],
+    "commands": [
+      "review"
+    ]
+  },
+  "tests": [
+    "tests/dual-review-smoke.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:child_process", "node:url"],
+    "nodeBuiltins": [
+      "node:child_process",
+      "node:url"
+    ],
     "npm": [],
-    "piPeers": ["typebox"],
+    "piPeers": [
+      "typebox"
+    ],
     "services": [],
-    "models": ["DUAL_REVIEW_MODEL"]
+    "models": [
+      "DUAL_REVIEW_MODEL"
+    ]
   },
   "pulls": [],
-  "env": ["DUAL_REVIEW_MODEL"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "DUAL_REVIEW_MODEL"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "experimental"
 }

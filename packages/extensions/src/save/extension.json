@@ -13,7 +13,13 @@
       "save"
     ]
   },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "shared": [
+    "redact.ts",
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/save-smoke.ts"
+  ],
   "enabledByDefault": true,
   "platforms": [
     "windows",

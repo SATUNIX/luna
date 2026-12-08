@@ -6,21 +6,70 @@
   "tier": "T3",
   "layer": 4,
   "entry": "index.ts",
-  "hooks": ["session_start"],
-  "registers": { "tools": ["task_create", "task_update", "task_list", "task_next", "task_complete", "task_clear"], "commands": [] },
-  "profiles": ["long-horizon", "self-improving", "engagement"],
+  "hooks": [
+    "session_start"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "task_create",
+        "risk": "task_state"
+      },
+      {
+        "name": "task_update",
+        "risk": "task_state"
+      },
+      {
+        "name": "task_list",
+        "risk": "read_only"
+      },
+      {
+        "name": "task_next",
+        "risk": "read_only"
+      },
+      {
+        "name": "task_complete",
+        "risk": "task_state"
+      },
+      {
+        "name": "task_clear",
+        "risk": "task_state"
+      }
+    ],
+    "commands": []
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/task-graph-invariants-smoke.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path", "node:crypto"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path",
+      "node:crypto"
+    ],
     "npm": [],
-    "piPeers": ["typebox"],
+    "piPeers": [
+      "typebox"
+    ],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_TASK_GRAPH_LEASE_MS"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_TASK_GRAPH_LEASE_MS"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

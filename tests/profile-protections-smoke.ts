@@ -45,9 +45,8 @@ try {
     assert.ok(!Object.hasOwn(PROTECTION_EXEMPTIONS, name), `${name} carries no exemption`);
   }
   const manifest = parseJson(fs.readFileSync(path.join(FIRST_PARTY_DIR, "secret-guard", "extension.json"), "utf8"));
-  assert.ok(isRecord(manifest) && Array.isArray(manifest.profiles));
-  const declared: unknown[] = manifest.profiles;
-  assert.deepEqual(declared.filter((p): p is string => typeof p === "string").sort(), ["balanced", "long-horizon"], "secret-guard's manifest names the profiles that load it");
+  assert.ok(isRecord(manifest) && manifest.profiles === undefined, "a manifest does not restate which profiles load it");
+  assert.deepEqual(shipped.filter((name) => includesOf(name).includes("secret-guard")).sort(), ["balanced", "long-horizon"], "the profile files name the profiles that load secret-guard");
 
   // Firewall defaults and gate composition are security-boundary facts of the shipped profiles.
   const firewallOf = (name: string): unknown => {

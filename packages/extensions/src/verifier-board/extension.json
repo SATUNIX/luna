@@ -7,20 +7,51 @@
   "layer": 5,
   "entry": "index.ts",
   "hooks": [],
-  "registers": { "tools": ["record_verdict", "verdict_status"], "commands": ["verdicts"] },
-  "profiles": ["long-horizon", "self-improving", "engagement", "lite"],
+  "registers": {
+    "tools": [
+      {
+        "name": "record_verdict",
+        "risk": "verdict"
+      },
+      {
+        "name": "verdict_status",
+        "risk": "read_only"
+      }
+    ],
+    "commands": [
+      "verdicts"
+    ]
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/verifier-board-trust-smoke.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path", "node:crypto"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path",
+      "node:crypto"
+    ],
     "npm": [],
-    "piPeers": ["typebox"],
+    "piPeers": [
+      "typebox"
+    ],
     "services": [],
     "models": []
   },
   "pulls": [],
   "env": [],
-  "provenance": { "origin": "custom" },
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

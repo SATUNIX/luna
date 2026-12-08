@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import type * as TypeScript from "typescript";
 import { isRecord, parseJson } from "./lib/guard.ts";
+import { declaredTools } from "./lib/manifests.ts";
 import { DOCS_DIR, FIRST_PARTY_DIR, THIRD_PARTY_DIR, WORKSPACE_ROOT } from "./lib/paths.ts";
 
 // typescript is CommonJS and loaded with require(), so NODE_PATH resolves it when verify runs in a
@@ -54,7 +55,7 @@ function loadExtensions(): Extension[] {
         name: typeof raw.name === "string" ? raw.name : name,
         dir: path.join(base, name),
         commands: strings(registers.commands).map((c) => c.replace(/^\//, "")),
-        tools: strings(registers.tools),
+        tools: declaredTools(raw).map((tool) => tool.name),
         env: strings(raw.env),
       });
     }

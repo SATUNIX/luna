@@ -6,22 +6,55 @@
   "tier": "T2-T4",
   "layer": 5,
   "entry": "index.ts",
-  "hooks": ["session_start", "tool_call", "tool_result", "turn_end"],
-  "registers": { "tools": [], "commands": ["boost"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_start",
+    "tool_call",
+    "tool_result",
+    "turn_end"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "boost"
+    ]
+  },
+  "shared": [
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/progress-guard-agsix-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path", "node:crypto"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path",
+      "node:crypto"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
-  "profileRequires": ["context-sieve"],
+  "profileRequires": [
+    "context-sieve"
+  ],
   "pulls": [],
-  "env": ["PI_KIT_GUARD_MODE", "PI_KIT_GUARD_REPEAT", "PI_KIT_GUARD_STALL", "PI_KIT_GUARD_OSC", "PI_KIT_GUARD_ESCALATE"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_GUARD_MODE",
+    "PI_KIT_GUARD_REPEAT",
+    "PI_KIT_GUARD_STALL",
+    "PI_KIT_GUARD_OSC",
+    "PI_KIT_GUARD_ESCALATE"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

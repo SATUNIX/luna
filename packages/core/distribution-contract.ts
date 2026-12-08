@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistryEntries, type RegistryEntry } from "./registry.ts";
+import { declaredTools } from "./lib/manifests.ts";
 import { DistributionConfigSchema, validatePreviousSources } from "./lib/distribution.ts";
 import { isRecord, parseJson } from "./lib/guard.ts";
 import { parseProfile, type Profile } from "./lib/profiles.ts";
@@ -59,6 +60,9 @@ function stringAt(value: unknown, ...keys: string[]): string {
 }
 
 const unique = (values: readonly string[]): string[] => [...new Set(values)].sort();
+
+/** The tool names a capability's manifest declares (`registers.tools[].name`). */
+const declaredToolNames = (entry: RegistryEntry): string[] => declaredTools(entry).map((tool) => tool.name);
 
 /** The strings of a manifest array (anything else reads as empty). */
 function manifestStrings(entry: RegistryEntry, section: string, key: string): string[] {
@@ -116,7 +120,7 @@ export function buildDistributionContract(): DistributionContract {
         ...profile,
         name: profile.name ?? fallbackName,
         include,
-        declaredTools: unique(included.flatMap((capability) => manifestStrings(capability, "registers", "tools"))),
+        declaredTools: unique(included.flatMap((capability) => declaredToolNames(capability))),
         declaredServices: unique(included.flatMap((capability) => manifestStrings(capability, "runtime", "services"))),
         experimental: included.filter((capability) => capability.status === "experimental").map((capability) => capability.name),
       };
@@ -133,7 +137,7 @@ export function buildDistributionContract(): DistributionContract {
 export function duplicateToolProblems(profileName: string, loaded: readonly RegistryEntry[]): string[] {
   const owners = new Map<string, string[]>();
   for (const capability of loaded) {
-    for (const tool of unique(manifestStrings(capability, "registers", "tools"))) owners.set(tool, [...(owners.get(tool) ?? []), capability.name]);
+    for (const tool of unique(declaredToolNames(capability))) owners.set(tool, [...(owners.get(tool) ?? []), capability.name]);
   }
   return [...owners]
     .filter(([, names]) => names.length > 1)

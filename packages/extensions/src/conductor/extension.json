@@ -6,22 +6,65 @@
   "tier": "T3",
   "layer": 4,
   "entry": "index.ts",
-  "hooks": ["before_agent_start", "tool_call"],
-  "registers": { "tools": ["dispatch_validator", "dispatch_specialist"], "commands": ["engagement"] },
-  "profiles": ["self-improving", "engagement"],
+  "hooks": [
+    "before_agent_start",
+    "tool_call"
+  ],
+  "registers": {
+    "tools": [
+      {
+        "name": "dispatch_validator",
+        "risk": "delegation"
+      },
+      {
+        "name": "dispatch_specialist",
+        "risk": "delegation"
+      }
+    ],
+    "commands": [
+      "engagement"
+    ]
+  },
+  "shared": [
+    "input-owner.ts",
+    "open-tool-calls.ts",
+    "safe-fs.ts"
+  ],
+  "tests": [
+    "tests/conductor-agent-synth-smoke.ts",
+    "tests/conductor-engagement-smoke.ts",
+    "tests/conductor-recursion-smoke.ts",
+    "tests/conductor-specialist-bounds-smoke.ts",
+    "tests/conductor-validator-smoke.ts"
+  ],
   "enabledByDefault": false,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:child_process", "node:crypto", "node:fs", "node:os", "node:path", "node:url"],
+    "nodeBuiltins": [
+      "node:child_process",
+      "node:crypto",
+      "node:fs",
+      "node:os",
+      "node:path",
+      "node:url"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
-  "profileRequires": ["context-sieve"],
+  "profileRequires": [
+    "context-sieve"
+  ],
   "pulls": [],
   "env": [],
-  "provenance": { "origin": "custom" },
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

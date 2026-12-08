@@ -4,21 +4,41 @@
   "summary": "Instant deterministic /compress: compacts through pi's native pipeline but builds the summary from user asks and assistant replies only, with no model call.",
   "category": "workflow",
   "entry": "index.ts",
-  "hooks": ["session_before_compact"],
-  "registers": { "tools": [], "commands": ["compress"] },
-  "profiles": ["balanced", "long-horizon", "self-improving", "engagement", "lite"],
+  "hooks": [
+    "session_before_compact"
+  ],
+  "registers": {
+    "tools": [],
+    "commands": [
+      "compress"
+    ]
+  },
+  "tests": [
+    "tests/compress-smoke.ts"
+  ],
   "enabledByDefault": true,
-  "platforms": ["windows", "linux", "darwin"],
+  "platforms": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
   "runtime": {
-    "nodeBuiltins": ["node:fs", "node:path"],
+    "nodeBuiltins": [
+      "node:fs",
+      "node:path"
+    ],
     "npm": [],
     "piPeers": [],
     "services": [],
     "models": []
   },
   "pulls": [],
-  "env": ["PI_KIT_COMPRESS_MAX_CHARS"],
-  "provenance": { "origin": "custom" },
+  "env": [
+    "PI_KIT_COMPRESS_MAX_CHARS"
+  ],
+  "provenance": {
+    "origin": "custom"
+  },
   "homeRepo": null,
   "status": "beta"
 }

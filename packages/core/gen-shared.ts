@@ -6,6 +6,8 @@
  * packages/core imports), and the role-runner image ships without packages/core,
  * so each consumer holds a generated copy of the helper it uses: a fixed header naming the source,
  * then the source byte for byte. One source means one behaviour: a fix lands everywhere at once.
+ * Which module carries which helper is stated by the module: the `shared` list of its
+ * `extension.json`. This file keeps no list of its own.
  *
  *   node packages/core/gen-shared.ts           # (re)write every copy
  *   node packages/core/gen-shared.ts --check   # exit 1 when a copy is missing or differs
@@ -18,134 +20,53 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadModules, type Module } from "./lib/manifests.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export const SHARED_DIR = "packages/core/shared";
 
-/** Source file in SHARED_DIR -> the repository paths of its generated copies. */
-export const SHARED_COPIES: Readonly<Record<string, readonly string[]>> = {
-  "safe-fs.ts": [
-    "packages/extensions/src/autonomous-loop/shared/safe-fs.ts",
-    "packages/extensions/src/branch-lab/shared/safe-fs.ts",
-    "packages/extensions/src/conductor/shared/safe-fs.ts",
-    "packages/extensions/src/control-center/shared/safe-fs.ts",
-    "packages/extensions/src/context-sieve/shared/safe-fs.ts",
-    "packages/extensions/src/goal-core/shared/safe-fs.ts",
-    "packages/extensions/src/guidelines/shared/safe-fs.ts",
-    "packages/extensions/src/herdr/shared/safe-fs.ts",
-    "packages/extensions/src/human-console/shared/safe-fs.ts",
-    "packages/extensions/src/memory-local/shared/safe-fs.ts",
-    "packages/extensions/src/orchestrator/shared/safe-fs.ts",
-    "packages/extensions/src/engagement-governance/shared/safe-fs.ts",
-    "packages/extensions/src/progress-guard/shared/safe-fs.ts",
-    "packages/extensions/src/recovery-orchestrator/shared/safe-fs.ts",
-    "packages/extensions/src/save/shared/safe-fs.ts",
-    "packages/extensions/src/session-helpers/shared/safe-fs.ts",
-    "packages/extensions/src/secret-guard/shared/safe-fs.ts",
-    "packages/extensions/src/self-improvement/shared/safe-fs.ts",
-    "packages/extensions/src/skill-forge/shared/safe-fs.ts",
-    "packages/extensions/src/task-graph/shared/safe-fs.ts",
-    "packages/extensions/src/tool-firewall/shared/safe-fs.ts",
-    "packages/extensions/src/trace-ledger/shared/safe-fs.ts",
-    "packages/extensions/src/verifier-board/shared/safe-fs.ts",
-    "packages/extensions/src/verify-gate/shared/safe-fs.ts",
-    "packages/extensions/third_party/caveman/shared/safe-fs.ts",
-    "packages/extensions/third_party/plan-mode/shared/safe-fs.ts",
-    "packages/extensions/third_party/protected-paths/shared/safe-fs.ts",
-    "packages/extensions/third_party/subagent/shared/safe-fs.ts",
-    "packages/extensions/third_party/todo/shared/safe-fs.ts",
-  ],
-  "agent-state.ts": [
-    "packages/extensions/src/herdr/shared/agent-state.ts",
-  ],
-  "ceiling.ts": [
-    "packages/extensions/src/goal-core/shared/ceiling.ts",
-    "packages/extensions/src/tool-firewall/shared/ceiling.ts",
-  ],
-  "refusal-record.ts": [
-    "packages/extensions/src/secret-guard/shared/refusal-record.ts",
-    "packages/extensions/src/tool-firewall/shared/refusal-record.ts",
-    "packages/extensions/third_party/protected-paths/shared/refusal-record.ts",
-  ],
-  "redact.ts": [
-    "packages/extensions/src/herdr/shared/redact.ts",
-    "packages/extensions/src/memory-mem0/shared/redact.ts",
-    "packages/extensions/src/memory-vault/shared/redact.ts",
-    "packages/extensions/src/save/shared/redact.ts",
-    "packages/extensions/src/session-helpers/shared/redact.ts",
-    "packages/extensions/src/tool-firewall/shared/redact.ts",
-    "packages/extensions/third_party/subagent/shared/redact.ts",
-    "packages/role-runner/src/shared/redact.ts",
-  ],
-  "kit-source.ts": [
-    "packages/extensions/src/remote-control/shared/kit-source.ts",
-    "packages/extensions/src/session-helpers/shared/kit-source.ts",
-    "packages/extensions/src/web-console/shared/kit-source.ts",
-  ],
-  "node-runtime.ts": [
-    "packages/extensions/src/autonomy-run/shared/node-runtime.ts",
-    "packages/extensions/src/kit-update/shared/node-runtime.ts",
-    "packages/extensions/src/remote-control/shared/node-runtime.ts",
-    "packages/extensions/src/session-helpers/shared/node-runtime.ts",
-    "packages/extensions/src/web-console/shared/node-runtime.ts",
-    "packages/extensions/third_party/subagent/shared/node-runtime.ts",
-  ],
-  "inline-guard.ts": [
-    "packages/extensions/src/tool-firewall/shared/inline-guard.ts",
-    "packages/extensions/third_party/protected-paths/shared/inline-guard.ts",
-  ],
-  "shell.ts": [
-    "packages/extensions/src/tool-firewall/shared/shell.ts",
-    "packages/extensions/third_party/protected-paths/shared/shell.ts",
-  ],
-  "input-owner.ts": [
-    "packages/extensions/src/conductor/shared/input-owner.ts",
-    "packages/extensions/src/control-center/shared/input-owner.ts",
-    "packages/extensions/src/effort/shared/input-owner.ts",
-    "packages/extensions/src/human-console/shared/input-owner.ts",
-    "packages/extensions/src/engagement-governance/shared/input-owner.ts",
-    "packages/extensions/src/tool-firewall/shared/input-owner.ts",
-    "packages/extensions/third_party/subagent/shared/input-owner.ts",
-  ],
-  "open-tool-calls.ts": [
-    "packages/extensions/src/conductor/shared/open-tool-calls.ts",
-    "packages/extensions/third_party/subagent/shared/open-tool-calls.ts",
-  ],
-  "carried-notes.ts": [
-    "packages/extensions/src/memory-vault/shared/carried-notes.ts",
-    "packages/extensions/src/skill-router/shared/carried-notes.ts",
-  ],
-  "fingerprint.ts": [
-    "packages/extensions/src/verify-gate/shared/fingerprint.ts",
-    "packages/extensions/third_party/subagent/shared/fingerprint.ts",
-  ],
-  "safe-regex.ts": [
-    "packages/extensions/src/skill-router/shared/safe-regex.ts",
-    "packages/extensions/third_party/subagent/shared/safe-regex.ts",
-  ],
-  "profile-names.ts": [
-    "packages/extensions/src/control-center/shared/profile-names.ts",
-    "packages/extensions/src/effort/shared/profile-names.ts",
-    "packages/extensions/src/kit-update/shared/profile-names.ts",
-    "packages/extensions/src/session-helpers/shared/profile-names.ts",
-    "packages/extensions/src/tool-firewall/shared/profile-names.ts",
-    "packages/extensions/third_party/custom-footer/shared/profile-names.ts",
-  ],
-  "user-profile.ts": [
-    "packages/extensions/src/session-helpers/shared/user-profile.ts",
-  ],
-  "say.ts": [
-    "packages/extensions/src/control-center/shared/say.ts",
-    "packages/extensions/src/session-helpers/shared/say.ts",
-  ],
-  "visible-text.ts": [
-    "packages/extensions/src/control-center/shared/visible-text.ts",
-    "packages/extensions/src/autonomy-run/shared/visible-text.ts",
-    "packages/extensions/third_party/subagent/shared/visible-text.ts",
-    "packages/extensions/third_party/custom-footer/shared/visible-text.ts",
-  ],
+/**
+ * Copies held outside the extension tree. An extension states the helpers it carries in its own
+ * manifest (`shared`); only a consumer with no manifest is listed here.
+ */
+const OTHER_COPIES: Readonly<Record<string, readonly string[]>> = {
+  "redact.ts": ["packages/role-runner/src/shared/redact.ts"],
 };
+
+/**
+ * Source file in SHARED_DIR -> the repository paths of its generated copies, derived from every
+ * module manifest's `shared` list (packages/core/lib/manifests.ts) plus OTHER_COPIES.
+ */
+export function sharedCopies(modules: readonly Module[] = loadModules()): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const module of modules) {
+    for (const source of module.shared) (out[source] ??= []).push(`${module.rel}/shared/${source}`);
+  }
+  for (const [source, copies] of Object.entries(OTHER_COPIES)) (out[source] ??= []).push(...copies);
+  for (const copies of Object.values(out)) copies.sort();
+  return out;
+}
+
+/** The copy table as the manifests state it now. */
+export const SHARED_COPIES: Readonly<Record<string, readonly string[]>> = sharedCopies();
+
+/**
+ * Generated copies on disk that no manifest claims: a `shared/*.ts` file with the generated header
+ * whose module does not list it. Such a copy would never be refreshed, so it is a failure.
+ */
+export function unclaimedCopies(modules: readonly Module[] = loadModules()): string[] {
+  const out: string[] = [];
+  for (const module of modules) {
+    const dir = path.join(module.dir, "shared");
+    if (!fs.existsSync(dir)) continue;
+    for (const file of fs.readdirSync(dir).sort()) {
+      if (!file.endsWith(".ts") || module.shared.includes(file)) continue;
+      if (fs.readFileSync(path.join(dir, file), "utf8").startsWith("// GENERATED from")) out.push(`${module.rel}/shared/${file}`);
+    }
+  }
+  return out;
+}
 
 /** The exact text a copy of `source` must hold. */
 export function expectedCopy(source: string, sourceText: string): string {
@@ -164,6 +85,7 @@ function consumerPresent(root: string, copy: string): boolean {
 /** Problems with the copies under `root`: one line per missing or differing copy. */
 export function checkSharedCopies(root: string = ROOT): string[] {
   const problems: string[] = [];
+  if (root === ROOT) for (const copy of unclaimedCopies()) problems.push(`${copy} is a generated copy its module's manifest does not list under "shared"`);
   for (const [source, copies] of Object.entries(SHARED_COPIES)) {
     const sourcePath = path.join(root, SHARED_DIR, source);
     if (!fs.existsSync(sourcePath)) {

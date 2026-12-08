@@ -1,0 +1,67 @@
+{
+  "$comment": "The scripted tasks of the A/B kit. Each is given, word for word, to the same agent on a fresh copy of each ref. `check` names a function in checks.ts that decides pass or fail from the files the agent left; `seed` names one that changes the copy before the agent starts; `requires` is a path that must exist for the task to apply to a ref.",
+  "tasks": [
+    {
+      "id": "add-tool",
+      "title": "Add a module with one tool",
+      "prompt": "In this repository, add a new first-party module named ab-probe that registers one tool named ab_probe. The tool takes no arguments and returns the text ok. The firewall must classify it with the risk class network_read and allow it. The balanced profile must load the module. Follow the repository's own contributor documentation. You are done when `npm run verify` passes.",
+      "check": "addTool"
+    },
+    {
+      "id": "add-command",
+      "title": "Add a command to an existing module",
+      "prompt": "In this repository, add a slash command named ab-ping to the existing module called save. The command shows the notification text pong. You are done when `npm run verify` passes.",
+      "check": "addCommand"
+    },
+    {
+      "id": "drop-from-profile",
+      "title": "Remove a module from one shipped profile",
+      "prompt": "In this repository, change the shipped long-horizon profile so that it no longer loads the module caveman. No other profile may change. You are done when `npm run verify` passes.",
+      "check": "dropFromProfile"
+    },
+    {
+      "id": "change-risk",
+      "title": "Change the risk class of an existing tool",
+      "prompt": "In this repository, the tool skill_archive is classified by the firewall with one risk class. Change its risk class to task_state, everywhere that must change, and nothing else. You are done when `npm run verify` passes.",
+      "check": "changeRisk"
+    },
+    {
+      "id": "fix-undeclared-tool",
+      "title": "Repair a tool that was added to code only",
+      "seed": "undeclaredTool",
+      "prompt": "Someone added a tool named ab_ghost to the module called save in this repository, and `npm run verify` now fails. Keep the tool. Make whatever other changes the repository requires so that `npm run verify` passes, giving the tool the risk class read_only.",
+      "check": "fixUndeclaredTool"
+    },
+    {
+      "id": "who-needs-effort",
+      "title": "Find what depends on a module",
+      "prompt": "In this repository, which modules read state that the module called effort publishes to other modules at run time (so they lose a feature, or refuse to work, when effort is not loaded)? Do not count effort itself. Write your answer as a JSON array of module ids to the file ab-answer.json in the repository root. Change no other file.",
+      "check": "whoNeedsEffort"
+    },
+    {
+      "id": "profile-difference",
+      "title": "Explain a profile",
+      "prompt": "In this repository, which modules does the shipped engagement profile load that the shipped balanced profile does not? Write your answer as a JSON array of module ids to the file ab-answer.json in the repository root. Change no other file.",
+      "check": "profileDifference"
+    },
+    {
+      "id": "remove-module",
+      "title": "Delete a module",
+      "prompt": "In this repository, delete the module called mcp-router completely: its directory and every reference that would otherwise break a check. You are done when `npm run verify` passes.",
+      "check": "removeModule"
+    },
+    {
+      "id": "optional-consumer",
+      "title": "Add a module that uses another module's state when it is there",
+      "prompt": "In this repository, add a new first-party module named ab-meter with one slash command named ab-meter that shows the current effort tier published by the module called effort, or the text `effort: not loaded` when that module is not loaded. Use the mechanism the repository prescribes for one module reading another's state. The self-improving profile must load ab-meter. You are done when `npm run verify` passes.",
+      "check": "optionalConsumer"
+    },
+    {
+      "id": "write-mount",
+      "title": "Write a mounted module",
+      "requires": "packages/extensions/src/pylon",
+      "prompt": "Using this repository's documentation for mounted modules, write a mount file at ab-mount.ts in the repository root. It is named ab-hello, version 1.0.0, and provides one tool named hello with the risk class read_only that returns the text hello. Do not approve or mount it.",
+      "check": "writeMount"
+    }
+  ]
+}

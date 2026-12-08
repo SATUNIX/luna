@@ -3,8 +3,6 @@
   "name": "spec-plan",
   "summary": "Encourages spec-before-code discipline: warns when large write/edit operations lack a corresponding plan or spec file in the project.",
   "category": "planning",
-  "tier": "T1",
-  "layer": 3,
   "entry": "index.ts",
   "hooks": [
     "tool_call"
@@ -16,30 +14,15 @@
   "tests": [
     "tests/spec-plan-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:fs",
       "node:path"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_SPEC_PLAN_MIN_LINES",
     "PI_KIT_SPEC_PLAN_STRICT"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "stable"
 }

@@ -24,6 +24,7 @@ import { say, usageError } from "./shared/say.ts";
 import { appendFileSafe } from "./shared/safe-fs.ts";
 import { redact } from "./shared/redact.ts";
 import { nodeRuntime } from "./shared/node-runtime.ts";
+import { EVERY_INSTALL, LOCKED } from "./shared/protections.ts";
 import { RENAMED_EXTENSIONS, migrateStoredExtension, migrateStoredProfile, renamedProfileMessage } from "./shared/profile-names.ts";
 import { BLANK, createUserProfile, listUserProfiles, loadUserProfile, userProfilesDir } from "./shared/user-profile.ts";
 
@@ -675,10 +676,9 @@ export function unfilteredKitEntry(settingsFile: string): boolean {
 // The mechanics (snapshot, verify, rollback) live in ./profile-switch.ts; this part decides which
 // files a switch can touch and what the requested profile expects, then drives the installer.
 
-// Extensions whose absence widens what the agent may do; /profile status flags them. Extensions may
-// not import core, so this is a copy: tests/profile-safety-smoke.ts pins it to the protections in
-// distribution.json requiredProfileExtensions.
-export const MANDATORY_PROTECTION: readonly string[] = ["tool-firewall", "protected-paths"];
+// Extensions whose absence widens what the agent may do and that every install loads; /profile
+// status flags them. Both lists come from the manifests' `protection` flags (shared/protections.ts).
+export const MANDATORY_PROTECTION: readonly string[] = LOCKED.filter((name) => EVERY_INSTALL.includes(name));
 const NOTABLE_EXTENSIONS = [
   "tool-firewall", "protected-paths", "verify-gate", "verifier-board", "trigger-compact", "context-sieve",
   "finish-reason-retry", "autonomous-loop", "autonomy-run", "conductor", "subagent", "delegation-guard", "effort", "memory-vault", "goal-core",

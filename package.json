@@ -47,6 +47,7 @@
     "packages/core/lib/**",
     "packages/core/shared/profile-names.ts",
     "packages/core/shared/user-profile.ts",
+    "packages/core/shared/protections.ts",
     "packages/core/shared/safe-fs.ts",
     "packages/core/shared/kit-source.ts",
     "packages/core/shared/ceiling.ts",

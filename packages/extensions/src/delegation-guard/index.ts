@@ -1,4 +1,5 @@
 import { announceColdStart } from "./cold-start.ts";
+import { CHILD, LOCKED } from "./shared/protections.ts";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import fs from "node:fs";
 import os from "node:os";
@@ -17,7 +18,7 @@ announceColdStart();
 //
 //   - the child loads the mandatory protections (tool-firewall, secret-guard, protected-paths)
 //     and any task-specific governance the parent runs (engagement governance), every extension whose
-//     manifest says `childGovernance: true` and that the PARENT actually has loaded;
+//     manifest carries the `child` protection flag and that the PARENT actually has loaded;
 //   - a protection that cannot be located, or an override that tries to drop one, refuses the
 //     launch (fail closed, with the reason), never a silently weaker child;
 //   - the launch reserves against the shared effort ledger (budgets bind at every depth) and the
@@ -33,8 +34,8 @@ export const PROTECTIONS_KEY = Symbol.for("pi-kit.protections");
 export const EFFORT_KEY = Symbol.for("pi-kit.effort");
 const EX_CONFIG = 78;
 
-/** The three protections every child needs whenever its parent has them. */
-export const MANDATORY_PROTECTIONS = ["tool-firewall", "secret-guard", "protected-paths"] as const;
+/** The locked protections: every child needs each one its parent has. */
+export const MANDATORY_PROTECTIONS: readonly string[] = LOCKED;
 /** Kit extensions a child gets by default when the operator has them enabled (not governance). */
 export const DEFAULT_COMPANIONS = ["finish-reason-retry", "todo"];
 
@@ -117,9 +118,13 @@ function readJson(file: string): Record<string, unknown> | null {
   }
 }
 
-/** Names of kit extensions whose manifest declares `childGovernance: true`. */
+/**
+ * Names of kit extensions whose manifest carries the `child` protection flag. When no manifest can
+ * be read at all, the generated table stands in: a missing kit directory never means "no governance".
+ */
 export function governanceExtensions(): string[] {
   const names: string[] = [];
+  let manifestsRead = 0;
   for (const avenue of ["src", "third_party"]) {
     const dir = path.join(extensionsRoot(), avenue);
     let entries: string[];
@@ -130,10 +135,14 @@ export function governanceExtensions(): string[] {
     }
     for (const name of entries) {
       if (name.startsWith("_")) continue;
-      if (readJson(path.join(dir, name, "extension.json"))?.childGovernance === true) names.push(name);
+      const manifest = readJson(path.join(dir, name, "extension.json"));
+      if (manifest === null) continue;
+      manifestsRead++;
+      const protection: unknown = manifest.protection;
+      if (Array.isArray(protection) && protection.includes("child")) names.push(name);
     }
   }
-  return names.sort();
+  return manifestsRead === 0 ? [...CHILD].sort() : names.sort();
 }
 
 /** Kit extensions the operator enabled (global + project settings), or null when the kit entry is unfiltered / not found. */
@@ -219,7 +228,7 @@ interface EffortRegistry {
 const refuse = (code: string, reason: string): Prepared => ({ ok: false, code, reason });
 
 /**
- * Names the child must load: every governance extension (manifest `childGovernance: true`) that
+ * Names the child must load: every governance extension (manifest `protection` includes `child`) that
  * the parent process actually registered, plus the mandatory protections the parent has. When
  * this process has no protections registry at all (nothing to inherit), only this guard itself.
  */

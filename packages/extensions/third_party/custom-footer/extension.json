@@ -3,8 +3,6 @@
   "name": "custom-footer",
   "summary": "Status bar: three densities (light, default, heavy) built from prioritised segments that survive narrow terminals, showing identity, model and thinking, profile and effort tier, context headroom, live agents, and the boundary, compaction and failure warnings first. Costs are labelled measured, estimated or unknown. Also live activity, tips and a todo checklist, and an ASCII cat whose face shows the agent's state (/footer cat on|off). /footer status is the accessible detail view; /footer light|default|heavy|off|config.",
   "category": "ui",
-  "tier": "T1",
-  "layer": 3,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -38,25 +36,14 @@
   "tests": [
     "tests/status-bar-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "child_process",
       "fs",
       "os",
       "path"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_COST_INPUT_PER_MTOK",
     "PI_KIT_COST_OUTPUT_PER_MTOK",
@@ -69,9 +56,5 @@
     "PI_KIT_CAT",
     "PI_KIT_FIREWALL_CONFIG"
   ],
-  "provenance": {
-    "origin": "vendored"
-  },
-  "homeRepo": null,
   "status": "stable"
 }

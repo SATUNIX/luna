@@ -3,8 +3,6 @@
   "name": "self-improvement",
   "summary": "The /improve self-improvement cycle: mine traces → propose a reviewable AGENTS.md diff (never a live model, never auto-committed). Applies only when explicitly armed (/improve arm [id]), which applies a proposal already written for review rather than mining again, and only to the allowlisted AGENTS.md 'Learned notes' section.",
   "category": "execution",
-  "tier": "T4",
-  "layer": 6,
   "entry": "index.ts",
   "hooks": [],
   "registers": {
@@ -19,30 +17,13 @@
   "tests": [
     "tests/self-improvement-smoke.ts"
   ],
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:crypto",
       "node:fs",
       "node:path"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [
-    "trace-ledger"
-  ],
   "env": [],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

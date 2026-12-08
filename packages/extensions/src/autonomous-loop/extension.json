@@ -3,8 +3,6 @@
   "name": "autonomous-loop",
   "summary": "Autonomous loop mode. /loop <goal> activates; agent re-queues itself after each turn via pi.sendUserMessage followUp. /loop stop (operator) or the loop_complete tool (model) exits; an aborted or errored turn stops it. Max iterations guarded by PI_KIT_LOOP_MAX (default 20).",
   "category": "workflow",
-  "tier": "T3",
-  "layer": 4,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -25,35 +23,18 @@
   "shared": [
     "safe-fs.ts"
   ],
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:fs",
       "node:path",
       "node:crypto"
-    ],
-    "npm": [],
-    "piPeers": [
-      "typebox"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
   "profileRequires": [
     "context-sieve"
   ],
-  "pulls": [],
   "env": [
     "PI_KIT_LOOP_MAX"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

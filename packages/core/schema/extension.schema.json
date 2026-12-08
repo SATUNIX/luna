@@ -9,7 +9,6 @@
     "category",
     "entry",
     "hooks",
-    "platforms",
     "runtime",
     "status"
   ],
@@ -21,7 +20,7 @@
     "name": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Stable identity \u2014 never changes across avenues"
+      "description": "Stable identity — never changes across avenues"
     },
     "summary": {
       "type": "string",
@@ -38,26 +37,18 @@
         "ui"
       ]
     },
-    "tier": {
-      "type": "string",
-      "enum": [
-        "T0",
-        "T1",
-        "T2",
-        "T3",
-        "T4",
-        "T1-T4",
-        "T2-T4",
-        "T2-T3",
-        "T1-T3"
-      ],
-      "description": "Capability tier (docs/concepts.md, Tiers)"
-    },
-    "layer": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 6,
-      "description": "Architecture layer (docs/concepts.md, Layers): 1=substrate, 2=tool-surface, 3=context+memory, 4=orchestration, 5=verification, 6=observability"
+    "protection": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "locked",
+          "every-install",
+          "child"
+        ]
+      },
+      "description": "Independent safety rules this module is under (absent: none). locked: a user profile or override may not remove it, and a shipped profile that omits it says why in its own 'omits'. every-install: the installer always adds it. child: a child session must load it when its parent has it. Every protection list in the kit is generated from this field."
     },
     "entry": {
       "type": "string",
@@ -184,69 +175,21 @@
       },
       "description": "Repository-relative test entry points this module owns. Each gets a package.json script (packages/core/generate.ts), and a change under the module's directory plans them (packages/core/lib/check-map.ts)."
     },
-    "enabledByDefault": {
-      "type": "boolean"
-    },
-    "childGovernance": {
-      "type": "boolean",
-      "description": "true = the extension is a mandatory protection or task governance that every child session (subagent, reviewer, validator, grandchild) must load whenever the parent session has it enabled. Read by delegation-guard; a child that cannot load one fails closed."
-    },
-    "platforms": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "windows",
-          "linux",
-          "darwin"
-        ]
-      },
-      "minItems": 1
-    },
     "runtime": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
-        "nodeBuiltins",
-        "npm",
-        "piPeers",
-        "services",
-        "models"
+        "nodeBuiltins"
       ],
+      "description": "What the module needs at run time. nodeBuiltins lists the Node built-in modules it imports; a test checks the list against the code.",
       "properties": {
         "nodeBuiltins": {
           "type": "array",
           "items": {
             "type": "string"
           }
-        },
-        "npm": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "piPeers": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "services": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "models": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
         }
       }
-    },
-    "pulls": {
-      "type": "array"
     },
     "profileRequires": {
       "type": "array",
@@ -284,27 +227,9 @@
         }
       }
     },
-    "provenance": {
-      "type": "object",
-      "required": [
-        "origin"
-      ],
-      "properties": {
-        "origin": {
-          "type": "string",
-          "enum": [
-            "custom",
-            "vendored",
-            "external"
-          ]
-        }
-      }
-    },
     "homeRepo": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string",
+      "description": "Written by the extract command into the extracted copy: where that copy lives. Absent inside the kit."
     },
     "status": {
       "type": "string",

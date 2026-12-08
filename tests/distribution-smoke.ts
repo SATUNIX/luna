@@ -14,7 +14,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readDistribution, parseGitSource, gitSourceFor, releaseTags, latestRelease, channelOfGitSource, isChannel, isLegacyGitSource, isPreviousGitSource, readRequiredProfileExtensions } from "../packages/core/lib/distribution.ts";
+import { readDistribution, parseGitSource, gitSourceFor, releaseTags, latestRelease, channelOfGitSource, isChannel, isLegacyGitSource, isPreviousGitSource } from "../packages/core/lib/distribution.ts";
 import { SettingsSchema, findPackageEntry, removeOtherKitEntries } from "../packages/core/lib/settings.ts";
 import { isolateKitEnv } from "../packages/core/eval/harness.ts";
 import { parseJsonAs } from "../packages/core/lib/guard.ts";
@@ -171,7 +171,7 @@ const tests = {
       }
       fs.copyFileSync(path.join(ROOT, "package.json"), path.join(fixture, "package.json"));
       const current = "git:github.com/SATUNIX/luna";
-      writeJson(path.join(fixture, "packages", "core", "distribution.json"), { delivery: "git", requiredProfileExtensions: readRequiredProfileExtensions(), git: { source: current, previousSources: [PREVIOUS] } });
+      writeJson(path.join(fixture, "packages", "core", "distribution.json"), { delivery: "git", git: { source: current, previousSources: [PREVIOUS] } });
       const installer = path.join(fixture, "packages", "core", "install.ts");
       for (const channel of ["next", "0.2.1-beta.0"]) {
         const source = channel === "next" ? PREVIOUS : `${PREVIOUS}@v${channel}`;
@@ -198,7 +198,7 @@ const tests = {
       }
       fs.copyFileSync(path.join(ROOT, "package.json"), path.join(fixture, "package.json"));
       const installer = path.join(fixture, "packages", "core", "install.ts");
-      const config = (enabled: unknown): void => writeJson(path.join(fixture, "packages", "core", "distribution.json"), { delivery: "git", requiredProfileExtensions: readRequiredProfileExtensions(), npm: { package: "@satunix/pi-system", enabled } });
+      const config = (enabled: unknown): void => writeJson(path.join(fixture, "packages", "core", "distribution.json"), { delivery: "git", npm: { package: "@satunix/pi-system", enabled } });
       for (const notTrue of [false, "true", 1]) {
         config(notTrue);
         const refused = dryRun(installer, ["--channel", "next", "--mode", "npm", "--profile", "lite"], { agent });

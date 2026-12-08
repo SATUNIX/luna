@@ -17,6 +17,7 @@ import { DistributionConfigSchema, validatePreviousSources } from "./lib/distrib
 import { isRecord, parseJson } from "./lib/guard.ts";
 import { parseProfile, type Profile } from "./lib/profiles.ts";
 import { WORKSPACE_ROOT, PROFILES_DIR, CORE_DIR } from "./lib/paths.ts";
+import { EVERY_INSTALL } from "./shared/protections.ts";
 
 /** The raw packages/core/distribution.json, plus the composition base the contract enforces. */
 export interface DistributionMetadata {
@@ -87,8 +88,8 @@ export function readDistributionMetadata(file: string = path.join(CORE_DIR, "dis
   validatePreviousSources(config.git?.previousSources);
   const out: DistributionMetadata = {};
   for (const [key, value] of Object.entries(raw)) out[key] = value;
-  const required = raw.requiredProfileExtensions;
-  if (Array.isArray(required)) out.requiredProfileExtensions = required.filter((item): item is string => typeof item === "string");
+  // The every-install base is a fact of the module manifests, not of this file.
+  out.requiredProfileExtensions = [...EVERY_INSTALL];
   return out;
 }
 
@@ -182,7 +183,7 @@ export function distributionContractProblems(contract: DistributionContract): st
   return problems;
 }
 
-/** The mandatory profile base from distribution.json, refusing to proceed if the contract is broken. */
+/** The every-install base (the manifests' `every-install` flag), refusing to proceed if the contract is broken. */
 export function requiredProfileExtensions(): string[] {
   const contract = buildDistributionContract();
   const problems = distributionContractProblems(contract);

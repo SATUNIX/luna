@@ -3,8 +3,6 @@
   "name": "dirty-repo-guard",
   "summary": "Prompts (or blocks in non-interactive mode) when switching or forking sessions with uncommitted git changes.",
   "category": "safety",
-  "tier": "T0",
-  "layer": 1,
   "entry": "index.ts",
   "hooks": [
     "session_before_switch",
@@ -14,24 +12,9 @@
     "tools": [],
     "commands": []
   },
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
-    "nodeBuiltins": [],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    "nodeBuiltins": []
   },
-  "pulls": [],
   "env": [],
-  "provenance": {
-    "origin": "vendored"
-  },
-  "homeRepo": null,
   "status": "stable"
 }

@@ -117,7 +117,7 @@ export interface OverridesKit {
   extensionExists: (name: string) => boolean;
   skills: readonly string[];
   prompts: readonly string[];
-  /** distribution.json's requiredProfileExtensions: a removal of one is ignored with a warning. */
+  /** The every-install modules: a removal of one is ignored with a warning. */
   required?: readonly string[];
   /** The overrides file named in messages (default: overridesPath()). */
   file?: string;
@@ -153,7 +153,7 @@ export function reconcileOverrides(overrides: Overrides, kit: OverridesKit): Rec
           `Delete "${name}" from extensions.remove (or delete the file), then retry.`,
       );
     } else if (kit.required?.includes(name)) {
-      warnings.push(`${where}: extensions.remove "${name}" was ignored: every profile requires it (requiredProfileExtensions in distribution.json)`);
+      warnings.push(`${where}: extensions.remove "${name}" was ignored: every profile requires it (its manifest sets the every-install protection)`);
     }
   }
   const removable = (n: string): boolean => !kit.required?.includes(n) || MANDATORY_PROTECTION_EXTENSIONS.includes(n);

@@ -3,8 +3,10 @@
   "name": "delegation-guard",
   "summary": "The single launch contract for child pi sessions. Every delegation path (subagents, workflows, completion review, conductor specialists and validators) gets its extension arguments and environment here: mandatory protections and task governance always load, a missing protection refuses the launch, the launch reserves against the shared effort budget, and the child verifies before any tool runs that everything required registered itself, otherwise it blocks all tools and exits.",
   "category": "safety",
-  "tier": "T1",
-  "layer": 4,
+  "protection": [
+    "every-install",
+    "child"
+  ],
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -15,14 +17,11 @@
     "tools": [],
     "commands": []
   },
+  "shared": [
+    "protections.ts"
+  ],
   "tests": [
     "tests/delegation-guard-smoke.ts"
-  ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
   ],
   "runtime": {
     "nodeBuiltins": [
@@ -31,24 +30,12 @@
       "os",
       "path",
       "url"
-    ],
-    "npm": [],
-    "piPeers": [
-      "@earendil-works/pi-coding-agent"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_CHILD_REQUIRE",
     "PI_KIT_SUBAGENT_EXTENSIONS",
     "PI_KIT_EXTENSIONS_ROOT"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
-  "status": "beta",
-  "childGovernance": true
+  "status": "beta"
 }

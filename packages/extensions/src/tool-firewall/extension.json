@@ -3,8 +3,11 @@
   "name": "tool-firewall",
   "summary": "Autonomy gate for every tool call: parses shell commands into their real effects, tiers them (low/medium/high/critical) with session history, auto-allows routine work, judges medium actions in auto mode, learns from operator decisions and denies critical ones.",
   "category": "safety",
-  "tier": "T0",
-  "layer": 2,
+  "protection": [
+    "locked",
+    "every-install",
+    "child"
+  ],
   "entry": "index.ts",
   "hooks": [
     "tool_call",
@@ -49,12 +52,6 @@
     "tests/firewall-workflow-approvals-smoke.ts",
     "tests/tool-firewall-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:crypto",
@@ -62,13 +59,8 @@
       "node:os",
       "node:path",
       "node:url"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_SECURITY_CONFIG",
     "PI_KIT_SECURITY_LEVEL",
@@ -98,10 +90,5 @@
     "PI_LENS_DISABLE_TOOL_INSTALL",
     "PI_REMOTE_STATE_DIR"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
-  "status": "beta",
-  "childGovernance": true
+  "status": "beta"
 }

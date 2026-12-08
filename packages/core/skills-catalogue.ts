@@ -13,26 +13,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WORKSPACE_ROOT, PROFILES_DIR, SKILLS_DIR } from "./lib/paths.ts";
 import { loadProfileDef } from "./lib/profiles.ts";
+import { SKILL_CATEGORIES } from "./lib/skill-categories.ts";
 
 const ROOT = WORKSPACE_ROOT;
 const DOC_PATH = path.join(ROOT, "docs", "skills-catalogue.md");
 const LITE_PROFILE = path.join(PROFILES_DIR, "lite.json");
 
-// Ordered categories -> display headings. A skill with an unknown/missing category is
-// surfaced under "Uncategorised" so it can't silently vanish from the catalogue.
-const CATEGORY_ORDER: readonly (readonly [category: string, heading: string])[] = [
-  ["coding-workflow", "Coding & general workflow"],
-  ["efficiency", "Efficiency & anti-loop"],
-  ["context-and-small-models", "Context & small models"],
-  ["memory", "Memory"],
-  ["orchestration-recovery", "Orchestration & recovery"],
-  ["mcp-governance", "MCP & governance operations"],
-  ["engagement", "Engagement assessment"],
-  ["evidence-reporting", "Evidence & reporting"],
-  ["documentation", "Documentation"],
-  ["maintainer", "Kit maintainers"],
-  ["uncategorised", "Uncategorised"],
-];
+// Ordered categories -> display headings (the one list, lib/skill-categories.ts). A skill with an
+// unknown/missing category is surfaced under "Uncategorised" so it can't silently vanish.
+const CATEGORY_ORDER = SKILL_CATEGORIES;
 
 /** One catalogue line's worth of a skill, from its SKILL.md frontmatter. */
 export interface SkillSummary {

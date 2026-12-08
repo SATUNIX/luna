@@ -3,8 +3,6 @@
   "name": "branch-lab",
   "summary": "Worktree/branch manager for isolated pi sessions. Creates, lists, switches, discards, and merges git branches for risky or experimental task isolation.",
   "category": "execution",
-  "tier": "T3",
-  "layer": 1,
   "entry": "index.ts",
   "hooks": [
     "session_start"
@@ -41,12 +39,6 @@
   "tests": [
     "tests/branch-lab-smoke.ts"
   ],
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:child_process",
@@ -54,22 +46,11 @@
       "node:fs",
       "node:os",
       "node:path"
-    ],
-    "npm": [],
-    "piPeers": [
-      "typebox"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_BRANCH_LEASES_FILE",
     "PI_KIT_MAX_BRANCHES"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

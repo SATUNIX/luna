@@ -14,6 +14,7 @@
   "prompts": {
     "only": ["code-orient", "code-plan", "code-verify", "code-compact"]
   },
+  "omits": {"secret-guard":"secret-guard blocks every write to a path containing 'secret' or 'credentials', which breaks ordinary work in this profile; the tool firewall's classifier still treats credential-file reads as credential reads. Enable it with extensions.add in overrides.json."},
   "include": [
     "herdr",
     "protected-paths", "tool-firewall", "git-checkpoint", "custom-footer", "session-helpers", "control-center", "kit-update", "effort", "delegation-guard",

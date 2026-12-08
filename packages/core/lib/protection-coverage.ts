@@ -1,28 +1,32 @@
 /**
- * Mandatory-protection coverage for shipped profiles.
+ * Coverage of the locked protections by shipped profiles.
  *
- * `MANDATORY_PROTECTION_EXTENSIONS` names the extensions whose absence widens what the agent may
- * do. A shipped profile must load every one of them, or this file must record, with a reason, why
- * that profile goes without one. An exemption is a reviewed code change here, never a silent
- * omission in a profile's `include` list: `packages/core/profile-check.ts` runs this rule for every
- * shipped profile, and `tests/profile-protections-smoke.ts` pins it (a profile that drops a
- * protection with no recorded exemption fails).
+ * A locked module (manifest `protection` includes `locked`) is one whose absence widens what the
+ * agent may do. A shipped profile must load every one of them, or say in its own file why it goes
+ * without: `"omits": { "<module>": "<reason>" }`. An omission is a reviewed change to the profile
+ * that makes it, never a silent gap in an `include` list: `packages/core/profile-check.ts` runs
+ * this rule for every shipped profile, and `tests/profile-protections-smoke.ts` pins it (a profile
+ * that drops a protection with no recorded reason fails).
  */
+import fs from "node:fs";
+import path from "node:path";
+import { isRecord, parseJson } from "./guard.ts";
+import { PROFILES_DIR } from "./paths.ts";
 import { MANDATORY_PROTECTION_EXTENSIONS } from "./profiles.ts";
 
-/** Why a profile is allowed to go without one mandatory protection. */
+/** Why a profile is allowed to go without one locked protection: profile -> module -> reason. */
 export type ProtectionExemptions = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
-const SECRET_GUARD_OPT_IN =
-  "secret-guard blocks every write to a path containing 'secret' or 'credentials', which breaks ordinary work in this profile; " +
-  "the tool firewall's classifier still treats credential-file reads as credential reads. Enable it with extensions.add in overrides.json.";
-
-/** The recorded exemptions: profile name -> extension name -> reason. */
-export const PROTECTION_EXEMPTIONS: ProtectionExemptions = {
-  lite: { "secret-guard": SECRET_GUARD_OPT_IN },
-  "self-improving": { "secret-guard": `${SECRET_GUARD_OPT_IN} Self-improvement cycles edit the kit itself, including secret-guard's own source.` },
-  engagement: { "secret-guard": `${SECRET_GUARD_OPT_IN} engagement-governance enforces the same protected-path list (parity checked by packages/core/verify.ts).` },
-};
+/** The `omits` a shipped profile's own file records (module -> reason); empty when it records none. */
+export function profileOmits(profile: string, profilesDir: string = PROFILES_DIR): Record<string, string> {
+  const file = path.join(profilesDir, `${profile}.json`);
+  if (!fs.existsSync(file)) return {};
+  const def = parseJson(fs.readFileSync(file, "utf8"));
+  const omits = isRecord(def) && isRecord(def.omits) ? def.omits : {};
+  const out: Record<string, string> = {};
+  for (const [name, reason] of Object.entries(omits)) out[name] = typeof reason === "string" ? reason : "";
+  return out;
+}
 
 /**
  * Problems with one profile's coverage of the mandatory protections: a protection that is neither
@@ -32,7 +36,7 @@ export const PROTECTION_EXEMPTIONS: ProtectionExemptions = {
 export function protectionCoverageProblems(
   profile: string,
   includes: readonly string[],
-  exemptions: ProtectionExemptions = PROTECTION_EXEMPTIONS,
+  exemptions: ProtectionExemptions = { [profile]: profileOmits(profile) },
   mandatory: readonly string[] = MANDATORY_PROTECTION_EXTENSIONS,
 ): string[] {
   const problems: string[] = [];
@@ -44,7 +48,7 @@ export function protectionCoverageProblems(
       if (reason !== undefined) problems.push(`'${name}' is included but still carries an exemption; remove the stale exemption`);
       continue;
     }
-    if (reason === undefined) problems.push(`mandatory protection '${name}' is missing and has no recorded exemption (packages/core/lib/protection-coverage.ts)`);
+    if (reason === undefined) problems.push(`mandatory protection '${name}' is missing and has no recorded exemption ("omits" in the profile's own file)`);
     else if (reason.trim().length === 0) problems.push(`the exemption for '${name}' has no reason`);
   }
   for (const name of Object.keys(exempt)) {
@@ -59,6 +63,5 @@ export function protectionCoverageProblems(
  * added back is not a stale exemption. tests/user-profiles-smoke.ts pins it.
  */
 export function userProfileCoverageProblems(base: string, includes: readonly string[]): string[] {
-  const exemptions: ProtectionExemptions = Object.hasOwn(PROTECTION_EXEMPTIONS, base) ? { [base]: PROTECTION_EXEMPTIONS[base] ?? {} } : {};
-  return protectionCoverageProblems(base, includes, exemptions).filter((p) => !p.endsWith("remove the stale exemption"));
+  return protectionCoverageProblems(base, includes, { [base]: profileOmits(base) }).filter((p) => !p.endsWith("remove the stale exemption"));
 }

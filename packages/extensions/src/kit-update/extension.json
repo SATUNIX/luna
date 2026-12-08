@@ -23,12 +23,6 @@
     "tests/kit-update-smoke.ts",
     "tests/update-notice-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "child_process",
@@ -37,15 +31,8 @@
       "os",
       "path",
       "url"
-    ],
-    "npm": [],
-    "piPeers": [
-      "@earendil-works/pi-coding-agent"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_NODE",
     "PI_KIT_UPDATE_CHECK",
@@ -56,9 +43,5 @@
     "PI_KIT_ROOT",
     "PI_OFFLINE"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

@@ -43,6 +43,18 @@ export interface Module {
   shared: string[];
   /** Repository-relative test entry points this module owns. */
   tests: string[];
+  /** The safety rules this module is under (`protection` in the manifest); empty for most modules. */
+  protection: ProtectionFlag[];
+}
+
+/** The independent safety rules a module may be under (docs/adr/0004-protection-field.md). */
+export const PROTECTION_FLAGS = ["locked", "every-install", "child"] as const;
+export type ProtectionFlag = (typeof PROTECTION_FLAGS)[number];
+
+/** The protection flags a manifest declares; unknown values are dropped (the schema rejects them). */
+export function declaredProtection(manifest: Record<string, unknown>): ProtectionFlag[] {
+  const list: unknown[] = Array.isArray(manifest.protection) ? manifest.protection : [];
+  return PROTECTION_FLAGS.filter((flag) => list.includes(flag));
 }
 
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []);
@@ -89,6 +101,7 @@ export function loadModules(roots: readonly { dir: string; avenue: Module["avenu
         commands: strings(registers.commands).map((c) => c.replace(/^\//, "")),
         shared: strings(manifest.shared),
         tests: strings(manifest.tests),
+        protection: declaredProtection(manifest),
       });
     }
   }

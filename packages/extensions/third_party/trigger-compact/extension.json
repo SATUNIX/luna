@@ -3,8 +3,6 @@
   "name": "trigger-compact",
   "summary": "Compacts context when token usage crosses a fixed threshold (default 100k, configurable) - only while pi auto-compaction (compaction.enabled) is on, only when it is below pi's own window-minus-reserve trigger, and never in a one-shot child session. A compaction that interrupts a live run is resumed once. Registers /trigger-compact and /compact-threshold [amount|off|on|reset|status].",
   "category": "workflow",
-  "tier": "T1",
-  "layer": 3,
   "entry": "index.ts",
   "hooks": [
     "turn_end",
@@ -20,33 +18,18 @@
   "tests": [
     "tests/trigger-compact-threshold-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "fs",
       "os",
       "path"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_COMPACT_THRESHOLD_TOKENS",
     "PI_KIT_COMPACT_COOLDOWN_MS",
     "PI_KIT_INTERNAL_CHILD",
     "PI_CODING_AGENT_DIR"
   ],
-  "provenance": {
-    "origin": "vendored"
-  },
-  "homeRepo": null,
   "status": "stable"
 }

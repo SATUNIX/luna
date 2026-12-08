@@ -50,7 +50,7 @@ Run it from the clone root: the installer path is relative to the current direct
 | `--git-ref <ref>` | Register an arbitrary branch, tag or commit (git delivery only). |
 | `--mode local\|git\|npm` | `local` registers this checkout in place; `git` and `npm` register a released kit. |
 | `--scope global\|project` | Global settings (default) or `.pi/settings.json` in the current repository. |
-| `--only a,b` / `--all` | Specific extensions only, or everything. `--only` always adds the required base (`requiredProfileExtensions` in `packages/core/distribution.json`: `tool-firewall`, `protected-paths`, `delegation-guard`, `effort`, `session-helpers`) and warns about each one it adds (`tests/install-marker-smoke.ts`). |
+| `--only a,b` / `--all` | Specific extensions only, or everything. `--only` always adds the required base (the modules whose manifest sets the `every-install` protection: `protected-paths`, `tool-firewall`, `session-helpers`, `effort`, `delegation-guard`) and warns about each one it adds (`tests/install-marker-smoke.ts`). |
 | `--guided` | Ask for the profile and scope on stdin, confirm, then check the result and list the files changed ([Guided install](#guided-install)). Not combinable with `--profile`, `--only`, `--all`, `--yes`, `--uninstall` or `--capture-overrides`. |
 | `--yes` | Accepted for scripts. Only `--guided` prompts; every other run is non-interactive. |
 | `--dry-run` | Print what would change; change nothing. |

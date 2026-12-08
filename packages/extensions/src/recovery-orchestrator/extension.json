@@ -3,8 +3,6 @@
   "name": "recovery-orchestrator",
   "summary": "Deep root-cause recovery mode that progress-guard escalates into. On a persistent stuck signature it writes a recovery report scaffold and steers the §2 flow (fresh scouts + forked top-10 + synthesis + primary/backup plan + delegated fix) via a context-sieve contribution. Non-destructive; bounded attempts per signature.",
   "category": "workflow",
-  "tier": "T2-T4",
-  "layer": 5,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -19,39 +17,19 @@
   "shared": [
     "safe-fs.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:fs",
       "node:path",
       "node:crypto"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
   "profileRequires": [
     "context-sieve"
-  ],
-  "pulls": [
-    "subagent",
-    "orchestrator",
-    "progress-guard",
-    "verifier-board"
   ],
   "env": [
     "PI_KIT_RECOVERY_MAX_ATTEMPTS",
     "PI_KIT_RECOVERY_SCOUTS"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

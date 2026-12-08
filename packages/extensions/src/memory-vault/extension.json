@@ -3,8 +3,6 @@
   "name": "memory-vault",
   "summary": "Durable memory in an Obsidian-compatible vault (default ~/.pi/vault): memory_save/search/forget tools, /remember and /memory, automatic per-turn recaps by a configurable cheap model (Projects/<project>/Recaps), promotion of flagged decisions/preferences/gotchas to deduplicated notes, and relevance-gated recall injected as a hidden message (never the system prompt). Replaces memory-local and imports its store once.",
   "category": "memory",
-  "tier": "T1",
-  "layer": 3,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -42,30 +40,14 @@
     "tests/memory-recall-smoke.ts",
     "tests/memory-vault-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:crypto",
       "node:fs",
       "node:os",
       "node:path"
-    ],
-    "npm": [],
-    "piPeers": [
-      "typebox",
-      "@earendil-works/pi-ai"
-    ],
-    "services": [],
-    "models": [
-      "the session model, or PI_KIT_RECAP_MODEL (provider/id), for recaps"
     ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_VAULT",
     "PI_KIT_RECAPS",
@@ -75,9 +57,5 @@
     "PI_KIT_MEMORY_MIN_SCORE",
     "PI_KIT_MEMORY_DIR"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

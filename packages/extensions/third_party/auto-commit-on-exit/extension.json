@@ -3,8 +3,6 @@
   "name": "auto-commit-on-exit",
   "summary": "Opt-in (no profile enables it): commits uncommitted changes when the pi session shuts down, using the last assistant message as the commit message. Never stages the .pi/ directory.",
   "category": "execution",
-  "tier": "T0",
-  "layer": 1,
   "entry": "index.ts",
   "hooks": [
     "session_shutdown"
@@ -16,24 +14,9 @@
   "tests": [
     "tests/auto-commit-smoke.ts"
   ],
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
-    "nodeBuiltins": [],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    "nodeBuiltins": []
   },
-  "pulls": [],
   "env": [],
-  "provenance": {
-    "origin": "vendored"
-  },
-  "homeRepo": null,
   "status": "experimental"
 }

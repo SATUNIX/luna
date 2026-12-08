@@ -11,24 +11,9 @@
     "tools": [],
     "commands": []
   },
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
-    "nodeBuiltins": [],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    "nodeBuiltins": []
   },
-  "pulls": [],
   "env": [],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "experimental"
 }

@@ -19,7 +19,7 @@ import { isolateKitEnv } from "../packages/core/eval/harness.ts";
 import { isRecord, parseJson } from "../packages/core/lib/guard.ts";
 import { PROFILES_DIR, FIRST_PARTY_DIR } from "../packages/core/lib/paths.ts";
 import { MANDATORY_PROTECTION_EXTENSIONS } from "../packages/core/lib/profiles.ts";
-import { PROTECTION_EXEMPTIONS, protectionCoverageProblems } from "../packages/core/lib/protection-coverage.ts";
+import { profileOmits, protectionCoverageProblems } from "../packages/core/lib/protection-coverage.ts";
 import { MANDATORY_PROTECTIONS } from "../packages/extensions/src/delegation-guard/index.ts";
 
 const restoreEnv = isolateKitEnv();
@@ -38,11 +38,11 @@ try {
   for (const name of shipped) {
     assert.deepEqual(protectionCoverageProblems(name, includesOf(name)), [], `profile ${name} covers every mandatory protection or records why not`);
   }
-  for (const name of Object.keys(PROTECTION_EXEMPTIONS)) assert.ok(shipped.includes(name), `exemption for '${name}' names a shipped profile`);
+  assert.deepEqual(shipped.filter((name) => Object.keys(profileOmits(name)).length > 0), ["engagement", "lite", "self-improving"], "the three profiles that go without a locked protection say so in their own file");
 
   for (const name of ["balanced", "long-horizon"]) {
     assert.ok(includesOf(name).includes("secret-guard"), `${name} loads secret-guard`);
-    assert.ok(!Object.hasOwn(PROTECTION_EXEMPTIONS, name), `${name} carries no exemption`);
+    assert.deepEqual(profileOmits(name), {}, `${name} carries no exemption`);
   }
   const manifest = parseJson(fs.readFileSync(path.join(FIRST_PARTY_DIR, "secret-guard", "extension.json"), "utf8"));
   assert.ok(isRecord(manifest) && manifest.profiles === undefined, "a manifest does not restate which profiles load it");

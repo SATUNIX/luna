@@ -3,8 +3,6 @@
   "name": "web-console",
   "summary": "/console: start, stop and check the bundled Pi Console web UI in packages/web-ui, launched as a detached local server.",
   "category": "ui",
-  "tier": "T1",
-  "layer": 6,
   "entry": "index.ts",
   "hooks": [],
   "registers": {
@@ -20,12 +18,6 @@
   "tests": [
     "tests/web-console-open-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:child_process",
@@ -35,13 +27,8 @@
       "node:os",
       "node:path",
       "node:url"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_NODE",
     "PI_KIT_WEBUI_ROOT",
@@ -53,9 +40,5 @@
     "PI_CONSOLE_ALLOW_REMOTE",
     "PI_CONSOLE_ALLOWED_HOSTS"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

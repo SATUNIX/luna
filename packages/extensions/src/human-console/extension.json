@@ -3,8 +3,6 @@
   "name": "human-console",
   "summary": "File-backed human approval and question broker for attended and headless sessions.",
   "category": "ui",
-  "tier": "T1",
-  "layer": 2,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -27,33 +25,16 @@
     "tests/human-console-auth-smoke.ts",
     "tests/human-console-broker-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:crypto",
       "node:fs",
       "node:os",
       "node:path"
-    ],
-    "npm": [
-      "typebox"
-    ],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_HUMAN_CONSOLE_DIR"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

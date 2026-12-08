@@ -9,6 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { LOCKED } from "./shared/protections.ts";
 import { writeFileSafe } from "./shared/safe-fs.ts";
 
 /** The agent directory, matching session-helpers/compaction-state.ts (the core reads it too). */
@@ -66,7 +67,7 @@ export function pinnedCommandsOfProfile(name: string): string[] {
 export type OverrideKind = "extensions" | "skills" | "prompts";
 
 /** Extensions whose removal widens what the agent may do; a toggle may never switch one off. */
-export const MANDATORY_PROTECTIONS: readonly string[] = ["tool-firewall", "secret-guard", "protected-paths"];
+export const MANDATORY_PROTECTIONS: readonly string[] = LOCKED;
 
 export interface OverrideLists {
   extensions: { add: string[]; remove: string[] };

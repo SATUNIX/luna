@@ -200,7 +200,7 @@ if (uninstall) {
 
 
 let distribution: Distribution;
-// The extensions every install loads (distribution.json requiredProfileExtensions).
+// The extensions every install loads (the manifests' every-install protection flag).
 let requiredExtensions: string[];
 try {
   distribution = readDistribution();

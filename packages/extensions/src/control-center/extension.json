@@ -3,8 +3,6 @@
   "name": "control-center",
   "summary": "One navigable control centre for Luna: /menu (and alt+m) opens a searchable hub of levels and pages — profile, effort, thinking, security, autonomy, work, session, connect and system. Rows show their current value where a process registry publishes one, fall back to the typed command, and hold back any change that lowers oversight until a confirmation the terminal alone can answer.",
   "category": "ui",
-  "tier": "T1",
-  "layer": 6,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -21,6 +19,7 @@
   "shared": [
     "input-owner.ts",
     "profile-names.ts",
+    "protections.ts",
     "safe-fs.ts",
     "say.ts",
     "visible-text.ts"
@@ -30,12 +29,6 @@
     "tests/control-center-smoke.ts",
     "tests/launch-screen-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "crypto",
@@ -43,16 +36,8 @@
       "os",
       "path",
       "url"
-    ],
-    "npm": [],
-    "piPeers": [
-      "@earendil-works/pi-coding-agent",
-      "@earendil-works/pi-tui"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "NO_COLOR",
     "PI_CODING_AGENT_DIR",
@@ -60,10 +45,5 @@
     "PI_KIT_INTERNAL_CHILD",
     "PI_KIT_REDUCED_MOTION"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
-  "status": "beta",
-  "childGovernance": false
+  "status": "beta"
 }

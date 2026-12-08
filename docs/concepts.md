@@ -58,12 +58,13 @@ lower ones are solid.
 | **T3** | Long-horizon agent | Hold a goal and plan, persist state across context resets, isolate risky work, recover by evidence. | goal-core, task-graph, branch-lab, autonomous-loop |
 | **T4** | Self-improving specialist | Record and score runs, mine failures, curate skills, route hard jobs to a stronger reviewer. | trace-ledger, skill-forge, self-improvement |
 
-Each extension manifest declares a `tier`; the [capability matrix](capability-matrix.md) shows the
-tiers each profile reaches.
+The [capability matrix](capability-matrix.md) shows the tiers each profile reaches. Tiers describe
+profiles; a module manifest does not carry one.
 
 ## Layers
 
-Extensions belong to one of six layers, which is what a manifest's `layer` field records.
+The system has six layers. They are a way to read the architecture, not a manifest field: a
+module's only classification is its `category`.
 
 1. **Execution substrate**: isolation, checkpoints, rollback, worktrees.
 2. **Tool surface**: few, typed, observable tools; interception and re-validation of tool calls

@@ -3,8 +3,6 @@
   "name": "plan-mode",
   "summary": "Read-only exploration mode: /plan toggle or --plan flag restricts tools to read-only set. Write/edit/bash are blocked until plan mode is exited.",
   "category": "planning",
-  "tier": "T3",
-  "layer": 4,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -19,31 +17,16 @@
   "shared": [
     "safe-fs.ts"
   ],
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:fs",
       "node:path",
       "node:crypto"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
   "profileRequires": [
     "context-sieve"
   ],
-  "pulls": [],
   "env": [],
-  "provenance": {
-    "origin": "vendored"
-  },
-  "homeRepo": null,
   "status": "stable"
 }

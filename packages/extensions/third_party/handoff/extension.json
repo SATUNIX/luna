@@ -3,8 +3,6 @@
   "name": "handoff",
   "summary": "Appends a timestamped handoff note to HANDOFF.md on session shutdown or via /handoff command. LM-powered summary is a future enhancement.",
   "category": "workflow",
-  "tier": "T1",
-  "layer": 3,
   "entry": "index.ts",
   "hooks": [
     "session_shutdown"
@@ -18,30 +16,15 @@
   "tests": [
     "tests/handoff-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:fs",
       "node:path"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_HANDOFF_FILE",
     "PI_KIT_HANDOFF_AUTO"
   ],
-  "provenance": {
-    "origin": "vendored"
-  },
-  "homeRepo": null,
   "status": "stable"
 }

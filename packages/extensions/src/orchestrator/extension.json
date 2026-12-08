@@ -3,8 +3,6 @@
   "name": "orchestrator",
   "summary": "Delegation policy over the guarded subagent tool: classifies requests, writes budgeted context-sieve contributions, honours user and effort restrictions, and requires trusted verifier completion. Shipped roles are resolved directly; project role copies are not materialised.",
   "category": "planning",
-  "tier": "T3",
-  "layer": 4,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -23,37 +21,20 @@
   "shared": [
     "safe-fs.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:fs",
       "node:path",
       "node:url",
       "node:crypto"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
   "profileRequires": [
     "context-sieve"
-  ],
-  "pulls": [
-    "subagent"
   ],
   "env": [
     "PI_KIT_ORCH_THRESHOLD",
     "PI_KIT_ORCH_DISABLE"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

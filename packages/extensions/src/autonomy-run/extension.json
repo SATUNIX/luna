@@ -3,8 +3,6 @@
   "name": "autonomy-run",
   "summary": "Operator command /autonomy: create, plan, start and manage autonomous runs (the packages/autonomy engine) from inside pi. A run starts only after you confirm its resolved boundary on screen, or from a contract that already carries an authorisation for exactly that boundary; it is a command, not a tool, so the model cannot start, steer, authorise or promote a run.",
   "category": "workflow",
-  "tier": "T3",
-  "layer": 4,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -23,11 +21,6 @@
   "tests": [
     "tests/autonomy-command-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "child_process",
@@ -35,27 +28,13 @@
       "os",
       "path",
       "url"
-    ],
-    "npm": [],
-    "piPeers": [
-      "@earendil-works/pi-coding-agent",
-      "@earendil-works/pi-tui"
-    ],
-    "services": [
-      "a container engine (Podman or Docker) for the runs themselves"
-    ],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_NODE",
     "PI_AUTONOMY_CLI",
     "PI_AUTONOMY_HOME",
     "PI_AUTONOMY_GATE_SLOTS"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

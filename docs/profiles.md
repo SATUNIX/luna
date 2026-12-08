@@ -53,7 +53,7 @@ The `/menu` Profile ▸ Profiles & packages pages edit the same file one extensi
 
 Those three are the mandatory protections. Every shipped profile loads `tool-firewall` and
 `protected-paths`; `secret-guard` loads in `balanced` and `long-horizon`, and each other profile
-records why it goes without it in `packages/core/lib/protection-coverage.ts`. `npm run profile:check`
+records why it goes without it in its own file, under `omits`. `npm run profile:check`
 fails a profile that drops a mandatory protection without a recorded exemption
 (`tests/profile-protections-smoke.ts`).
 
@@ -162,7 +162,7 @@ retired companion until the next install.
 `lean-ctx` binary is on `PATH`, and its extra shell and edit tools sit outside the firewall's shell
 and secret classification (see [Supply chain](supply-chain.md)).
 
-`auto-commit-on-exit` is also in no profile, off by default (`enabledByDefault: false`) and marked
+`auto-commit-on-exit` is also in no profile and marked
 `experimental`: it runs `git add` and `git commit` on session shutdown outside the firewall, so it
 commits only when an operator adds it, by listing it under `extensions.add` in
 `<agent dir>/pi-kit/overrides.json` (which keeps the rest of the profile) or in a profile's

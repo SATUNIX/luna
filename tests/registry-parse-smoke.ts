@@ -34,8 +34,7 @@ try {
     category: "workflow",
     entry: "index.ts",
     hooks: [],
-    platforms: ["linux"],
-    runtime: { nodeBuiltins: [], npm: [], piPeers: [], services: [], models: [] },
+    runtime: { nodeBuiltins: [] },
     status: "stub",
   }, null, 2) + "\n");
 

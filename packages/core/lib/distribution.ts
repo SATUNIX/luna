@@ -16,6 +16,7 @@ import { array, isRecord, object, optional, parseJson, string, ValidationError, 
 import { KIT_PACKAGE_NAME } from "./identity.ts";
 import { CORE_DIR } from "./paths.ts";
 import { parseSemver, compareSemver } from "./semver.ts";
+import { EVERY_INSTALL } from "../shared/protections.ts";
 
 export const DISTRIBUTION_PATH = path.join(CORE_DIR, "distribution.json");
 
@@ -23,7 +24,6 @@ export const DISTRIBUTION_PATH = path.join(CORE_DIR, "distribution.json");
 export const DistributionConfigSchema = object({
   delivery: optional(string()),
   /** The extensions every profile and every narrowed (--only) install loads. */
-  requiredProfileExtensions: optional(array(string({ minLength: 1 }))),
   git: optional(object({
     source: optional(string()),
     branch: optional(string()),
@@ -116,15 +116,12 @@ export function readDistribution(file: string = DISTRIBUTION_PATH, env: Distribu
 }
 
 /**
- * distribution.json's requiredProfileExtensions: the one list of extensions every install loads
- * (profile-check enforces it on each shipped profile; install.ts adds it back under --only and
- * ignores an overrides.json removal of it). A missing or unreadable file is an error, never an
- * empty base.
+ * The extensions every install loads: the modules whose manifest sets the `every-install`
+ * protection flag (generated into shared/protections.ts). profile-check enforces the list on each
+ * shipped profile; install.ts adds it back under --only and ignores an overrides.json removal.
  */
-export function readRequiredProfileExtensions(file: string = DISTRIBUTION_PATH): string[] {
-  const required = DistributionConfigSchema.parse(parseJson(fs.readFileSync(file, "utf8")), "distribution").requiredProfileExtensions;
-  if (!required?.length) throw new Error(`${file} names no requiredProfileExtensions`);
-  return required;
+export function readRequiredProfileExtensions(): string[] {
+  return [...EVERY_INSTALL];
 }
 
 const CHANNEL = /^(latest|next|trunk|\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$/;

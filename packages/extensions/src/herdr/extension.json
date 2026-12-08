@@ -3,8 +3,6 @@
   "name": "herdr",
   "summary": "Optional herdr integration. Inside a herdr pane it raises a herdr notification and the pane's blocked state when Luna waits on an approval or a question, when a verify check fails, and when a long run finishes. Outside herdr it does nothing, except that the operator's `/herdr` command (list agents, read one's output, send one a prompt, open a workspace without focus; it never answers another agent's dialog) works from any session. It works beside herdr's own pi integration (`herdr integration install pi`), which reports working and idle.",
   "category": "ui",
-  "tier": "T0",
-  "layer": 3,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -27,11 +25,6 @@
   "tests": [
     "tests/herdr-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:net",
@@ -40,13 +33,8 @@
       "node:path",
       "node:crypto",
       "node:child_process"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "LUNA_AGENT_STATE_DIR",
     "XDG_STATE_HOME",
@@ -56,9 +44,5 @@
     "HERDR_PANE_ID",
     "HERDR_SOCKET_PATH"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

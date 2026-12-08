@@ -20,6 +20,7 @@ import { buildDistributionContract, distributionContractProblems } from "./distr
 import { buildCommandContractInput, commandContractProblems, promptDescriptionProblems } from "./lib/command-contract.ts";
 import { isRecord, parseJson } from "./lib/guard.ts";
 import { parseProfile, type Profile } from "./lib/profiles.ts";
+import { SKILL_CATEGORIES } from "./lib/skill-categories.ts";
 import type { Sources } from "./lib/sources.ts";
 import type AjvExports from "ajv";
 import type { Schema as JsonSchema } from "ajv";
@@ -635,15 +636,9 @@ if (fs.existsSync(sourcesPath)) {
   console.log("\n[verify] skills catalogue");
   const skillsCatalogueScript = path.join(CORE_DIR, "skills-catalogue.ts");
   if (fs.existsSync(skillsCatalogueScript)) {
-    // Kept in parity with packages/core/skills-catalogue.ts's CATEGORY_ORDER by hand (duplicated,
-    // not imported - importing that script would run its top-level doc-generation code
-    // as a side effect). It previously only checked that "category:" was present
-    // and non-empty, not that its VALUE was one of the recognized categories - a typo
-    // silently filed the skill nowhere in the generated catalogue instead of failing loud.
-    const KNOWN_SKILL_CATEGORIES = new Set([
-      "coding-workflow", "efficiency", "context-and-small-models", "memory", "orchestration-recovery",
-      "mcp-governance", "engagement", "evidence-reporting", "documentation", "maintainer", "uncategorised",
-    ]);
+    // The category must be one of the known values (lib/skill-categories.ts, the one list): a typo
+    // would otherwise file the skill nowhere in the generated catalogue instead of failing loud.
+    const KNOWN_SKILL_CATEGORIES = new Set(SKILL_CATEGORIES.map(([category]) => category));
     // Frontmatter lint: every SKILL.md must have name + description + a recognized category.
     const skillsDir = path.join(SKILLS_DIR);
     if (fs.existsSync(skillsDir)) {

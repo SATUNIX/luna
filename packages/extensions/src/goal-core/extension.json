@@ -3,8 +3,6 @@
   "name": "goal-core",
   "summary": "Explicit mission-goal management. Stores the active goal in .pi/GOAL.yaml and writes a contribution file for context-sieve to inject (survives compaction). /goal sets, shows, or clears the goal. Also enforces the unattended ceiling (PI_KIT_CEILING_*, or /away): the first of turns, money or wall time reached parks the run, and a terminal bell/OSC 9 rings for a card left unanswered a minute, a long run ending, or a park.",
   "category": "planning",
-  "tier": "T3",
-  "layer": 4,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -25,35 +23,20 @@
     "ceiling.ts",
     "safe-fs.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:fs",
       "node:path",
       "node:crypto"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
   "profileRequires": [
     "context-sieve"
   ],
-  "pulls": [],
   "env": [
     "PI_KIT_CEILING_TURNS",
     "PI_KIT_CEILING_USD",
     "PI_KIT_CEILING_SECONDS"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

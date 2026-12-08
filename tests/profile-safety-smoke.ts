@@ -57,7 +57,7 @@ function testReconcile(): void {
 }
 
 function testMandatoryRemovalIsAnError(): void {
-  assert.deepEqual(MANDATORY_PROTECTION_EXTENSIONS, ["tool-firewall", "secret-guard", "protected-paths"]);
+  assert.deepEqual([...MANDATORY_PROTECTION_EXTENSIONS].sort(), ["protected-paths", "secret-guard", "tool-firewall"]);
   for (const name of MANDATORY_PROTECTION_EXTENSIONS) {
     const r = reconcileOverrides(normalizeOverrides({ extensions: { remove: [name] } }), { ...kit, extensionExists: () => true });
     assert.equal(r.errors.length, 1, name);

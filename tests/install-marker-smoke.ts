@@ -27,6 +27,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { array, boolean, isRecord, object, optional, parseJson, parseJsonAs, string, type Infer } from "../packages/core/lib/guard.ts";
+import { readRequiredProfileExtensions } from "../packages/core/lib/distribution.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const INSTALL = path.join(ROOT, "packages", "core", "install.ts");
@@ -905,12 +906,11 @@ function testOnlyKeepsRequiredBase() {
     fs.writeFileSync(fakePi, `#!/bin/sh\nprintf '%s\\n' "$*" >> "$PI_FAKE_LOG"\nexit 0\n`);
     fs.chmodSync(fakePi, 0o755);
     fs.writeFileSync(path.join(agentDir, "settings.json"), JSON.stringify({ packages: [ROOT] }, null, 2));
-    const Required = object({ requiredProfileExtensions: array(string()) });
-    const required = parseJsonAs(Required, fs.readFileSync(path.join(ROOT, "packages", "core", "distribution.json"), "utf8"), "distribution.json").requiredProfileExtensions;
+    const required = readRequiredProfileExtensions();
     assert.ok(required.includes("tool-firewall") && required.includes("protected-paths"), "the required base holds the firewall and protected-paths");
 
     const result = run(process.execPath, [INSTALL, "--only", "memory-local,verify-gate", "--no-externals", "--settings-only", "--mode", "local", "--scope", "global"], baseEnv(agentDir, binDir, logPath));
-    assert.match(result.stderr, /WARN: --only did not name the required extension\(s\) tool-firewall, protected-paths/, "--only must warn about the required extensions it adds");
+    assert.match(result.stderr, /WARN: --only did not name the required extension\(s\) protected-paths, tool-firewall/, "--only must warn about the required extensions it adds");
     const Marker = object({ extensions: array(string()) });
     const marker = parseJsonAs(Marker, fs.readFileSync(path.join(agentDir, ".pi-kit.json"), "utf8"), ".pi-kit.json");
     assert.deepEqual(marker.extensions, ["memory-local", "verify-gate", ...required], "--only must keep the named extensions and add the required base");

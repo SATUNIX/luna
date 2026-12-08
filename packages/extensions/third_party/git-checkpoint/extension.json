@@ -3,8 +3,6 @@
   "name": "git-checkpoint",
   "summary": "Snapshots the working tree to a shadow ref (refs/luna/checkpoints) when a turn finds it changed, skipping credential files, so /undo and /fork can restore code state; never touches the branch, index or stash.",
   "category": "execution",
-  "tier": "T0",
-  "layer": 1,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -22,30 +20,15 @@
   "tests": [
     "tests/git-checkpoint-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:child_process",
       "node:fs",
       "node:path"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_CHECKPOINT_MAX"
   ],
-  "provenance": {
-    "origin": "vendored"
-  },
-  "homeRepo": null,
   "status": "stable"
 }

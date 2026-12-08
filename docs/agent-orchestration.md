@@ -68,8 +68,8 @@ flowchart TD
 ```
 
 - **Governance first.** The child loads `delegation-guard`, then `protected-paths`, `secret-guard`
-  and `tool-firewall` (each if the parent has it), then any other extension whose manifest says
-  `childGovernance: true` (`effort`, `engagement-governance`), then the companions
+  and `tool-firewall` (each if the parent has it), then any other extension whose manifest carries
+  the `child` protection (`effort`, `engagement-governance`), then the companions
   `finish-reason-retry` and `todo`. The firewall is always ahead of anything that could act.
 - **Fail closed.** If a required protection cannot be located or did not load in the child, the
   child is not started, or (if it started) blocks every tool call and exits with code 78

@@ -3,8 +3,6 @@
   "name": "task-graph",
   "summary": "Persistent DAG task board shared by the orchestrator and implementer subagents. Planner emits tasks with dependencies; task_next hands the next unblocked task to an implementer; task_update/task_complete track progress; a claim not renewed within its lease returns to pending, and task_clear empties the board. A failed verify check or a progress-guard stall puts the claimed task at an impasse with one bounded subgoal, which task_next hands out first; completing it returns the task to pending. Stored in .pi/task-graph.json.",
   "category": "planning",
-  "tier": "T3",
-  "layer": 4,
   "entry": "index.ts",
   "hooks": [
     "session_start"
@@ -44,32 +42,15 @@
   "tests": [
     "tests/task-graph-invariants-smoke.ts"
   ],
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:fs",
       "node:path",
       "node:crypto"
-    ],
-    "npm": [],
-    "piPeers": [
-      "typebox"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_TASK_GRAPH_LEASE_MS"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

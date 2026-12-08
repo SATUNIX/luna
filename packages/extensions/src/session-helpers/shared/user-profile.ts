@@ -27,16 +27,14 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { BLANK_INCLUDE, LOCKED } from "./protections.ts";
 import { createFileExclusive } from "./safe-fs.ts";
 
-/** Extensions whose removal widens what the agent may do. */
-export const MANDATORY_PROTECTIONS: readonly string[] = ["tool-firewall", "secret-guard", "protected-paths"];
+/** Extensions whose removal widens what the agent may do: the modules whose manifest says `locked`. */
+export const MANDATORY_PROTECTIONS: readonly string[] = LOCKED;
 
-/**
- * What a blank profile loads: distribution.json's requiredProfileExtensions plus every mandatory
- * protection (tests/user-profiles-smoke.ts checks the list against distribution.json).
- */
-export const BLANK_INCLUDE: readonly string[] = ["tool-firewall", "protected-paths", "secret-guard", "delegation-guard", "effort", "session-helpers"];
+/** What a blank profile loads (tests/user-profiles-smoke.ts checks it against the manifests). */
+export { BLANK_INCLUDE };
 
 export const BLANK = "blank";
 const NAME = /^[a-z][a-z0-9-]{0,39}$/;

@@ -58,7 +58,7 @@ The installer parses these flags on `process.argv.slice(2)`:
 | Flag | Default | Notes |
 |---|---|---|
 | `--profile <name>` | `balanced` | A profile that was renamed or merged (`quick`, `autonomous`; the table is `RENAMED_PROFILES` in `packages/core/shared/profile-names.ts`) exits 1 with a message naming its replacement; there are no aliases (`tests/profile-rename-smoke.ts`). `--surface lite` is a deprecated alias for `--profile lite`; any other `--surface` exits 1. |
-| `--only <a,b>` | null | Comma-split and trimmed. Any `requiredProfileExtensions` member (`packages/core/distribution.json`) it leaves out is added back with a WARN (`tests/install-marker-smoke.ts`). |
+| `--only <a,b>` | null | Comma-split and trimmed. Any module whose manifest sets the `every-install` protection that it leaves out is added back with a WARN (`tests/install-marker-smoke.ts`). |
 | `--all` | false | Every in-repo, vendor and external name; the package is not narrowed. |
 | `--scope <global\|project>` | `global` | Project settings live at `<cwd>/.pi/settings.json`. |
 | `--mode <local\|git\|npm>` | see below | `local` registers `WORKSPACE_ROOT`; `git` a source of Luna's repository; `npm` `npm:@satunix/pi-system[@channel]`. |

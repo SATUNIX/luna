@@ -3,8 +3,6 @@
   "name": "tool-capture",
   "summary": "Lossless tool I/O capture for audit and SIEM: every tool call's exact arguments and output (blocks and errors included) as rotating, gzip-compressed JSONL with content-addressed blobs for large values, joined to the firewall audit and trace-ledger by action hash. Self-manages its disk budget and never breaks the agent. /capture shows status.",
   "category": "execution",
-  "tier": "T1-T4",
-  "layer": 6,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -21,12 +19,6 @@
   "tests": [
     "tests/tool-capture-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:crypto",
@@ -35,13 +27,8 @@
       "node:path",
       "node:stream/promises",
       "node:zlib"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "offSwitch": {
     "env": "PI_KIT_CAPTURE",
     "values": [
@@ -58,9 +45,5 @@
     "PI_KIT_CAPTURE_INLINE_BYTES",
     "PI_KIT_CAPTURE_MAX_BLOB_BYTES"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

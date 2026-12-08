@@ -3,8 +3,6 @@
   "name": "conductor",
   "summary": "Durable engagement lifecycle, independent validator dispatch, and verifier-board-gated phase transitions.",
   "category": "planning",
-  "tier": "T3",
-  "layer": 4,
   "entry": "index.ts",
   "hooks": [
     "before_agent_start",
@@ -37,12 +35,6 @@
     "tests/conductor-specialist-bounds-smoke.ts",
     "tests/conductor-validator-smoke.ts"
   ],
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:child_process",
@@ -51,20 +43,11 @@
       "node:os",
       "node:path",
       "node:url"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
   "profileRequires": [
     "context-sieve"
   ],
-  "pulls": [],
   "env": [],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

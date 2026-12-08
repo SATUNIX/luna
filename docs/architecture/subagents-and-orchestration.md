@@ -6,7 +6,7 @@ agent directories, then asks `delegation-guard` how to start the child. That lau
 one place that decides which extensions a child loads, reserves the child's slot in the shared effort
 ledger and hands back the child's environment. Every child loads the mandatory protections its
 parent has (`tool-firewall`, `secret-guard`, `protected-paths`) and every governance extension the
-parent runs, that is, each one whose manifest declares `childGovernance: true`. Its effort tier is
+parent runs, that is, each one whose manifest carries the `child` protection. Its effort tier is
 never above its parent's. A launch that cannot meet the contract is refused, and a child that starts
 without a protection its parent has blocks every tool call and exits with code 78. The `subagent`
 tool runs one role in single or parallel mode; `workflow_run` threads steps through the host's plan
@@ -183,7 +183,7 @@ flowchart TD
 What the child loads:
 
 - **Required set (`requiredForChild`).** Every extension whose `extension.json` says
-  `childGovernance: true` that the parent has actually loaded, plus the mandatory protections the
+  the `child` protection that the parent has actually loaded, plus the mandatory protections the
   parent has. `delegation-guard` and `effort` are always required. In Luna the governance
   extensions are `delegation-guard`, `effort`, `tool-firewall`, `secret-guard`, `protected-paths` and
   `engagement-governance`.

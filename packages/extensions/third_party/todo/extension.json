@@ -3,8 +3,6 @@
   "name": "todo",
   "summary": "Registers a 'todo' tool for the LLM to manage a persistent TODO.md file (list, add, start, done, toggle, remove, clear) with an in-progress state; every action returns the whole list. Also registers /todos.",
   "category": "workflow",
-  "tier": "T1",
-  "layer": 3,
   "entry": "index.ts",
   "hooks": [],
   "registers": {
@@ -24,32 +22,15 @@
   "tests": [
     "tests/todo-session-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:fs",
       "node:path",
       "node:crypto"
-    ],
-    "npm": [],
-    "piPeers": [
-      "typebox"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_TODO_FILE"
   ],
-  "provenance": {
-    "origin": "vendored"
-  },
-  "homeRepo": null,
   "status": "stable"
 }

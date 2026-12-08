@@ -20,27 +20,14 @@
   "tests": [
     "tests/save-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "fs",
       "path",
       "os",
       "crypto"
-    ],
-    "npm": [],
-    "piPeers": [
-      "@earendil-works/pi-coding-agent"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_SAVE_VAULT",
     "PI_KIT_SAVE_PROJECT",
@@ -49,9 +36,5 @@
     "PI_KIT_SAVE_TIMEOUT_MS",
     "PI_KIT_SAVE_RESERVE_TOKENS"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

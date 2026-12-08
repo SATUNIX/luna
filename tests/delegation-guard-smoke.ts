@@ -107,7 +107,7 @@ function fixtureRoot(extensions: Record<string, FixtureExtension>): string {
     const dir = path.join(root, avenue, name);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "index.ts"), "export default function () {}\n");
-    fs.writeFileSync(path.join(dir, "extension.json"), JSON.stringify({ name, childGovernance }));
+    fs.writeFileSync(path.join(dir, "extension.json"), JSON.stringify({ name, ...(childGovernance ? { protection: ["child"] } : {}) }));
   }
   return root;
 }
@@ -585,13 +585,13 @@ const tests: Record<string, () => unknown> = {
     } finally { process.exit = realExit; w.cleanup(); }
   },
 
-  "every extension that declares childGovernance registers itself as a protection": () => {
+  "every extension under the child protection rule registers itself as a protection": () => {
     const seen: string[] = [];
     for (const avenue of ["src", "third_party"]) {
       const dir = path.join(ROOT, "packages", "extensions", avenue);
       for (const name of fs.readdirSync(dir)) {
         const manifest = path.join(dir, name, "extension.json");
-        if (!fs.existsSync(manifest) || (JSON.parse(fs.readFileSync(manifest, "utf8")) as { childGovernance?: unknown }).childGovernance !== true) continue;
+        if (!fs.existsSync(manifest) || !((JSON.parse(fs.readFileSync(manifest, "utf8")) as { protection?: string[] }).protection ?? []).includes("child")) continue;
         seen.push(name);
         const files = fs.readdirSync(path.join(dir, name)).filter((f) => f.endsWith(".ts"));
         // Code only: a comment that mentions the symbol must not satisfy the check.

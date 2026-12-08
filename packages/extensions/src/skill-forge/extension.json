@@ -3,8 +3,6 @@
   "name": "skill-forge",
   "summary": "Deterministically mines trace-ledger sessions to synthesise a candidate SKILL.md into .pi/skill-proposals/ (never a live model, never auto-installed), scores Luna against the eval harness for a real regression baseline, and archives superseded skills. Powers the self-improvement loop.",
   "category": "execution",
-  "tier": "T4",
-  "layer": 6,
   "entry": "index.ts",
   "hooks": [],
   "registers": {
@@ -27,12 +25,6 @@
   "shared": [
     "safe-fs.ts"
   ],
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:child_process",
@@ -40,21 +32,8 @@
       "node:path",
       "node:url",
       "node:crypto"
-    ],
-    "npm": [],
-    "piPeers": [
-      "typebox"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [
-    "trace-ledger"
-  ],
   "env": [],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

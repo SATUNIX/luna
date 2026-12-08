@@ -19,7 +19,7 @@ phase table, then "Next step".
 | 0 | Baseline, verified findings, metrics scripts, golden snapshots | done |
 | 1 | Spikes (`SPIKES.md`) and debates (ADRs 0001-0008) | done |
 | 2 | Ownership inversion: single-source manifest, generated artefacts, drift check | done |
-| 3 | Taxonomy collapse and the single protection field | pending |
+| 3 | Taxonomy collapse and the single protection field | done |
 | 4 | Declared buses, accessor, loadout checks, undeclared-access detector, memory tool names, `luna deps` | pending |
 | 5 | Shipped-profile `extends`, `/loadout` | pending |
 | 6 | Pylon: mount, unmount, mounts, promote, staging, red-team suite | pending |
@@ -32,7 +32,7 @@ phase table, then "Next step".
 
 ## Current state
 
-Phases 0, 1 and 2 are done.
+Phases 0 to 3 are done.
 
 - Baseline on `main` at `954e3ad`: `npm run verify` green in 9 s; the full suite
   (`node packages/core/check-all.ts --jobs=4`) is 237 of 240 in 450 s. The three failures occur on
@@ -65,6 +65,21 @@ Phases 0, 1 and 2 are done.
   files with 3 outside the module. The golden profile test passes with no accepted difference.
 - Full suite after phase 2: 238 of 241; the only failures are the three known baseline failures.
 
+- Phase 3: `protection` (flags `locked`, `every-install`, `child`) is the one protection field.
+  `packages/core/shared/protections.ts` is generated from it and replaces the four literal copies
+  of the locked list, the two-member variant, the blank-profile list, `requiredProfileExtensions`
+  in `distribution.json` and the `childGovernance` field. A profile that omits a locked module
+  records why in its own `omits`. Manifest fields nothing read are gone (`tier`, `layer`,
+  `platforms`, `pulls`, `provenance`, `enabledByDefault`, a null `homeRepo`, all of `runtime`
+  except `nodeBuiltins`); a module's only classification is `category`, and the skill categories
+  have one list (`packages/core/lib/skill-categories.ts`). The migration is
+  `scripts/migrations/2026-12-protection-and-dead-fields.ts`.
+- One intended difference in phase 3: generated protection lists follow the load order of the
+  `balanced` profile. The blank profile therefore loads `protected-paths` before `tool-firewall`,
+  as every shipped profile does, and the `--only` warning names them in that order. No shipped
+  profile's resolved output changed (golden test: no accepted difference).
+- Full suite after phase 3: 238 of 241, the three known baseline failures only.
+
 ## Decisions
 
 | ADR | Decision |
@@ -88,7 +103,8 @@ scores and where the final call differs.
 
 ## Next step
 
-Phase 3: add the `protection` field (ADR 0004) and generate every protection list from it; delete
-the manifest fields nothing reads (`tier`, `layer`, `platforms`, `pulls`, `provenance`,
-`enabledByDefault`, the unread keys of `runtime`); keep `category` as the one module classification
-and give the skill categories one list. Commit the migration script with the change.
+Phase 4 (ADR 0003, ADR 0006): `packages/core/buses.json`; `provides` and `consumes` in manifests;
+the generated accessor `packages/core/shared/bus.ts` replacing each `Symbol.for("pi-kit.*")`
+literal; the loadout check in verify, the profile check and the installer; the undeclared-access
+detector (`PI_KIT_BUS_CHECK=1`, set by the test harness); `profileRequires` folded into a required
+consumer of the `context` bus; `memory-local` tool renames with aliases; `luna deps <id>`.

@@ -3,8 +3,10 @@
   "name": "secret-guard",
   "summary": "Secrets/protected-path backstop (in the balanced and long-horizon profiles). Blocks reads of credential files, writes/edits to secret files, protected engagement/repo paths, or secret content (key material, tokens), and bash commands that leak or exfiltrate them (cat/cp/mv/base64/curl). Protected-path list kept in parity with engagement-governance via verify.ts.",
   "category": "safety",
-  "tier": "T0",
-  "layer": 1,
+  "protection": [
+    "locked",
+    "child"
+  ],
   "entry": "index.ts",
   "hooks": [
     "tool_call"
@@ -20,34 +22,18 @@
   "tests": [
     "tests/secret-guard-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:crypto",
       "node:fs",
       "node:path"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_FIREWALL_POLICY",
     "PI_KIT_FIREWALL_AUDIT_LOG",
     "PI_KIT_FIREWALL_APPROVALS",
     "PI_KIT_UNATTENDED_CONTRACT"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
-  "status": "beta",
-  "childGovernance": true
+  "status": "beta"
 }

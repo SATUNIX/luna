@@ -3,8 +3,6 @@
   "name": "verify-gate",
   "summary": "General completion verification. /verify and verify_completion run the project check (if any) plus an isolated read-only reviewer that checks the goal, todos, tasks, and requests, and record verdicts. PI_KIT_VERIFY_ON_TURN=1 runs the check after edits.",
   "category": "execution",
-  "tier": "T2",
-  "layer": 5,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -27,12 +25,6 @@
     "fingerprint.ts",
     "safe-fs.ts"
   ],
-  "enabledByDefault": false,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:child_process",
@@ -41,16 +33,8 @@
       "node:path",
       "node:url",
       "node:crypto"
-    ],
-    "npm": [],
-    "piPeers": [
-      "typebox",
-      "@earendil-works/pi-coding-agent"
-    ],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [
     "PI_KIT_VERIFY_ON_TURN",
     "PI_KIT_VERIFY_CMD",
@@ -59,9 +43,5 @@
     "PI_KIT_VERIFY_REVIEW_TIMEOUT_MS",
     "PI_KIT_VERIFY_PENDING_TTL_MS"
   ],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

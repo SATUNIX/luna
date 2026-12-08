@@ -3,8 +3,6 @@
   "name": "trace-ledger",
   "summary": "Structured action ledger. Records every tool call and result to .pi/trace.jsonl, warns on repeated reads, records each model request's tokens, cache split and cost, and exposes /trace and /usage (where the tokens and money went; warns when the cache hit rate drops). The facts layer for efficiency and anti-loop tooling.",
   "category": "execution",
-  "tier": "T1-T4",
-  "layer": 6,
   "entry": "index.ts",
   "hooks": [
     "session_start",
@@ -26,28 +24,13 @@
   "tests": [
     "tests/trace-ledger-bound-smoke.ts"
   ],
-  "enabledByDefault": true,
-  "platforms": [
-    "windows",
-    "linux",
-    "darwin"
-  ],
   "runtime": {
     "nodeBuiltins": [
       "node:crypto",
       "node:fs",
       "node:path"
-    ],
-    "npm": [],
-    "piPeers": [],
-    "services": [],
-    "models": []
+    ]
   },
-  "pulls": [],
   "env": [],
-  "provenance": {
-    "origin": "custom"
-  },
-  "homeRepo": null,
   "status": "beta"
 }

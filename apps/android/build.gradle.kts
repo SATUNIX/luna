@@ -17,9 +17,9 @@ buildscript {
 }
 
 plugins {
-    id("com.android.application") version "9.5.2" apply false
+    id("com.android.application") version "9.5.3" apply false
     // AGP 9 compiles Kotlin itself (built-in Kotlin), so the app module does not apply this plugin.
     // Declaring it here raises the Kotlin Gradle plugin AGP runs from its bundled default to this
     // version.
-    id("org.jetbrains.kotlin.android") version "2.4.21" apply false
+    id("org.jetbrains.kotlin.android") version "2.5.0" apply false
 }

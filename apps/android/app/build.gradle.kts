@@ -134,18 +134,18 @@ androidComponents {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.activity:activity-ktx:1.13.0")
-    implementation("androidx.fragment:fragment-ktx:1.9.1")
+    implementation("androidx.fragment:fragment-ktx:1.9.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
     implementation("androidx.webkit:webkit:1.18.0")
-    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.biometric:biometric:1.4.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     // zxing-android-embedded 4.3.0 is the latest release but depends on ZXing core 3.4.1; core
     // 3.5 needs API 24, which this app's minSdk (29) meets, so the newer core is declared here.
-    implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.zxing:core:3.6.0")
 
     // Android Lint runs with the same outdated Bouncy Castle and commons-lang3 as AGP (see the
     // root build file), plus httpclient 4.5.6 (GHSA-7r82-7xv7-xcpj); raise them to their latest.

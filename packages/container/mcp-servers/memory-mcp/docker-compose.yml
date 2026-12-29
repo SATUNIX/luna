@@ -10,7 +10,7 @@ name: pi-kit-memory-mcp
 # tests/compose-policy-smoke.ts checks these rules for every compose file in the repository.
 services:
   qdrant:
-    image: qdrant/qdrant:v1.20.2-unprivileged@sha256:f60765106f26981dabc593d88fe4d0c8138893442c7c59d62257390891b65277
+    image: qdrant/qdrant:v1.21.0-unprivileged@sha256:fb311b3c104360680119824dd722ba596c89a9bea94abb05bbad6f00aaa261da
     ports:
       - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
     environment:

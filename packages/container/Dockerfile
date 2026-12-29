@@ -1,4 +1,4 @@
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 
 # pi and pi-mcp-adapter come from tools/package-lock.json (npm ci, below); these two pins must match
 # it, and the build fails when they do not (scripts/validate-engagement-env.sh checks the same).

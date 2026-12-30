@@ -73,6 +73,19 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   No pattern, exception or refusal was removed. Verification: `tests/prepush-scan-smoke.ts`,
   `tests/autonomy-smoke.ts`; the scan of the repository's own history gives the same findings as before.
 
+### Added
+
+- **A tier ratchet for the firewall's classifier.** Finding: no test compared the classifier with
+  what it was. The corpora pin the rows somebody wrote down and the fuzz test checks three properties, so a
+  change that lowered any other command passed. Fix: `tests/fixtures/firewall-tier-baseline.json` records
+  the tier, in manual and in auto mode, of the inputs above the lowest tier among everything the shell and
+  must-block corpora give the classifier, 2,000 generated inputs and a list that covers each handler, wrapper,
+  limit and class of path or credential; `smoke:firewall-tier-ratchet` (in `test:security`) fails, naming the
+  input, when one is rated lower. The file is pinned by its SHA-256 and never edited; a further file can add
+  inputs or hold a raised rating, never lower one. The CPU limit in `tests/firewall-shell-smoke.ts` is now
+  measured as CPU time, so a busy machine no longer fails it. Verification:
+  `tests/firewall-tier-ratchet-smoke.ts`.
+
 ## [0.4.0-beta.2]
 
 ### Added

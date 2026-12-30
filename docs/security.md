@@ -577,6 +577,8 @@ is recorded with its risk and the controls that compensate for it.
 `npm run test:security` runs every suite named in its script, whichever fails, and lists every failure
 ([CI security](ci-security.md#the-security-suite)): the firewall, shell parser, approvals, outcomes, no-side-effect,
 pre-authorisation, unattended-mode, protections-registry, delegation-guard, web-console and
-remote-control suites, plus `secret-guard`. `verify.ts` fails the build if the shipped policy stops being default-deny or
+remote-control suites, plus `secret-guard`. Its tier ratchet fails when any input in a reviewed
+baseline is rated lower than the baseline says ([CI security](ci-security.md#classifier-tier-ratchet),
+`tests/firewall-tier-ratchet-smoke.ts`). `verify.ts` fails the build if the shipped policy stops being default-deny or
 its destructive patterns stop being a superset of `engagement-governance`'s. As with any
 pattern-based boundary, this is the current state of an ongoing effort, not a permanent guarantee.

@@ -58,7 +58,9 @@ export const CHANGED_PATH_CHECKS: readonly CheckRule[] = [
   // Security paths plan the smokes that exercise them (DE-102), not only the always-on checks: the
   // firewall gate and unattended policy, the shared redaction table and its corpus, the leak scan
   // and its exceptions, and the autonomy modules whose behaviour another smoke pins.
-  { glob: "packages/extensions/src/tool-firewall/**", checks: ["smoke:tool-firewall", "smoke:firewall-gate", "smoke:firewall-unattended"] },
+  { glob: "packages/extensions/src/tool-firewall/**", checks: ["smoke:tool-firewall", "smoke:firewall-gate", "smoke:firewall-unattended", "smoke:firewall-tier-ratchet"] },
+  { glob: "tests/fixtures/firewall-tier-baseline*.json", checks: ["smoke:firewall-tier-ratchet"] },
+  { glob: "tests/firewall-input-recorder.ts", checks: ["smoke:firewall-tier-ratchet"] },
   { glob: "packages/core/shared/redact.ts", checks: ["smoke:redaction-corpus", "smoke:fuzz-redaction", "smoke:agent-mailbox"] },
   { glob: "packages/core/shared/agent-mailbox.ts", checks: ["smoke:agent-mailbox"] },
   { glob: "packages/core/shared/agent-state.ts", checks: ["smoke:agent-mailbox"] },

@@ -45,7 +45,7 @@ import path from "node:path";
 import { isRecord, parseJson } from "./lib/guard.ts";
 import { resolveProfile } from "./lib/resolve.ts";
 import { mergePackageBlock, readSettings } from "./lib/settings.ts";
-import { loadExtension, fakePi } from "./eval/harness.ts";
+import { loadExtension, fakePi, isolateKitEnv, setEnv } from "./eval/harness.ts";
 import { requiredProfileExtensions } from "./distribution-contract.ts";
 import { protectionCoverageProblems, userProfileCoverageProblems } from "./lib/protection-coverage.ts";
 import { listProfiles } from "./lib/profiles.ts";
@@ -262,6 +262,11 @@ async function checkUserProfile(file: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  // Loading an extension runs its session_start, which writes state (capture segments, effort
+  // ledgers, a vault project). Nothing is restored: a timer an extension leaves running must not
+  // find the real home either, and the harness removes the scratch home when this process exits.
+  isolateKitEnv();
+  setEnv("PI_KIT_UPDATE_CHECK", "0");
   if (profileName) {
     await checkProfile(profileName);
   } else if (userFile) {

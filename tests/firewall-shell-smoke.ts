@@ -8,11 +8,14 @@
 // half: they must not fall to low), remote/sudo trust, secrets and exfiltration.
 import path from "node:path";
 import assert from "node:assert/strict";
-import { loadModule, isolateKitEnv } from "../packages/core/eval/harness.ts";
+import { loadModule, isolateKitEnv, setEnv } from "../packages/core/eval/harness.ts";
 import type * as Classify from "../packages/extensions/src/tool-firewall/classify.ts";
 import type * as Shell from "../packages/core/shared/shell.ts";
 
 const restoreIsolation = isolateKitEnv();
+// The rows are strings about a fixture operator (`env.home` below) who has not moved the agent directory,
+// so the classifier must derive it from that home. Nothing here opens a path.
+const restoreAgentDir = setEnv("PI_CODING_AGENT_DIR", undefined);
 const C = await loadModule<typeof Classify>("extensions/tool-firewall/classify.ts");
 const S = await loadModule<typeof Shell>("extensions/tool-firewall/shared/shell.ts");
 
@@ -1061,5 +1064,6 @@ console.log(`  OK: ${rows.length - 1} commands classified as expected (manual/au
   console.log("  OK: non-shell tools: exact identity policy, universal deny/ask precedence and content escalation");
 }
 
+restoreAgentDir();
 restoreIsolation();
 console.log("[firewall-shell-smoke] OK");

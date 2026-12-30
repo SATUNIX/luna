@@ -53,7 +53,41 @@ jobs:
       # all of them. Each check announces itself when it starts and is stopped after
       # ten minutes, so a hung check is named in the log (with what it printed) instead
       # of the job dying at its own timeout without a trace.
+      #
+      # HOME is an empty directory for the suite, and the last step fails if any check wrote there: a
+      # developer runs the same suite in an account whose ~/.pi is a real pi installation. What
+      # legitimately belongs in a home directory is moved out by name: npm's cache (the one setup-node
+      # restored) and the Docker client's configuration. The runner image points XDG_CONFIG_HOME into
+      # its own home, where a write would not be seen; an empty XDG variable means the default, below
+      # HOME.
+      - name: Empty home directory for the suite
+        run: |
+          cache="$(npm config get cache)"
+          echo "npm_config_cache=$cache" >> "$GITHUB_ENV"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/docker-config" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/empty-home"
+          touch "$RUNNER_TEMP/empty-home.stamp"
       - run: npm run -s check:all -- --shard=${{ matrix.shard }}/4 --jobs=2 --check-timeout=600
+        env:
+          HOME: ${{ runner.temp }}/empty-home
+          XDG_CACHE_HOME: ""
+          XDG_CONFIG_HOME: ""
+          XDG_DATA_HOME: ""
+          XDG_STATE_HOME: ""
+      # Any entry fails, whatever its date, and so does a changed time of the directory itself: creating
+      # or removing something in it changes that, so a file that was written and then deleted shows as
+      # well. It also runs after a failed suite, so that a leak is reported with the failure; the job has
+      # failed by then either way.
+      - name: The suite wrote nothing to its home directory
+        if: ${{ !cancelled() }}
+        run: |
+          home="$RUNNER_TEMP/empty-home"
+          written="$(find "$home" -newer "$home.stamp" -o ! -path "$home")"
+          if [ -n "$written" ]; then
+            echo "check:all wrote to HOME (call isolateKitEnv() from packages/core/eval/harness.ts):"
+            echo "$written"
+            exit 1
+          fi
 
   # Test coverage of the same suite: check:all again with NODE_V8_COVERAGE set, summarised by
   # packages/core/coverage.ts (no coverage dependency). It runs four deterministic shards of

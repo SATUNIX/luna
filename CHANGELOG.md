@@ -8,6 +8,23 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
 
 ## [Unreleased]
 
+### Fixed
+
+- **`profile:check` and the smoke tests no longer write into your own pi installation (L-048).** Finding:
+  run in a developer's account, `profile:check` left capture segments, effort ledgers and an empty
+  project per run in the memory vault under `~/.pi`, and `smoke:update-notice` left an
+  `update-check.json` that could hide the real update notice for a day. Root cause: `isolateKitEnv()`
+  cleared `PI_CODING_AGENT_DIR`, so every extension fell back to the home directory; `profile:check`
+  was not isolated at all; and `/update`'s background check worked out where to write only when it
+  finished. Fix: `isolateKitEnv()` points `HOME`, `USERPROFILE`, `PI_CODING_AGENT_DIR` and
+  `PI_KIT_VAULT` at a scratch directory that it removes, sets `PI_OFFLINE=1`, and clears by prefix every
+  other variable that would move state out of it, such as `PENTEST_DATA_ROOT`, `LUNA_AGENT_STATE_DIR` and
+  the `XDG_*_HOME` directories; `profile:check` uses it; the check fixes its target file when it
+  starts; and the CI `verify` job runs the suite with an empty `HOME` and fails if anything was written
+  there. Verification: `tests/env-isolation-smoke.ts` (which also fails when the shipped code reads a new
+  variable that the harness does not clear), `tests/update-notice-smoke.ts`, `tests/kit-update-smoke.ts`,
+  `tests/workflow-policy-smoke.ts`.
+
 ## [0.4.0-beta.2]
 
 ### Added

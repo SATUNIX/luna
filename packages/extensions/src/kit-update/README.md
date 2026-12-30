@@ -84,4 +84,6 @@ for credentials). When something can be updated you get one notice, and the stat
 | `PI_KIT_NPM_REGISTRY` | Registry to query (default `https://registry.npmjs.org`) |
 | `PI_OFFLINE` | pi's offline switch: no background check |
 
-State: `~/.pi/agent/pi-kit/update-check.json` (time of the last check, and its result).
+State: `~/.pi/agent/pi-kit/update-check.json` (time of the last check, and its result). A check
+writes it under the agent directory that was current when the check started
+(`tests/update-notice-smoke.ts`).

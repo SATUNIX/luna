@@ -8,6 +8,24 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
 
 ## [Unreleased]
 
+### Security
+
+- **dompurify, es-toolkit, parse5, semver, minimatch and hono moved past new advisories.** Finding: the
+  `dependencies` job failed on main after GHSA-hrxw-jjj6-2g2j (dompurify 3.4.17), GHSA-mc5p-3gj7-h877
+  (es-toolkit 1.52.0) and GHSA-wp8c-jm64-5g84 (parse5 8.1.0), all high, were published against the
+  development tree. GHSA-rfgr-cjwv-66j6 (semver 7.8.5, moderate), GHSA-3924-r96c-gp9w (minimatch 11.0.8,
+  low) and GHSA-fchq-xxfc-3c5m (hono 4.13.18, low) were published against packages that pi and the MCP
+  servers install. Cause: the lockfiles held the affected versions, pi 1.4.0 pins semver to exactly
+  7.8.5, and the earlier minimatch override pinned 11.0.8. Fix: the root lockfile resolves dompurify
+  3.5.1, es-toolkit 1.54.0 and parse5 8.1.1; the overrides in the root,
+  `packages/autonomy/image/tools` and `packages/container/tools` pin semver 7.8.6 and minimatch 11.0.10;
+  and both MCP server lockfiles resolve hono 4.13.28. minimatch 11.0.10 is still in the range of
+  GHSA-p9q2-3w37-w9wr (moderate, fixed in 11.0.25), which stays open. The overrides reach what runs under
+  plain `node`: ESLint, and the tests and scripts that import pi's library. They do not reach Luna's
+  extensions inside the `pi` command, which is a bundle with its own copies of semver and minimatch that
+  change only with pi. Verification: `npm run security:audit`, `npm run security:lockfile`, and
+  `npm audit` in every lockfile.
+
 ## [0.4.0-beta.2]
 
 ### Added

@@ -120,8 +120,7 @@ function makeGitShim(): { dir: string; cleanup(): void } {
   const script = `#!/bin/sh
 if [ "$FAKE_GIT_MODE" = "hang" ]; then
   printf '%s\\n' "$$" >> "$FAKE_GIT_PIDS"
-  sleep 60
-  exit 0
+  exec sleep 60
 fi
 args="$*"
 case "$args" in
@@ -146,6 +145,19 @@ async function waitFor(predicate: () => boolean, ms = 3000): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
   throw new Error("timed out waiting for the background check");
+}
+
+/** The pids the hanging git shim has recorded so far. */
+function readPids(file: string): number[] {
+  return (fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n").filter(Boolean) : []).map((pid) => Number.parseInt(pid, 10));
+}
+
+function killQuietly(pid: number): void {
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch {
+    /* already gone */
+  }
 }
 
 const tests: Record<string, () => void | Promise<void>> = {
@@ -219,21 +231,27 @@ const tests: Record<string, () => void | Promise<void>> = {
       const timeout = new Promise<never>((_resolve, reject) => setTimeout(() => reject(new Error("session_start blocked on the update check")), 1000));
       await Promise.race([Promise.resolve(pi.handlers.get("session_start")({}, ctx)), timeout]);
       assert.deepEqual(notes, [], "nothing can be notified before the check resolves");
-      // Release the blocked git processes so the test process can exit. Both ls-remote and
-      // rev-parse block; wait until both have recorded their pid, then kill them.
-      const readPids = (): number[] =>
-        (fs.existsSync(pidFile) ? fs.readFileSync(pidFile, "utf8").split("\n").filter(Boolean) : []).map((pid) => Number.parseInt(pid, 10));
+      // The check is still running. It must end before the environment it reads is put back, so
+      // release every git call it makes (killing one lets it start the next) until it has written
+      // its result. PI_CODING_AGENT_DIR moves meanwhile: the result belongs to the directory the
+      // check started in, not to whichever one is current when it finishes.
+      const released = new Set<number>();
+      await waitFor(() => readPids(pidFile).length >= 1, 15_000);
+      const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), "pi-update-notice-elsewhere-"));
+      const restoreElsewhere = setEnv("PI_CODING_AGENT_DIR", elsewhere);
       try {
-        await waitFor(() => readPids().length >= 2, 1000);
-      } catch {
-        /* best effort: kill whatever was recorded */
-      }
-      for (const pid of readPids()) {
-        try {
-          process.kill(pid, "SIGKILL");
-        } catch {
-          /* already gone */
-        }
+        await waitFor(() => {
+          for (const pid of readPids(pidFile)) {
+            if (!released.has(pid)) killQuietly(pid);
+            released.add(pid);
+          }
+          return [w.agent, elsewhere].some((dir) => fs.existsSync(path.join(dir, "pi-kit", "update-check.json")));
+        }, 15_000);
+        assert.ok(fs.existsSync(path.join(w.agent, "pi-kit", "update-check.json")), "the result is written to the agent directory the check started in");
+        assert.deepEqual(fs.readdirSync(elsewhere), [], "nothing is written to the agent directory set while the check ran");
+      } finally {
+        restoreElsewhere();
+        rmWorkspace(elsewhere);
       }
     } finally {
       globalThis.fetch = realFetch;

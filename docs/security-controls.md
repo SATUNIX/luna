@@ -105,7 +105,7 @@ check is not one `.github/expected-settings.json` declares.
 | C-47 | CodeQL `security-extended` over JavaScript, TypeScript and the workflows | `.github/codeql/codeql-config.yml` | None | None | `security.yml:codeql` | `codeql`, `CodeQL` |
 | C-48 | Semgrep community rules, failing on ERROR severity; suppressed results listed in the job summary | `.github/workflows/security.yml` | None | None | `security.yml:semgrep` | `semgrep` |
 | C-49 | gitleaks over the full git history, with allowlists bound to named files | `.gitleaks.toml` | `tests/suppression-inventory-smoke.ts` | `smoke:suppression-inventory` | `security.yml:gitleaks` | `gitleaks` |
-| C-50 | The leak scan refuses private hosts, home paths, private addresses, key shapes, private review and roadmap item IDs and private paths, locally and on every pull request | `packages/core/lib/leak-scan.ts` | `tests/prepush-scan-smoke.ts` | `smoke:prepush-scan` | `security.yml:leak-scan` | `leak-scan` |
+| C-50 | The leak scan refuses private hosts, home paths, private addresses, key shapes, private review and roadmap item IDs and private paths, in file content, file paths and commit metadata, locally and on every pull request; the local hook also reads the pushed branch and tag names and annotated tags | `packages/core/lib/leak-scan.ts` | `tests/prepush-scan-smoke.ts` | `smoke:prepush-scan` | `security.yml:leak-scan` | `leak-scan` |
 | C-51 | zizmor over the workflows | `.github/zizmor.yml` | None | None | `security.yml:zizmor` | `zizmor` |
 | C-52 | Every suppression of a scanner or linter finding is listed with its reason | `packages/core/scan-suppressions.json` | `tests/suppression-inventory-smoke.ts` | `smoke:suppression-inventory` | `ci.yml:verify` | `ci-complete` |
 

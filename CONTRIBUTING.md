@@ -179,3 +179,5 @@ It refuses a push whose commits carry a private host name, a home-directory path
 address, a key or token shape, a private review or roadmap item ID (`SR`, `R`, `P`, `M` or `D`,
 a hyphen and a number: describe the item instead), or a file under `internal/`, `reviews/` or `examples/engagement/`
 (`tests/prepush-scan-smoke.ts`).
+It reads file paths, branch and tag names and annotated tag messages as well as file content and
+commit messages, because a push publishes them all: rename the file, branch or tag it refuses.

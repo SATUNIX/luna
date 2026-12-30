@@ -3,11 +3,30 @@
  *
  * Every pushed branch of the public repository is public at once, so this hook checks the
  * commits a push would publish before git sends them. For each commit not already on the remote
- * it scans every added line of the commit's diff, the commit message and the author and committer
- * identities with the export's blocked-identifier rules (`lib/leak-scan.ts`, exceptions in
- * `packages/core/leak-scan-exceptions.json`), and refuses any commit that adds or changes a file
- * under a private path (`PRIVATE_PATH_PREFIXES`). Findings name the commit, file and line, never
- * the value. Exit status: 0 clean, 1 findings, 2 usage or git errors (the push is refused).
+ * it scans every added line of the commit's diff, the path of every file the commit adds or
+ * changes (a rename target included), the commit message, the author and committer
+ * identities and any other commit header with the export's blocked-identifier rules
+ * (`lib/leak-scan.ts`, exceptions in
+ * `packages/core/leak-scan-exceptions.json`; in a path, a ref name or a tag name an underscore
+ * separates words), and refuses any commit that adds or changes a file
+ * under a private path (`PRIVATE_PATH_PREFIXES`). For each ref the push creates or moves it also
+ * scans the ref's name on the remote and, for an annotated tag, the tag object (its name, tagger
+ * and message, through every nested tag), even when the commit it names is already published. A
+ * ref that names a file or a directory instead of a commit is refused: no diff would show what it
+ * publishes. A local ref name is not published, and deleting a ref publishes nothing.
+ * Findings name the commit, file and line, never
+ * the value: a path that is itself the leak is named by its position among the commit's changed
+ * paths, and a ref by its position in the push.
+ * Exit status: 0 clean, 1 findings, 2 usage or git errors (the push is refused).
+ *
+ * `scanCommits` is the one list of what is scanned. The hook, the range mode, the
+ * pull-request job and the autonomy host's publication (`packages/autonomy/lib/gitmirror.ts`) all
+ * call it; the range mode is given commits only, so it sees no ref name and no tag object.
+ *
+ * What git prints for the scan does not depend on who calls it: of the caller's `GIT_*` variables
+ * only those that locate the repository, its configuration files and its transport are passed on, every
+ * diff option the scan relies on is given explicitly, and commit messages and identities are read from
+ * the commit object as well as from git's rendering of it.
  *
  * Allowlists come from the trusted base, never from the commits being checked: the exceptions are
  * read from the remote's default branch as this clone last fetched it (`<remote>/HEAD`, else
@@ -33,30 +52,79 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { blockedMatches, isExcepted, parseScanExceptions, SCAN_EXCEPTIONS_FILE, type ScanException } from "./lib/leak-scan.ts";
+import { blockedMatches, blockedNameMatches, isExcepted, isPathExcepted, parseScanExceptions, SCAN_EXCEPTIONS_FILE, type ScanException } from "./lib/leak-scan.ts";
 
 /** Paths that belong to the private sidecar and must never appear in the public repository. */
 export const PRIVATE_PATH_PREFIXES: readonly string[] = ["internal/", "reviews/", "examples/engagement/"];
 
-export interface Finding { commit: string; where: string; problem: string }
+/** One finding. `commit` is the short id of the commit, or of the object of the type `object` names. */
+export interface Finding { commit: string; where: string; problem: string; object?: "tag" | "blob" | "tree" }
+
+/** A ref a push creates or moves: its name on the remote, the object it will name and how a finding calls it. */
+export interface PushedRef { name: string; oid: string; label: string }
 
 /** What one scan found: the findings, plus what the exceptions-file rule needs. */
 export interface ScanResult { commits: number; findings: Finding[]; pending: Finding[]; exceptionsChanged: boolean; otherChanged: boolean }
 
 const ZERO = /^0+$/;
 
-function git(repo: string, args: string[]): string {
-  return execFileSync("git", ["-c", "core.quotePath=false", ...args], { cwd: repo, encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"] });
+/**
+ * The caller's `GIT_*` variables a scan passes on. The first two lines are how git tells a hook which
+ * repository it runs for; the third names configuration files, which may hold `safe.directory`; the rest
+ * is how a partial clone fetches an object it lacks. Any other one could change what git prints.
+ */
+const PASSED_ON: ReadonlySet<string> = new Set([
+  "GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_CEILING_DIRECTORIES", "GIT_DISCOVERY_ACROSS_FILESYSTEM", "GIT_EXEC_PATH",
+  "GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_NOSYSTEM",
+  "GIT_SSH", "GIT_SSH_COMMAND", "GIT_SSH_VARIANT", "GIT_ASKPASS", "GIT_TERMINAL_PROMPT", "GIT_PROXY_COMMAND", "GIT_ALLOW_PROTOCOL", "GIT_PROTOCOL",
+]);
+const TRANSPORT = /^GIT_(?:SSL|HTTP)_/;
+
+/** The caller's environment without the `GIT_*` variables that could change what git prints. */
+function gitEnv(): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^GIT_/i.test(name) || PASSED_ON.has(name) || TRANSPORT.test(name)));
+}
+
+let trusted: { from: string; args: string[] } = { from: "", args: [] };
+/**
+ * `git -c safe.directory=<dir> push`, or the same setting in `GIT_CONFIG_COUNT`, is what lets git open
+ * a repository another user owns. It is the one setting taken from there, as options of our own.
+ */
+function safeDirectories(): string[] {
+  const from = Object.entries(process.env).filter(([name]) => /^GIT_CONFIG_(?:PARAMETERS|COUNT|KEY_|VALUE_)/.test(name)).map((pair) => pair.join("=")).join("\0");
+  if (trusted.from !== from) {
+    let out = "";
+    try { out = execFileSync("git", ["config", "-z", "--show-scope", "--get-all", "safe.directory"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch { /* none is set */ }
+    const fields = out.split("\0");
+    trusted = { from, args: fields.flatMap((scope, i) => (i % 2 === 0 && scope === "command" ? ["-c", `safe.directory=${fields[i + 1] ?? ""}`] : [])) };
+  }
+  return trusted.args;
+}
+
+function git(repo: string, args: string[], env: NodeJS.ProcessEnv = gitEnv()): string {
+  // A push sends the real objects, so a local replacement (`git replace`) must not stand in for one.
+  return execFileSync("git", ["--no-replace-objects", ...safeDirectories(), "-c", "core.quotePath=false", ...args], { cwd: repo, encoding: "utf8", maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"], env });
 }
 
 function hasCommit(repo: string, oid: string): boolean {
   try { git(repo, ["cat-file", "-e", `${oid}^{commit}`]); return true; } catch { return false; }
 }
 
+/**
+ * One pre-push stdin line: `<local ref> <local id> <remote ref> <remote id>`. Read from the end,
+ * because the local ref is whatever was typed (`HEAD^{/some words}`) and may hold spaces. The remote
+ * ref holds no plain space, the one character git separates the fields with, but may hold any other.
+ */
+function parsePushLine(line: string): { localOid: string; remoteRef: string; remoteOid: string } {
+  const [, localOid, remoteRef, remoteOid] = /^[^]+ ([0-9a-f]+) ([^ ]+) ([0-9a-f]+)$/.exec(line) ?? [];
+  if (!localOid || !remoteRef || !remoteOid) throw new Error("unexpected pre-push input line (not shown: it may hold a ref name)");
+  return { localOid, remoteRef, remoteOid };
+}
+
 /** The rev-list arguments for one pre-push stdin line, or null for a branch deletion. */
 export function rangeFor(repo: string, remote: string, line: string): string[] | null {
-  const [localRef, localOid, , remoteOid] = line.trim().split(/\s+/);
-  if (!localRef || !localOid || remoteOid === undefined) throw new Error(`unexpected pre-push input line: ${line}`);
+  const { localOid, remoteOid } = parsePushLine(line);
   if (ZERO.test(localOid)) return null;
   if (!ZERO.test(remoteOid) && hasCommit(repo, remoteOid)) return [`${remoteOid}..${localOid}`];
   // A new branch, or a remote tip this clone has not fetched: everything not on a known remote ref.
@@ -93,41 +161,122 @@ export function addedLines(patch: string): Array<{ file: string; lineNo: number;
       if (body.startsWith("+")) { added--; if (file !== null) out.push({ file, lineNo, text: body.slice(1).replace(/\r$/, "") }); lineNo++; continue; }
       break;
     }
+    // Lines that were announced and not read are lines not scanned: refuse instead of passing them over.
+    if (removed > 0 || added > 0) throw new Error("a diff is not in the form this scan reads");
   }
   return out;
 }
 
+const BLOCKED_PROBLEM = "blocked identifier (value redacted)";
+const short = (oid: string): string => oid.slice(0, 12);
+
+/** The blocked identifiers in a repository path, read from the root so that a top-level `home/<user>` counts. */
+const pathMatches = (file: string): string[] => blockedNameMatches(`/${file}`);
+
+/** True when a path can be printed: it holds no blocked identifier and no control or format character. */
+function printable(file: string): boolean {
+  return pathMatches(file).length === 0 && !/\p{C}/u.test(file);
+}
+
+/** How a finding names the changed path at `index`: the path itself, or its position when it cannot be printed. */
+function pathLabel(changed: readonly string[], index: number): string {
+  const file = changed[index];
+  return file !== undefined && printable(file) ? file : `changed path ${index + 1} of ${changed.length}`;
+}
+
+/** The same for a path as a diff header spells it: git ends one that has a space with a tab, and quotes some. */
+function headerLabel(changed: readonly string[], file: string): string {
+  const index = changed.indexOf(file.replace(/\t$/, ""));
+  if (index >= 0) return pathLabel(changed, index);
+  return changed.every((p) => pathMatches(p).length === 0) && printable(file) ? file : "a changed path that git quotes";
+}
+
+/** The blocked identifiers in a line of an object's header, which may be the one that names a tag. */
+const headerMatches = (text: string): string[] => (/^ ?tag /.test(text) ? blockedNameMatches(text) : blockedMatches(text));
+
 /**
- * Scan the commits that `revArgs` (rev-list arguments) selects against `exceptions` (from the
- * trusted base). A match admitted only by `pending` (exceptions a pull request adds) goes to
- * `pending` instead of `findings`.
+ * Every line of a commit's metadata, named by what it is. `raw` is the commit object, whose headers
+ * include a signature and the tag a merge of a signed tag embeds. `shown` is git's rendering of its
+ * identities and message in UTF-8, which differs when the commit names another encoding: both are read.
  */
-export function scanCommits(repo: string, revArgs: string[], exceptions: readonly ScanException[], pending: readonly ScanException[] = []): ScanResult {
-  const shas = git(repo, ["rev-list", "--reverse", ...revArgs, "--"]).split("\n").filter(Boolean);
+function commitLines(raw: string, shown: string): Array<{ where: string; texts: string[] }> {
+  const end = raw.indexOf("\n\n");
+  const [author = "", committer = "", ...rendered] = shown.split("\n");
+  const message = end < 0 ? [] : raw.slice(end + 2).split("\n");
+  return [
+    ...raw.slice(0, end < 0 ? raw.length : end).split("\n").flatMap((text, i) => {
+      if (/^(?:author|committer) /.test(text)) return [{ where: "author or committer", texts: [text, text.startsWith("author ") ? author : committer] }];
+      return /^(?:tree|parent) [0-9a-f]+$/.test(text) ? [] : [{ where: `header line ${i + 1}`, texts: [text] }];
+    }),
+    ...Array.from({ length: Math.max(message.length, rendered.length) }, (_, i) => ({ where: `message line ${i + 1}`, texts: [message[i] ?? "", rendered[i] ?? ""] })),
+  ];
+}
+
+/** Every line of a raw tag object, named by what it is. */
+function tagLines(raw: string): Array<{ where: string; text: string }> {
+  const lines = raw.split("\n");
+  const blank = lines.indexOf("");
+  return lines.map((text, i) => {
+    if (blank >= 0 && i > blank) return { where: `message line ${i - blank}`, text };
+    return { where: text.startsWith("tagger ") ? "tagger" : text.startsWith("tag ") ? "tag name" : `header line ${i + 1}`, text };
+  });
+}
+
+/** What a pushed ref publishes besides commits: its name, and every tag object between it and its target. */
+function scanRef(repo: string, ref: PushedRef): Finding[] {
   const findings: Finding[] = [];
+  const typeOf = (oid: string): string => git(repo, ["cat-file", "-t", oid]).trim();
+  let oid = ref.oid, type = typeOf(oid);
+  const at = (): Pick<Finding, "commit" | "object"> => ({ commit: short(oid), ...(type === "tag" || type === "blob" || type === "tree" ? { object: type } : {}) });
+  if (blockedNameMatches(ref.name).length) findings.push({ ...at(), where: `${ref.label} (its name)`, problem: BLOCKED_PROBLEM });
+  while (type === "tag") {
+    const raw = git(repo, ["cat-file", "tag", oid]);
+    for (const { where, text } of tagLines(raw)) if (headerMatches(text).length) findings.push({ ...at(), where, problem: BLOCKED_PROBLEM });
+    const target = /^object ([0-9a-f]+)\n/.exec(raw)?.[1];
+    if (target === undefined) throw new Error(`tag ${short(oid)} names no object`);
+    oid = target;
+    type = typeOf(oid);
+  }
+  if (type !== "commit") findings.push({ ...at(), where: ref.label, problem: `names a ${type}, not a commit: this scan reads commits and tags only` });
+  return findings;
+}
+
+/**
+ * Scan the commits that `revArgs` (rev-list arguments) selects and the refs in `refs` against
+ * `exceptions` (from the trusted base). A match admitted only by `pending` (exceptions a pull request adds) goes to
+ * `pending` instead of `findings`. Commit and tag metadata and ref names take no exception.
+ */
+export function scanCommits(repo: string, revArgs: string[], exceptions: readonly ScanException[], pending: readonly ScanException[] = [], refs: readonly PushedRef[] = []): ScanResult {
+  const shas = git(repo, ["rev-list", "--reverse", ...revArgs, "--"]).split("\n").filter(Boolean);
+  const findings: Finding[] = refs.flatMap((ref) => scanRef(repo, ref));
   const pendingFindings: Finding[] = [];
   let exceptionsChanged = false, otherChanged = false;
   for (const sha of shas) {
-    const short = sha.slice(0, 12);
-    const meta = git(repo, ["show", "-s", "--format=%an <%ae>%n%cn <%ce>%n%B", sha]).split("\n");
-    meta.forEach((text, i) => {
-      if (blockedMatches(text).length) findings.push({ commit: short, where: i < 2 ? "author or committer" : `message line ${i - 1}`, problem: "blocked identifier (value redacted)" });
-    });
+    const commit = short(sha);
+    const judge = (matches: readonly string[], where: () => string, admitted: (list: readonly ScanException[], match: string) => boolean): void => {
+      for (const match of matches) {
+        if (admitted(exceptions, match)) continue;
+        (admitted(pending, match) ? pendingFindings : findings).push({ commit, where: where(), problem: BLOCKED_PROBLEM });
+      }
+    };
+    const shown = git(repo, ["show", "-s", "--encoding=UTF-8", "--no-show-signature", "--no-color", "--no-notes", "--format=%an <%ae>%n%cn <%ce>%n%B", sha]);
+    for (const { where, texts } of commitLines(git(repo, ["cat-file", "commit", sha]), shown)) {
+      if (texts.some((text) => headerMatches(text).length)) findings.push({ commit, where, problem: BLOCKED_PROBLEM });
+    }
     const parents = git(repo, ["rev-list", "--parents", "-n", "1", sha]).trim().split(" ").slice(1);
     const base = parents[0] === undefined ? ["--root", sha] : [parents[0], sha];
-    const changed = git(repo, ["diff-tree", "-r", "-z", "--no-commit-id", "--name-only", "--no-renames", "--diff-filter=d", ...base]).split("\0").filter(Boolean);
-    for (const file of changed) {
-      if (PRIVATE_PATH_PREFIXES.some((prefix) => file.startsWith(prefix))) findings.push({ commit: short, where: file, problem: "adds or changes a private path" });
+    // --no-renames lists a rename's target as an added path; --ignore-submodules=none lists a
+    // submodule that .gitmodules marks `ignore = all`, which git's diff otherwise leaves out.
+    const changed = git(repo, ["diff-tree", "-r", "-z", "--no-commit-id", "--name-only", "--no-renames", "--ignore-submodules=none", "--diff-filter=d", ...base]).split("\0").filter(Boolean);
+    changed.forEach((file, i) => {
+      if (PRIVATE_PATH_PREFIXES.some((prefix) => file.startsWith(prefix))) findings.push({ commit, where: pathLabel(changed, i), problem: "adds or changes a private path" });
+      judge(pathMatches(file), () => pathLabel(changed, i), (list, match) => isPathExcepted(list, file, match));
       if (file === SCAN_EXCEPTIONS_FILE) exceptionsChanged = true;
       else otherChanged = true;
-    }
-    const patch = git(repo, ["diff-tree", "-r", "-p", "--text", "-U0", "--no-renames", "--no-ext-diff", "--no-color", ...base]);
+    });
+    const patch = git(repo, ["diff-tree", "-r", "-p", "--text", "-U0", "--inter-hunk-context=0", "--src-prefix=a/", "--dst-prefix=b/", "--submodule=short", "--no-renames", "--ignore-submodules=none", "--no-textconv", "--no-ext-diff", "--no-color", ...base]);
     for (const { file, lineNo, text } of addedLines(patch)) {
-      for (const match of blockedMatches(text)) {
-        if (isExcepted(exceptions, file, match, text)) continue;
-        const finding = { commit: short, where: `${file}:${lineNo}`, problem: "blocked identifier (value redacted)" };
-        (isExcepted(pending, file, match, text) ? pendingFindings : findings).push(finding);
-      }
+      judge(blockedMatches(text), () => `${headerLabel(changed, file)}:${lineNo}`, (list, match) => isExcepted(list, file, match, text));
     }
   }
   return { commits: shas.length, findings, pending: pendingFindings, exceptionsChanged, otherChanged };
@@ -164,8 +313,9 @@ export function report(result: ScanResult, base: string | null): number {
   }
   console.error(`pre-push scan: exceptions read from ${base === null ? "nowhere (no trusted base: none apply)" : `trusted base ${base.slice(0, 12)}`}`);
   if (result.exceptionsChanged) console.error(`pre-push scan: the pushed commits change ${SCAN_EXCEPTIONS_FILE}; every added exception needs owner review`);
-  for (const f of findings) console.error(`pre-push scan: commit ${f.commit} ${f.where}: ${f.problem}`);
+  for (const f of findings) console.error(`pre-push scan: ${f.object ?? "commit"} ${f.commit} ${f.where}: ${f.problem}`);
   if (findings.length) {
+    if (findings.some((f) => f.where.startsWith("changed path "))) console.error(`pre-push scan: "changed path N" is line N of: git show --format= --name-only --no-renames --ignore-submodules=none --diff-filter=d -m --first-parent <commit>`);
     console.error(`pre-push scan: ${findings.length} finding(s) in ${result.commits} commit(s); push refused. Fix the commits (rewrite before pushing), or land a reviewed exception in ${SCAN_EXCEPTIONS_FILE} on the default branch first.`);
     return 1;
   }
@@ -188,7 +338,8 @@ function hasCode(error: unknown, code: string): boolean {
  */
 export function installHook(cwd: string): string {
   const root = repoRoot(cwd);
-  const hook = path.resolve(root, git(root, ["rev-parse", "--git-path", "hooks/pre-push"]).trim());
+  // Where the caller's git runs hooks from (core.hooksPath), so in the caller's own environment.
+  const hook = path.resolve(root, git(root, ["rev-parse", "--git-path", "hooks/pre-push"], process.env).trim());
   const refuse = (): Error => new Error(`${hook} already exists and is not this hook; merge it by hand`);
   fs.mkdirSync(path.dirname(hook), { recursive: true });
   let fd: number;
@@ -226,12 +377,17 @@ function main(argv: string[]): number {
   if (command === "hook") {
     const remote = rest[0] ?? "origin";
     const root = repoRoot(cwd);
-    const revs = fs.readFileSync(0, "utf8").split("\n").filter((l) => l.trim()).map((l) => rangeFor(root, remote, l)).filter((r): r is string[] => r !== null);
+    const lines = fs.readFileSync(0, "utf8").split("\n").filter((l) => l !== "");
     const base = trustedBase(root, remote);
-    const exceptions = base === null ? [] : exceptionsAt(root, base);
+    // Read only for a ref that is created or moved: nothing about the exceptions file can refuse a deletion.
+    let exceptions: ScanException[] | null = null;
     const total: ScanResult = { commits: 0, findings: [], pending: [], exceptionsChanged: false, otherChanged: false };
-    for (const r of revs) {
-      const res = scanCommits(root, r, exceptions);
+    for (const [i, line] of lines.entries()) {
+      const revs = rangeFor(root, remote, line);
+      if (revs === null) continue;
+      const { localOid, remoteRef } = parsePushLine(line);
+      exceptions ??= base === null ? [] : exceptionsAt(root, base);
+      const res = scanCommits(root, revs, exceptions, [], [{ name: remoteRef, oid: localOid, label: `pushed ref ${i + 1} of ${lines.length}` }]);
       total.commits += res.commits; total.findings.push(...res.findings);
       total.exceptionsChanged ||= res.exceptionsChanged; total.otherChanged ||= res.otherChanged;
     }

@@ -10,7 +10,7 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { addedLines, PRIVATE_PATH_PREFIXES } from "../packages/core/prepush-scan.ts";
-import { blockedMatches, DENYLIST_ENV, isExcepted } from "../packages/core/lib/leak-scan.ts";
+import { blockedMatches, blockedNameMatches, DENYLIST_ENV, isExcepted } from "../packages/core/lib/leak-scan.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "pi-prepush-"));
@@ -101,6 +101,11 @@ try {
     process.env[DENYLIST_ENV] = denylist;
     assert.deepEqual(blockedMatches("ssh ExampleBox now"), ["ExampleBox"], "a denylist term matches, any case");
     assert.deepEqual(blockedMatches("an example box"), [], "only the literal term matches");
+    // In a name the term is looked for both as written and with an underscore read as one space.
+    process.env[DENYLIST_ENV] = path.join(temp, "name-denylist.txt"); // a denylist is read once per path
+    fs.writeFileSync(process.env[DENYLIST_ENV], "zeta_unit\nacme corp\n");
+    assert.deepEqual(blockedNameMatches("docs/a_zeta_unit_b.md"), ["zeta_unit"], "a term that holds an underscore matches in a name");
+    assert.deepEqual(blockedNameMatches("docs/an_acme_corp.md"), ["acme corp"], "a term that holds a space matches a name written with underscores");
     process.env[DENYLIST_ENV] = path.join(temp, "missing-denylist.txt");
     assert.throws(() => blockedMatches("x"), /ENOENT/, "a named but unreadable denylist fails closed");
   } finally {
@@ -428,6 +433,8 @@ try {
     git(repo, "config", "i18n.logOutputEncoding", "UTF-16");
     refuses("a message that holds the value only once decoded", "encoding-escape", /message line 1: blocked identifier/, [HOST]);
     git(repo, "config", "--unset", "i18n.logOutputEncoding");
+    rawCommit("encoding-escape-author", encoded("ISO-2022-JP", "subject", `T <t@${HOST.slice(0, 9)}\x1b(B${HOST.slice(9)}>`));
+    refuses("an author that holds the value only once decoded", "encoding-escape-author", /author or committer: blocked identifier/, [HOST]);
   } else console.log("  SKIP: a message that holds the value only once decoded (this git does not decode ISO-2022-JP)");
   rawCommit("one-finding", encoded("UTF-8", `built on ${HOST}`));
   assert.match(push(repo, "one-finding").out, /1 finding\(s\)/, "a line read both ways is reported once");

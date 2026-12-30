@@ -428,12 +428,13 @@ export function setEnv(name: string, value: string | undefined): () => void {
 const isolatedHomes = new Set<string>();
 
 // The variables that belong to an installation rather than to a test: everything named by the kit, by
-// pi, or by a service the kit reports to or stores memories in, and the XDG base directories. They
-// choose a firewall policy, or say where state, logs, tokens and configuration are kept, or which
-// live service receives them. Matching by prefix covers a new variable automatically, and
+// pi, or by a service the kit reports to or stores memories in, the XDG base directories, and the names
+// git exports to a hook for the repository it runs in. They choose a firewall policy, or say where
+// state, logs, tokens and configuration are kept, which repository a test's git commands write to, or
+// which live service receives them. Matching by prefix covers a new variable automatically, and
 // tests/env-isolation-smoke.ts fails when the shipped code reads one that is neither matched here
 // nor listed there with a reason.
-const AMBIENT_VARIABLE = /^(?:PI_|LUNA_|PENTEST_|HERDR_|MEM0_|MEMORY_MCP_|XDG_[A-Z]+_HOME$)/;
+const AMBIENT_VARIABLE = /^(?:PI_|LUNA_|PENTEST_|HERDR_|MEM0_|MEMORY_MCP_|XDG_[A-Z]+_HOME$|GIT_(?:DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|OBJECT_DIRECTORY)$)/;
 
 // Neither ambient kit configuration nor a real installation's state may reach a test. Every variable
 // above is cleared. An extension that finds no PI_CODING_AGENT_DIR falls back to the home directory,

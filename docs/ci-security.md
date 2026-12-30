@@ -57,6 +57,8 @@ jobs, which use the runner's own home.
 `isolateKitEnv()` in `packages/core/eval/harness.ts` gives a test a scratch home, agent directory
 and vault with update checks off, and clears every other variable of an installation, by prefix:
 `PI_`, `LUNA_`, `PENTEST_`, `HERDR_`, `MEM0_`, `MEMORY_MCP_` and the `XDG_*_HOME` base directories.
+It also clears the variables git exports to name a repository (`GIT_DIR`, `GIT_WORK_TREE`,
+`GIT_COMMON_DIR`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`), so a smoke run from a hook commits to its own.
 `tests/env-isolation-smoke.ts` pins it and `profile:check`, which uses it: the test collects the
 environment variables that the shipped TypeScript reads, and one that the harness neither clears nor
 redirects fails it unless it is listed there with a reason.
@@ -176,7 +178,7 @@ and the fix adds it as a fixed case to the matching example-based suite, as
 | SAST | CodeQL, `security-extended` queries, JavaScript/TypeScript and Actions | A failed analysis fails the `codeql` job; alerts block a merge only through the declared code-scanning merge protection ([Gating](#gating)) | `.github/codeql/codeql-config.yml` |
 | SAST | Semgrep: `p/javascript`, `p/typescript`, `p/nodejs`, `p/secrets`, `p/owasp-top-ten` | ERROR severity; results of every severity are uploaded, and suppressed ones are listed in the job summary | `.semgrepignore` |
 | Secrets | gitleaks over the full git history | Any finding | `.gitleaks.toml` (allowlists for synthetic fixture lines, each bound to named files) |
-| Secrets, private data | `packages/core/prepush-scan.ts` as a local pre-push hook, and the `leak-scan` pull-request job in `security.yml` with the same rules | Private hosts, home paths, private addresses, key and token shapes, private review and roadmap item IDs, private paths in the pushed commits; a match admitted only by an exception the same commits add; an exceptions change mixed with other files | `packages/core/leak-scan-exceptions.json`; `tests/prepush-scan-smoke.ts` |
+| Secrets, private data | `packages/core/prepush-scan.ts` as a local pre-push hook, and the `leak-scan` pull-request job in `security.yml` with the same rules | Private hosts, home paths, private addresses, key and token shapes, private review and roadmap item IDs, private paths in the pushed commits (content, file paths, messages and identities) and, in the hook only, in the pushed ref names and annotated tags; a match admitted only by an exception the same commits add; an exceptions change mixed with other files | `packages/core/leak-scan-exceptions.json`; `tests/prepush-scan-smoke.ts` |
 | Secrets | GitHub secret scanning and push protection | A push containing a secret | repository settings |
 | Dependencies | `npm audit`, at the root (through `packages/core/audit-gate.ts`) and in every other lockfile `lockfile-check --list` reports | High or critical; at the root, an advisory accepted with an expiry in `osv-scanner.toml` passes only while it is unexpired and outside the production tree (`tests/audit-gate-smoke.ts`) | triage in [Vulnerability management](vulnerability-management.md) |
 | Dependencies | `npm audit signatures` | A dependency with a missing or invalid registry signature or attestation | |
@@ -303,7 +305,7 @@ configuration and `.github/zizmor.yml` to the owner.
 | CodeQL `paths-ignore` and query filters | Test trees and generated output; a query switched off names its one known site | Ignoring a shipped path |
 | gitleaks `[[allowlists]]` | Synthetic fixture lines, bound to named files with `condition = "AND"` | A path-only or pattern-only allowlist |
 | `zizmor: ignore[...]` and `.github/zizmor.yml` | A finding that is the purpose of the step, with a comment | Template injection or credential persistence |
-| Leak-scan exceptions (`packages/core/leak-scan-exceptions.json`) | A synthetic fixture line, pinned by the SHA-256 of the match and of the line, in a pull request of its own, releases included (`tests/prepush-scan-smoke.ts`; [Releasing](releasing.md#releases-that-change-scan-exceptions)) | Adding the exception and the content it admits in one pull request |
+| Leak-scan exceptions (`packages/core/leak-scan-exceptions.json`) | A synthetic fixture line, or a synthetic file path, pinned by the SHA-256 of the match and of the whole line or path, in a pull request of its own, releases included (`tests/prepush-scan-smoke.ts`; [Releasing](releasing.md#releases-that-change-scan-exceptions)) | Adding the exception and the content it admits in one pull request |
 | `INSTALL_SCRIPT_ALLOWLIST` in `packages/core/lockfile-check.ts` | An install script that has been read, with a one-line summary | An unread script |
 
 Semgrep's suppressed results are taken out of the uploaded SARIF, so a reviewed suppression does

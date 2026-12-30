@@ -18,13 +18,20 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   servers install. Cause: the lockfiles held the affected versions, pi 1.4.0 pins semver to exactly
   7.8.5, and the earlier minimatch override pinned 11.0.8. Fix: the root lockfile resolves dompurify
   3.5.1, es-toolkit 1.54.0 and parse5 8.1.1; the overrides in the root,
-  `packages/autonomy/image/tools` and `packages/container/tools` pin semver 7.8.6 and minimatch 11.0.10;
-  and both MCP server lockfiles resolve hono 4.13.28. minimatch 11.0.10 is still in the range of
-  GHSA-p9q2-3w37-w9wr (moderate, fixed in 11.0.25), which stays open. The overrides reach what runs under
-  plain `node`: ESLint, and the tests and scripts that import pi's library. They do not reach Luna's
-  extensions inside the `pi` command, which is a bundle with its own copies of semver and minimatch that
-  change only with pi. Verification: `npm run security:audit`, `npm run security:lockfile`, and
-  `npm audit` in every lockfile.
+  `packages/autonomy/image/tools` and `packages/container/tools` pin semver 7.8.6 and minimatch 11.0.10
+  (moved again in the next entry); and both MCP server lockfiles resolve hono 4.13.28. The overrides reach
+  what runs under plain `node`: ESLint, and the tests and scripts that import pi's library. They do not
+  reach Luna's extensions inside the `pi` command, which is a bundle with its own copies of semver and
+  minimatch that change only with pi. Verification: `npm run security:audit`, `npm run security:lockfile`,
+  and `npm audit` in every lockfile.
+- **minimatch moved to 11.0.25.** Finding: GHSA-p9q2-3w37-w9wr (moderate, slow pattern compilation) affects
+  minimatch 11.0.0 to 11.0.24, and the required `osv-scanner` job fails on any finding. Cause: the
+  overrides pinned an affected version. Fix: the overrides in the root, `packages/autonomy/image/tools` and
+  `packages/container/tools` pin 11.0.25, the first version outside the range of every published minimatch
+  advisory; those three lockfiles also resolve @isaacs/nonrecursive-glob-match 1.1.13 and gain a nested
+  brace-expansion 5.1.6, which it requires. The release dates from 25 December 2026. Verification:
+  `npm audit` reports nothing in the five lockfiles, and 11.0.10 and 11.0.25 gave the same result for every
+  glob pattern found in this repository.
 
 ## [0.4.0-beta.2]
 

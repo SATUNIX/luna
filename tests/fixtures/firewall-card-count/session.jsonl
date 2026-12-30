@@ -1,0 +1,61 @@
+{"type":"session","cwd":"/nonexistent/app"}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git status"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git log --oneline -10"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"ls","arguments":{"path":"."}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"read","arguments":{"path":"package.json"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"read","arguments":{"path":"src/server.ts"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"grep","arguments":{"pattern":"rateLimit","path":"src"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"read","arguments":{"path":"src/middleware/limit.ts"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git checkout -b feature/rate-limit"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm ci"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm test"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"edit","arguments":{"path":"src/middleware/limit.ts","oldText":"a","newText":"b"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"write","arguments":{"path":"src/middleware/limit.test.ts","content":"test"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm test -- limit"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"edit","arguments":{"path":"src/middleware/limit.ts","oldText":"b","newText":"c"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npx tsc --noEmit"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm run lint"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm install express-rate-limit"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"edit","arguments":{"path":"src/server.ts","oldText":"a","newText":"b"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm test"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"node scripts/smoke.js"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"curl -s http://localhost:3000/health"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm run dev &"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"curl -s -X POST http://localhost:3000/api/login -d '{\"u\":\"a\"}'"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"kill %1"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"lsof -ti:3000 | xargs kill"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"mkdir -p src/config"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"write","arguments":{"path":"src/config/limits.json","content":"{}"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"mv src/old-limit.ts src/legacy/old-limit.ts"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"rm src/legacy/old-limit.ts"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"rm -rf dist"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm run build"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"sed -i 's/100/200/' src/config/limits.json"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"python3 -c \"print(1+1)\""}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"chmod +x scripts/smoke.js"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git diff --stat"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git add -A"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git commit -m 'feat: rate limit middleware'"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git push -u origin feature/rate-limit"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"gh pr create --fill"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"curl -s https://registry.npmjs.org/express-rate-limit | head -c 400"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"docker build -t app:dev ."}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"docker compose up -d"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm audit"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm run test:e2e"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git stash"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git stash pop"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git rebase main"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"git push --force-with-lease"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"cat .env.example"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"echo 'PORT=3000' >> .env\u002elocal"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npx prettier --write src"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm publish --dry-run"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"find . -name '*.log' -delete"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"tail -50 /var/log/syslog"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"ps aux | grep node"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"pip install requests"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"make test"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"cargo build"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"npm run migrate"}}]}}
+{"message":{"role":"assistant","content":[{"type":"toolCall","name":"bash","arguments":{"command":"psql -h localhost -c 'select 1'"}}]}}

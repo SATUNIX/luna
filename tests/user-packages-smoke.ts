@@ -183,17 +183,16 @@ try {
   assert.match(mismatch.out, /npm recorded integrity .*removed it again/);
   assert.deepEqual(piCalls().slice(1), [`install npm:pi-other@0.1.0 ignore=true registry=${base}/`, `remove npm:pi-other@0.1.0 ignore= registry=${base}`]);
   assert.deepEqual(ledger().map((p) => p.name), ["pi-demo"]);
-  // The ledger cannot be written: the package is removed again, never left installed and unrecorded.
+  // The ledger cannot be written: the package is removed again, never left installed and unrecorded. A
+  // directory takes the ledger's name while pi installs, which refuses the write for every user, root included.
   const otherAgent = path.join(work, "agent-2");
   fs.mkdirSync(path.join(otherAgent, "pi-kit"), { recursive: true });
-  fs.chmodSync(path.join(otherAgent, "pi-kit"), 0o500); // readable, not writable
   fs.mkdirSync(path.join(otherAgent, "npm"), { recursive: true });
   setLock("pi-other", "0.1.0", sri(OTHER));
   fs.copyFileSync(lockFixture, path.join(otherAgent, "npm", "package-lock.json"));
   const calls: string[] = [];
-  await assert.rejects(addPackage({ agentDir: otherAgent, registry: registryUrl(), kitPackages: new Set(), pi: (a) => { calls.push(a.join(" ")); } }, "pi-other", "0.1.0", sri(OTHER)), /could not record npm:pi-other@0\.1\.0 .*removed it again/);
+  await assert.rejects(addPackage({ agentDir: otherAgent, registry: registryUrl(), kitPackages: new Set(), pi: (a) => { calls.push(a.join(" ")); if (a[0] === "install") fs.mkdirSync(userPackagesPath(otherAgent)); } }, "pi-other", "0.1.0", sri(OTHER)), /could not record npm:pi-other@0\.1\.0 .*removed it again/);
   assert.deepEqual(calls, ["install npm:pi-other@0.1.0", "remove npm:pi-other@0.1.0"]);
-  fs.chmodSync(path.join(otherAgent, "pi-kit"), 0o700);
   console.log("  OK: add pins version and sha512, installs from the reviewed registry with scripts off, and verifies npm's record");
 
   // --- remove ---------------------------------------------------------------------------------------

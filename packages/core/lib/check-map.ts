@@ -50,6 +50,8 @@ export const CHANGED_PATH_CHECKS: readonly CheckRule[] = [
   { glob: "**/*.md", checks: ["smoke:docs"] },
   { glob: "packages/autonomy/**", checks: ["smoke:autonomy", "smoke:autonomy-run", "smoke:autonomy-selfimprove"] },
   { glob: "packages/core/check-all.ts", checks: ["smoke:check-all-npm", "smoke:docs"] },
+  { glob: "packages/core/check-all-suite.ts", checks: ["smoke:check-all-suite"] },
+  { glob: "packages/core/check-all-root.sh", checks: ["smoke:check-all-suite"] },
   { glob: "packages/core/lib/**", checks: ["smoke:check-all-npm", "smoke:docs"] },
   { glob: "packages/core/install.ts", checks: ["smoke:install-marker", "smoke:install-filter", "smoke:profile-transaction", "smoke:clean-install", "smoke:install-guided", "smoke:user-profiles"] },
   { glob: "packages/core/lib/install-guide.ts", checks: ["smoke:install-guided", "smoke:clean-install"] },

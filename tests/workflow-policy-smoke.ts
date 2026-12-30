@@ -14,6 +14,8 @@
  *     measure-only jobs named in MEASURE_ONLY_JOBS (which it must not need, and which must really run
  *     what the list says, so a job cannot borrow the exemption by name), and fails unless each needed
  *     job succeeded; `coverage` and `coverage-merge` are both measure-only;
+ *   - the `root` job runs test:security and every shard of check:all through
+ *     packages/core/check-all-root.sh under sudo, so the suite is also gated as uid 0 with a long TMPDIR;
  *   - every required check in the expected settings names a job that exists;
  *   - every ci.yml job that directly runs `check:all` does so as a shard matrix whose shard count
  *     matches the `--shard=${{ matrix.shard }}/<n>` it passes (so the shards cover every check);
@@ -86,6 +88,15 @@ export function shardProblems(job: string, body: string): string[] {
   const count = command.match(/ --shard=\$\{\{ matrix\.shard \}\}\/(\d+)(?:\s|$)/)?.[1];
   if (count === undefined) out.push(`ci.yml ${job}: check:all is not given --shard=\${{ matrix.shard }}/<n>, so every shard runs the whole suite`);
   else if (Number(count) !== shards.length) out.push(`ci.yml ${job}: --shard=.../${count} does not match the ${shards.length} matrix shards, so some checks run in no shard`);
+  return out;
+}
+
+/** The root job runs test:security by name in one shard, and check:all in shards that cover it, both as uid 0. */
+export function rootProblems(body: string): string[] {
+  const as0 = '- run: sudo env "PATH=$PATH" CI=true bash packages/core/check-all-root.sh ';
+  const out = shardProblems("root", body.replace(as0, "- run: npm run -s "));
+  if (!body.includes(`${as0}check:all -- `)) out.push("ci.yml root: does not run check:all as root through packages/core/check-all-root.sh");
+  if (!body.includes('      - if: matrix.shard == 1\n        run: sudo env "PATH=$PATH" bash packages/core/check-all-root.sh test:security\n')) out.push("ci.yml root: does not run test:security as root");
   return out;
 }
 
@@ -258,7 +269,7 @@ export function fileProblems(file: string, text: string): string[] {
     for (const [job, body] of jobs) {
       if (job === "verify" || runsCheckAll(body)) out.push(...shardProblems(job, body));
     }
-    out.push(...coverageProblems(jobs), ...homeCheckProblems(jobs.get("verify") ?? ""));
+    out.push(...coverageProblems(jobs), ...homeCheckProblems(jobs.get("verify") ?? ""), ...rootProblems(jobs.get("root") ?? ""));
   }
   if (file === "ci.yml" || file === "security.yml") out.push(...pullRequestBranchProblems(file, text));
   return out;
@@ -298,8 +309,8 @@ const mutations: Array<[string, string, string, RegExp]> = [
   ["|| true on a scan", "security.yml", security.replace("./gitleaks git --redact --verbose --exit-code 1 .", "./gitleaks git --redact --verbose --exit-code 1 . || true"), /gitleaks: "\|\| true"/],
   ...FAIL_OPEN_SAMPLES.map((sample): [string, string, string, RegExp] => [`a fail-open "${sample}"`, "security.yml", security.replace("./gitleaks git --redact --verbose --exit-code 1 .", `./gitleaks git --redact --verbose --exit-code 1 .\n      - run: ${sample}`), /gitleaks: "(?:\|\| true|\|\| exit 0|\|\| echo|set \+e)"/]),
   ["an unlisted environment", "ci.yml", ci.replace(/(\n {2}verify:\n)/, "$1    environment: staging\n"), /environment staging is not in/],
-  ["ci-complete missing a job", "ci.yml", ci.replace("needs: [verify, docs-build, profile-regression, pi-compat, android]", "needs: [verify, docs-build, profile-regression, pi-compat]"), /ci-complete: does not need android/],
-  ["ci-complete gating on the measure-only coverage job again", "ci.yml", ci.replace("needs: [verify, docs-build, profile-regression, pi-compat, android]", "needs: [verify, coverage, docs-build, profile-regression, pi-compat, android]"), /needs the measure-only job coverage/],
+  ["ci-complete missing a job", "ci.yml", ci.replace("needs: [verify, docs-build, profile-regression, pi-compat, root, android]", "needs: [verify, docs-build, profile-regression, pi-compat, root]"), /ci-complete: does not need android/],
+  ["ci-complete gating on the measure-only coverage job again", "ci.yml", ci.replace("needs: [verify, docs-build, profile-regression, pi-compat, root, android]", "needs: [verify, coverage, docs-build, profile-regression, pi-compat, root, android]"), /needs the measure-only job coverage/],
   ["a coverage matrix that is not four shards", "ci.yml", ci.replace(/(\n {2}coverage:\n[\s\S]*? {8}shard: )\[1, 2, 3, 4\]/, "$1[1, 2, 3]"), /coverage: matrix.shard must be 1\.\.4/],
   ["coverage shards that cancel each other", "ci.yml", ci.replace(/(\n {2}coverage:\n[\s\S]*? {6}fail-fast: )false/, "$1true"), /coverage: strategy.fail-fast must be false/],
   ["a coverage shard count that disagrees with the matrix", "ci.yml", ci.replace("--shard=${{ matrix.shard }}/4 --coverage-out=coverage-raw", "--shard=${{ matrix.shard }}/3 --coverage-out=coverage-raw"), /coverage: --shard=\.\.\.\/3 does not match the 4/],
@@ -316,7 +327,7 @@ const mutations: Array<[string, string, string, RegExp]> = [
   ["coverage-merge not merging the raw artifacts", "ci.yml", ci.replace("pattern: coverage-raw-*\n          path: coverage-raw\n          merge-multiple: true", "pattern: coverage-raw-*\n          path: coverage-raw"), /raw artifacts are not merged with merge-multiple: true/],
   ["coverage-merge not downloading the cache artifacts", "ci.yml", ci.replace("pattern: coverage-cache-*", "pattern: coverage-other-*"), /coverage-merge: does not download the coverage-cache-\* artifacts/],
   ["coverage-merge not running --report", "ci.yml", ci.replace("npm run -s coverage -- --report coverage-raw", "npm run -s coverage -- --check-timeout=600"), /coverage-merge: does not run npm run -s coverage -- --report/],
-  ["ci-complete gating on the measure-only coverage-merge job again", "ci.yml", ci.replace("needs: [verify, docs-build, profile-regression, pi-compat, android]", "needs: [verify, coverage-merge, docs-build, profile-regression, pi-compat, android]"), /needs the measure-only job coverage-merge/],
+  ["ci-complete gating on the measure-only coverage-merge job again", "ci.yml", ci.replace("needs: [verify, docs-build, profile-regression, pi-compat, root, android]", "needs: [verify, coverage-merge, docs-build, profile-regression, pi-compat, root, android]"), /needs the measure-only job coverage-merge/],
   ["a job header with a trailing comment escapes needs", "ci.yml", ci.replace(/\n {2}docs-build:\n/, "\n  extra-job: # a comment after the key\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - run: echo hi\n\n  docs-build:\n"), /does not need extra-job/],
   ["the measure-only coverage job removed", "ci.yml", ci.replace(/\n {2}coverage:\n[\s\S]*?(?=\n {2}docs-build:)/, ""), /the measure-only job coverage no longer exists/],
   ["a checkout that keeps credentials", "ci.yml", ci.replace("persist-credentials: false", "persist-credentials: true"), /persists credentials/],
@@ -329,6 +340,11 @@ const mutations: Array<[string, string, string, RegExp]> = [
   ["pi-compat without --shard", "ci.yml", ci.replace("--shard=${{ matrix.shard }}/4 --jobs=2 --skip=smoke:package", "--jobs=2 --skip=smoke:package"), /pi-compat: check:all is not given --shard/],
   ["pi-compat shard count disagrees", "ci.yml", ci.replace(/(\n {2}pi-compat:[\s\S]*?)shard: \[1, 2, 3, 4\]/, "$1shard: [1, 2, 3]"), /pi-compat: --shard=\.\.\.\/4 does not match the 3 matrix shards/],
   ["pi-compat without a shard axis", "ci.yml", ci.replace(/(\n {2}pi-compat:[\s\S]*?)\n {6}matrix:\n {8}shard: \[1, 2, 3, 4\]/, "$1"), /pi-compat: no matrix\.shard list/],
+  ["the root job removed", "ci.yml", ci.replace(/\n {2}root:\n[\s\S]*?(?=\n {2}android:)/, "").replace("pi-compat, root, android]", "pi-compat, android]"), /no root job/],
+  ["the root job not needed", "ci.yml", ci.replace("pi-compat, root, android]", "pi-compat, android]"), /ci-complete: does not need root/],
+  ["the root job running check:all as the runner user", "ci.yml", ci.replace('sudo env "PATH=$PATH" CI=true bash packages/core/check-all-root.sh check:all', "npm run -s check:all"), /root: does not run check:all as root/],
+  ["the root job skipping test:security", "ci.yml", ci.replace("check-all-root.sh test:security", "check-all-root.sh smoke:docs"), /root: does not run test:security as root/],
+  ["the root job missing a shard", "ci.yml", ci.replace(/(\n {2}root:[\s\S]*?)shard: \[1, 2, 3, 4\]/, "$1shard: [1, 2, 3]"), /root: --shard=\.\.\.\/4 does not match the 3 matrix shards/],
   ["verify not running check:all", "ci.yml", ci.replace("- run: npm run -s check:all -- --shard", "- run: npm run -s verify -- --shard"), /verify: does not run npm run -s check:all/],
   ["check:all in the runner's own home", "ci.yml", ci.replace("          HOME: ${{ runner.temp }}/empty-home\n", "          LANG: C.UTF-8\n"), /verify: check:all does not run with HOME at the empty directory/],
   ["the empty home is never made", "ci.yml", ci.replace('          mkdir "$RUNNER_TEMP/empty-home"\n', ""), /verify: no step creates the empty home directory/],

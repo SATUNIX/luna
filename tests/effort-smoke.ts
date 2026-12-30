@@ -822,7 +822,13 @@ const tests: Record<string, () => void | Promise<void>> = {
       const held = attempt(stuck);
       assert.equal(held.status, 0, "the wait ended by itself");
       assert.match(held.out, /threw: timed out waiting for the effort ledger lock/);
-      // (b) The directory is read-only, so the break lock cannot be written (root ignores the mode).
+      // (b) The break lock cannot be written: its name is over the 255-byte limit (the lock's own is not), which
+      // stops root too, and where a file mode stops the user, a read-only directory.
+      const long = path.join(w.agent, "l".repeat(248));
+      fs.writeFileSync(`${long}.lock`, "999999\n"); old(`${long}.lock`);
+      const tooLong = attempt(long);
+      assert.equal(tooLong.status, 0, "the failure ended the wait");
+      assert.match(tooLong.out, /threw: ENAMETOOLONG/);
       if (process.getuid?.() !== 0) {
         const dir = path.join(w.agent, "read-only");
         fs.mkdirSync(dir);

@@ -15,6 +15,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 /** Files not run as a direct script target, with how they are run instead. Keys are repo-relative, posix. */
 export const MANUAL_ONLY: Readonly<Record<string, string>> = {
@@ -56,15 +57,40 @@ export function listTestFiles(root: string): string[] {
 }
 
 /**
- * Files the scripts run directly: `node x.mjs` / `node x.ts`, `bash x.sh`, `python x.py`, ignoring flags.
- * Returns file -> names of the scripts that run it.
+ * True when the module at `metaUrl` is the script node was started with, by whatever path: node resolves
+ * a symbolic link in it for `import.meta.url` but not for `argv[1]`, and a runner that took itself for an
+ * import would exit 0 having run nothing. For check-all.ts and check-all-suite.ts.
+ */
+export function isMainModule(metaUrl: string): boolean {
+  const started = process.argv[1];
+  if (!started) return false;
+  try { return fs.realpathSync(started) === fs.realpathSync(fileURLToPath(metaUrl)); } catch { return false; }
+}
+
+/** The runner that runs every test file it is given and reports every failure (packages/core/check-all-suite.ts). */
+const SUITE_RUNNER = "packages/core/check-all-suite.ts";
+
+/**
+ * The files a script hands the suite runner (`test:security`), or null when the command is anything
+ * else: with an option, a second command or a redirect the arguments are not simply the files it runs.
+ */
+export function suiteFiles(command: string): string[] | null {
+  const [node, runner, ...files] = command.trim().split(/\s+/);
+  if (node !== "node" || runner !== SUITE_RUNNER || files.length === 0) return null;
+  return files.every((f) => /^[\w@./][\w@./-]*$/.test(f)) ? files : null;
+}
+
+/**
+ * Files the scripts run directly: `node x.mjs` / `node x.ts`, `bash x.sh`, `python x.py`, ignoring flags,
+ * and every file a script hands the suite runner. Returns file -> names of the scripts that run it.
  */
 export function scriptTargets(scripts: Readonly<Record<string, unknown>> | undefined): Map<string, string[]> {
   const targets = new Map<string, string[]>();
   const re = /(?:^|[\s&;|(])(?:node|bash|sh|python3?)\s+((?:-{1,2}[^\s]+\s+)*)([^\s&;|)]+\.(?:mjs|cjs|js|ts|mts|sh|py))/g;
   for (const [name, command] of Object.entries(scripts ?? {})) {
-    for (const match of String(command).matchAll(re)) {
-      const file = (match[2] ?? "").replace(/^\.\//, "");
+    const direct = [...String(command).matchAll(re)].map((match) => match[2] ?? "");
+    for (const raw of [...direct, ...(suiteFiles(String(command)) ?? [])]) {
+      const file = raw.replace(/^\.\//, "");
       const names = targets.get(file);
       if (names) names.push(name);
       else targets.set(file, [name]);

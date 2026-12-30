@@ -10,7 +10,7 @@ operator actions ([Releasing](releasing.md)).
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `ci.yml` | push to `main`, pull requests to `main` or an `integration/**` branch, a manual run without inputs (to gate the exact commit of a branch such as `integration/luna`; `tests/release-workflow-smoke.ts`), and as a reusable gate | `check:all` (verify, eval, every smoke and security suite, profile checks, the packed-tarball check and the clean install), lockfile integrity, the strict docs build, every profile on Linux and Windows, the pi-compat matrix, four `check:all` shards at each of the supported floor and the last pi 0.x release (both must pass), the Android build with Gradle wrapper validation, and four sharded `check:all` runs plus a raw-report merge under coverage measurement ([Test coverage](#test-coverage)); `ci-complete` succeeds only when every other job except the measure-only `coverage` and `coverage-merge` jobs did (`tests/workflow-policy-smoke.ts` checks it needs all the others) |
+| `ci.yml` | push to `main`, pull requests to `main` or an `integration/**` branch, a manual run without inputs (to gate the exact commit of a branch such as `integration/luna`; `tests/release-workflow-smoke.ts`), and as a reusable gate | `check:all` (verify, eval, every smoke and security suite, profile checks, the packed-tarball check and the clean install), lockfile integrity, the strict docs build, every profile on Linux and Windows, the pi-compat matrix, four `check:all` shards at each of the supported floor and the last pi 0.x release (both must pass), four `check:all` shards and `test:security` as root ([As root](#as-root)), the Android build with Gradle wrapper validation, and four sharded `check:all` runs plus a raw-report merge under coverage measurement ([Test coverage](#test-coverage)); `ci-complete` succeeds only when every other job except the measure-only `coverage` and `coverage-merge` jobs did (`tests/workflow-policy-smoke.ts` checks it needs all the others) |
 | `security.yml` | push to `main`, pull requests to `main` or an `integration/**` branch, weekly, and as a reusable gate | CodeQL, Semgrep, gitleaks, dependency checks, OSV-Scanner, dependency review (pull requests), zizmor; weekly and on manual runs, the long form of the property-based fuzz tests ([Property-based fuzzing](#property-based-fuzzing)) |
 | `scorecard.yml` | push to `main`, weekly | OpenSSF Scorecard supply-chain rating, published; it fails nothing |
 | `scorecard-thresholds.yml` | weekly, manual | Runs Scorecard again without publishing and fails when a gating check scores below its floor in `.github/scorecard-thresholds.json` |
@@ -32,8 +32,8 @@ parallel batch (`tests/check-all-npm-smoke.ts`). Under `--jobs` each check print
 `... <label> started` line when it starts, and `--check-timeout=<s>` stops a check still running
 after s seconds, with every process its script started (on POSIX the check runs in its own process
 group, which gets SIGTERM and then SIGKILL), and fails it as `timed out` with the output it printed
-so far, so a hung check is named in the log. The `verify` and `pi-compat` jobs in `ci.yml` run four shards each with
-`--jobs=2 --check-timeout=600` (`pi-compat` at the pi and Node floors), so the union of a
+so far, so a hung check is named in the log. The `verify`, `pi-compat` and `root` jobs in `ci.yml` run four shards each with
+`--jobs=2 --check-timeout=600` (`pi-compat` at the pi and Node floors, `root` as [uid 0](#as-root)), so the union of a
 matrix's shards is the same suite; the `coverage` job uses the same four-way shard split, one
 check at a time, and `coverage-merge` merges its raw data. `ci-complete` waits for every gating
 lane (`tests/workflow-policy-smoke.ts` checks each shard matrix, the coverage artifacts and report,
@@ -78,6 +78,42 @@ and exiting 0. A cycle derives the paths from its own diff this way so every che
 runs is either run or explicitly skipped, rather than surfacing only after a red gate
 (`tests/autonomy-selfimprove-smoke.ts`, `tests/check-all-npm-smoke.ts`).
 
+### The security suite
+
+`npm run test:security` runs `packages/core/check-all-suite.ts` over the suites named after it in
+`package.json`. Every suite runs, whichever fails, and the run ends with the cases the suites said they
+skipped and then every failure; a suite that is missing or dies on a signal is a failure. A suite is
+over when its own process exits, so a process it leaves running does not hold up the rest: the run
+names the suite and goes on. A listed suite that leaves a case out prints a `SKIP:` line, which is what
+the end of the run repeats (`tests/check-all-suite-smoke.ts`). The script's arguments are the machine-readable list: `suiteFiles`
+in `packages/core/lib/wiring.ts` reads them for the wiring check, the changed-path plan and
+`check:all`, which skips the suite because each file is also a check of its own. To add a suite, give
+it a `smoke:*` script and append its path to `test:security`. `tests/check-all-suite-smoke.ts` fails when
+a listed file does not exist or has no script of its own, when one of the suites it names has dropped
+out, and when a `tests/firewall-*-smoke.ts` is not in the list. Listing one changes `package.json`
+`scripts`, a control change to an autonomous run ([Autonomy](autonomy.md)): a cycle that adds a firewall
+suite is merged only when its run allows those. A new suite with another name is not
+noticed: listing it is left to review.
+
+### As root
+
+The `root` job in `ci.yml` runs `test:security` and all four `check:all` shards through
+`packages/core/check-all-root.sh`: as uid 0, in an empty environment, with scratch `HOME` and agent
+directories and a temporary directory longer than a Unix socket address (108 bytes). Agents often work
+in containers with those conditions, where a case that relies on a file mode, on who owns its files or
+on a short path fails for a reason that is not the code. `ci-complete` needs the job
+(`tests/workflow-policy-smoke.ts`), and `tests/check-all-suite-smoke.ts` pins what the script sets up. In
+such a container, run a check the same way:
+
+```sh
+bash packages/core/check-all-root.sh check:all -- --jobs=4 --check-timeout=600
+```
+
+It needs a checkout owned by root with its dependencies installed. It is not a claim about every host:
+the firewall rates a write under `/root`, `/opt` and other system directories as a system write, so
+`smoke:protected-paths-corpus` fails with a `TMPDIR` there, and the script keeps its scratch directory
+under `/tmp`.
+
 ## Test coverage
 
 The `coverage` job in `ci.yml` runs four `npm run coverage` shards, each running `check:all` with
@@ -102,7 +138,7 @@ them again, requires each to run the command it claims, and refuses to let the c
 `timeout-minutes` fall below 40. The four shards cut the lane from the 18 to 27 minutes a single
 sequential run took; the merge job only reads the uploaded JSON, and a measurement must not block a
 promotion. A failed or cancelled coverage shard still shows on the pull request. The same suite
-gates through the `verify` and `pi-compat` shards.
+gates through the `verify`, `pi-compat` and `root` shards.
 
 This is not covered: `release.yml` calls the whole of `ci.yml` as its `gate`, and `plan` waits for
 that call, so a failed or cancelled `coverage` or `coverage-merge` job still stops a release. Only
@@ -187,7 +223,7 @@ everything that reaches the Security tab ([Vulnerability management](vulnerabili
 
 | Control | Fails its job | Blocks a merge to `main` (declared) | Blocks a release | Reaches the Security tab |
 |---|---|---|---|---|
-| `check:all`, docs build, every profile on Linux and Windows, the pi-compat floor lane, Android build | Yes | Yes, through the required `ci-complete` | Yes | No |
+| `check:all`, the same as root, docs build, every profile on Linux and Windows, the pi-compat floor lane, Android build | Yes | Yes, through the required `ci-complete` | Yes | No |
 | CodeQL (`codeql` job) | When the analysis fails | Yes (`codeql`, and the code-scanning `CodeQL` check for new alerts in changed lines) | Yes | Yes, every alert |
 | Semgrep | ERROR severity | Yes (`semgrep`) | Yes | Yes, every unsuppressed result |
 | gitleaks, full history | Any finding | Yes (`gitleaks`) | Yes | No |

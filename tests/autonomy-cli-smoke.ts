@@ -785,6 +785,26 @@ await check("PG-56: a run ahead of its mirrored remote is flagged by status and 
   assert.ok(typeof parsed === "object" && parsed !== null && "unpublished" in parsed, "status --json has an unpublished field");
 });
 
+await check("a commit date is shown in UTC as one spelling, whatever git prints", async () => {
+  const f = unpubFixture();
+  // A git that is the real one except for the date: `Z` or `+00:00` for UTC, depending on its version, or the committer's offset.
+  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
+  assert.ok(path.isAbsolute(real), "git is on PATH");
+  const bin = scratch();
+  const oldPath = process.env.PATH;
+  try {
+    process.env.PATH = `${bin}${path.delimiter}${oldPath ?? ""}`;
+    for (const [printed, shown] of [["2026-09-30T11:00:00Z", "2026-09-30T11:00:00Z"], ["2026-09-30T11:00:00+00:00", "2026-09-30T11:00:00Z"], ["2026-09-30T21:00:00+10:00", "2026-09-30T11:00:00Z"], ["not a date", "unknown"]] as const) {
+      fs.writeFileSync(path.join(bin, "git"), `#!/bin/sh\ncase "$*" in *--format=%cI*) echo '${printed}' ;; *) exec '${real}' "$@" ;; esac\n`, { mode: 0o755 });
+      const status = await uCli(f, "status", "--run", f.run);
+      assert.equal(status.code, 0, status.err);
+      assert.ok(status.out.includes(`unpublished: 2 commits since ${shown} `), `git printed ${printed}: ${status.out}`);
+    }
+  } finally {
+    if (oldPath === undefined) delete process.env.PATH; else process.env.PATH = oldPath;
+  }
+});
+
 await check("PG-56: a run unpublished for 30 minutes or more is waiting on an operator", async () => {
   const f = unpubFixture();
   const before = await uCli(f, "inbox");

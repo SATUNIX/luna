@@ -73,7 +73,12 @@ refused. `remove` stops and deletes the timer or the tagged line, then the spec.
   listening socket file in the operator-only state directory (mode 0600), which the kernel releases
   when the process exits, so a crashed or killed run never leaves a live lock; a socket file nothing
   answers on is taken over. A file rather than the abstract namespace keeps another local user from
-  binding or connecting to it. A run that finds the lock held exits 75 and is skipped.
+  binding or connecting to it. A run that finds the lock held exits 75 and is skipped. The file is the
+  same whatever the length of its path: one longer than the system's socket address holds (108 bytes on
+  Linux, 103 elsewhere) is bound through the open directory under `/proc/self/fd`. Where there is no
+  `/proc`, `add` and `run-now` refuse such a path and say to shorten the schedule name or
+  `XDG_STATE_HOME`. A `run-now` that cannot take the lock for any other reason prints that reason and
+  exits 1; the job does not run (`tests/schedule-checks.ts`, in `smoke:luna-cli`).
 - **Stopped when it overruns.** The systemd service has `TimeoutStartSec` and `RuntimeMaxSec` of the
   job's `--timeout` plus five minutes (ten minutes for an autonomy schedule, whose `up` returns once
   the run has started). Under crontab the job's own `--timeout` ends it.

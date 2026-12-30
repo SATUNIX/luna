@@ -36,6 +36,8 @@
 /apps/android/gradlew                            @SATUNIX
 /apps/android/gradlew.bat                        @SATUNIX
 /packages/core/check-all.ts                      @SATUNIX
+/packages/core/check-all-suite.ts                @SATUNIX
+/packages/core/check-all-root.sh                 @SATUNIX
 /packages/core/verify.ts                         @SATUNIX
 /packages/core/pack-check.ts                     @SATUNIX
 /packages/core/build-npm.ts                      @SATUNIX

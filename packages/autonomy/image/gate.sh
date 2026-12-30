@@ -74,8 +74,8 @@ if [ "$code" != 0 ]; then
   done <<<"$summary"
 fi
 
-# test:security is a chain of smokes that check-all already runs one by one when every file has
-# its own script (check-all prints that it skips the chain, or lists it as one of its runs). Run
+# test:security is a list of smokes that check-all already runs one by one when every file has
+# its own script (check-all prints that it skips the list, or names it as one of its runs). Run
 # it separately only when check-all does not cover it.
 security_list="$(npm run -s check:all -- --list 2>&1)"
 if grep -qx 'test:security' <<<"$security_list" || grep -q '^check-all: skipping test:security: every file it runs is already its own check' <<<"$security_list"; then

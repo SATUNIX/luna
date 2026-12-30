@@ -238,6 +238,31 @@ jobs:
       # against the pinned pi. Extensions load as erased TypeScript, so everything else runs here.
       - run: npm run -s check:all -- --shard=${{ matrix.shard }}/4 --jobs=2 --skip=smoke:package,test:typecheck,test:lint --check-timeout=600
 
+  # The same checks in the conditions of an agent's root container: uid 0, an empty environment and a
+  # temporary directory longer than a Unix socket address (packages/core/check-all-root.sh). The
+  # checkout is root's, because git refuses a repository another user owns. check:all skips
+  # test:security (each of its files is a check of its own), so the first shard runs it by name.
+  root:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: sudo chown -R root:root .
+      - if: matrix.shard == 1
+        run: sudo env "PATH=$PATH" bash packages/core/check-all-root.sh test:security
+      - run: sudo env "PATH=$PATH" CI=true bash packages/core/check-all-root.sh check:all -- --shard=${{ matrix.shard }}/4 --jobs=2 --check-timeout=600
+
   # The Android companion app (apps/android). The Gradle wrapper jar must be the one Gradle
   # publishes for the wrapper's version (the checksum is fetched from services.gradle.org, the
   # same check gradle/actions/wrapper-validation makes), then the debug build and Android lint run
@@ -273,7 +298,7 @@ jobs:
   # other job except the measure-only ones it lists (today: coverage and coverage-merge).
   ci-complete:
     if: always()
-    needs: [verify, docs-build, profile-regression, pi-compat, android]
+    needs: [verify, docs-build, profile-regression, pi-compat, root, android]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

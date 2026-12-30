@@ -203,10 +203,14 @@ await check("test helpers: the scratch sweep removes a dead process's stale root
     fs.chmodSync(path.join(stuck, "ro"), 0o555);
     const old = (Date.now() - 20 * 60_000) / 1000;
     for (const d of [dead, stuck, other]) fs.utimesSync(d, old, old);
-    const asRoot = process.getuid?.() === 0;
     let removed: string[] = [];
-    assert.doesNotThrow(() => { removed = sweepStaleScratchRoots(tmp, Date.now(), () => false); }, "an unremovable root does not fail the sweep");
-    assert.deepEqual(removed.sort(), (asRoot ? [dead, stuck] : [dead]).sort(), "only a stale root of an ended process is removed");
+    // Root removes the read-only directory whatever its mode, so for `stuck` the removal itself is made to fail.
+    const rmSync = fs.rmSync;
+    Object.assign(fs, { rmSync: (dir: string, options?: fs.RmOptions) => { if (dir === stuck && process.getuid?.() === 0) throw new Error("EACCES: permission denied"); rmSync(dir, options); } });
+    try {
+      assert.doesNotThrow(() => { removed = sweepStaleScratchRoots(tmp, Date.now(), () => false); }, "an unremovable root does not fail the sweep");
+    } finally { Object.assign(fs, { rmSync }); }
+    assert.deepEqual(removed, [dead], "only a stale root of an ended process is removed");
     assert.ok(fs.existsSync(fresh), "a fresh root is kept even when its pid looks gone");
     assert.ok(fs.existsSync(other), "a directory without the root prefix is never touched");
     assert.deepEqual(sweepStaleScratchRoots(tmp, Date.now(), () => true).length, 0, "a live pid's root is kept");

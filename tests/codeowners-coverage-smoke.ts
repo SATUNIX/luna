@@ -21,7 +21,7 @@ export const CONTROLS: readonly string[] = [
   "/docs/security.md", "/docs/security-level.md", "/docs/ci-security.md", "/docs/supply-chain.md", "/docs/releasing.md", "/docs/repository-topology.md",
   "/docs/security-standard.md", "/docs/security-controls.md", "/docs/threat-model.md", "/docs/vulnerability-management.md",
   "/docs/incident-response.md", "/docs/operator-checklist.md",
-  "/packages/core/check-all.ts", "/packages/core/verify.ts", "/packages/core/pack-check.ts", "/packages/core/build-npm.ts",
+  "/packages/core/check-all.ts", "/packages/core/check-all-suite.ts", "/packages/core/check-all-root.sh", "/packages/core/verify.ts", "/packages/core/pack-check.ts", "/packages/core/build-npm.ts",
   "/packages/core/release.ts", "/packages/core/release-notes.ts", "/packages/core/gitlab-release.ts", "/packages/core/publish-plan.ts",
   "/packages/core/profile-check.ts", "/packages/core/lockfile-check.ts", "/packages/core/install.ts", "/packages/core/uninstall.ts",
   "/packages/core/prepush-scan.ts", "/packages/core/lib/leak-scan.ts", "/packages/core/lib/wiring.ts", "/packages/core/lib/profiles.ts",

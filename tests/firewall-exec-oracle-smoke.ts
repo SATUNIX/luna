@@ -192,5 +192,5 @@ restoreIsolation();
 assert.deepEqual(problems, [], `exec-trace oracle found ${problems.length} problem(s):\n${problems.join("\n")}`);
 assert.ok(checked >= 48, `the oracle checked ${checked} entries; the corpus should not shrink below 48`);
 console.log(`  OK: ${checked} corpus entries: every argv bash executed is a parsed segment or the text is opaque (${useBwrap ? "inside bwrap" : "stub PATH only; bwrap unavailable"})`);
-if (rootOnlyClassified.length) console.log(`  NOTE: running as root, so ${rootOnlyClassified.length} entr${rootOnlyClassified.length === 1 ? "y was" : "ies were"} classified but not executed: ${rootOnlyClassified.map((c) => JSON.stringify(c)).join(", ")}`);
+if (rootOnlyClassified.length) console.log(`  SKIP: running as root, so ${rootOnlyClassified.length} entr${rootOnlyClassified.length === 1 ? "y was" : "ies were"} classified but not executed: ${rootOnlyClassified.map((c) => JSON.stringify(c)).join(", ")}`);
 console.log("[firewall-exec-oracle-smoke] OK");

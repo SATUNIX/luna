@@ -104,7 +104,10 @@ export async function runScheduleCli(argv: readonly string[], deps: ScheduleDeps
       if (!trusted.ok) return fail(trusted.error, 1);
       if (digestArgument !== undefined && digestArgument !== installedDigest(deps, trusted.spec.id, trusted.spec.backend)) return fail(`schedule ${trusted.spec.id} was changed since it was added (the --digest argument does not match the digest pinned in its ${trusted.spec.backend === "systemd" ? "unit file" : "crontab line"}); it does not run: remove it and add it again`, 1);
       const spec = trusted.spec;
-      const release = await takeRunLock(deps, spec.id);
+      let release: (() => void) | null;
+      try { release = await takeRunLock(deps, spec.id); } catch (error) {
+        return fail(`schedule ${spec.id} does not run, because its run lock cannot be taken: ${error instanceof Error ? error.message : String(error)}`, 1);
+      }
       if (!release) return fail(`schedule ${spec.id} is already running; this run is skipped`, 75);
       try {
         const env: NodeJS.ProcessEnv = { ...deps.env, [JOB_ENV]: spec.id };

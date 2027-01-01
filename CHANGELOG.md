@@ -24,6 +24,26 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   there. Verification: `tests/env-isolation-smoke.ts` (which also fails when the shipped code reads a new
   variable that the harness does not clear), `tests/update-notice-smoke.ts`, `tests/kit-update-smoke.ts`,
   `tests/workflow-policy-smoke.ts`.
+- **`check:all` and `test:security` pass as root, with any git and with a long `TMPDIR`.** Finding: on a
+  host with those conditions, a root container for one, both failed for reasons that were not the code,
+  and `test:security` stopped at the first failure, so the suites after it never ran.
+  - `test:security` is `packages/core/check-all-suite.ts` over a list of files: it runs every suite and
+    ends with every failure and every case a suite said it skipped. It does not wait for a process a
+    suite leaves running. The list feeds the wiring check, the changed-path
+    plan and `check:all`; the two firewall suites it had left out are in it
+    (`tests/check-all-suite-smoke.ts`, `smoke:check-all-suite`).
+  - The run lock of `luna schedule` works under a state directory too deep for a socket address, where
+    every run of the schedule failed. It is the same socket file as before, so an older version and a
+    newer one still exclude each other; a system without `/proc` refuses such a path at `add` and says
+    why. `run-now` prints one line, not a stack trace, when the lock cannot be taken
+    (`tests/schedule-checks.ts`, in `smoke:luna-cli`).
+  - `pi-autonomy status`, `top` and `inbox` show an unpublished commit's date in UTC as one spelling,
+    not as git printed it (`tests/autonomy-cli-smoke.ts`).
+  - Cases that relied on who runs them set the condition themselves: the delegate's owner is injected
+    (`tests/firewall-delegation-smoke.ts`), and a write is refused by something root cannot ignore
+    (`tests/user-packages-smoke.ts`, `tests/effort-smoke.ts`, `tests/autonomy-lean-smoke.ts`).
+  - The `root` job in `ci.yml` runs both as uid 0 with a `TMPDIR` over 108 bytes, through
+    `packages/core/check-all-root.sh`, and `ci-complete` needs it.
 ### Security
 
 - **dompurify, es-toolkit, parse5, semver, minimatch and hono moved past new advisories.** Finding: the

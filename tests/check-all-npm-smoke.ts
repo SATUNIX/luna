@@ -54,8 +54,19 @@ assert.ok(!covered.has("test:flagged"), "a file another check runs with differen
 assert.ok(!covered.has("test:single") && !covered.has("test:shell"), "a single command or a non-node step is never an aggregate");
 const twins = coveredAggregates({ "test:x": "node tests/a.mjs && node tests/b.mjs", "test:y": "node tests/a.mjs && node tests/b.mjs" }, ["test:x", "test:y"]);
 assert.equal(twins.size, 0, "two chains covering only each other would drop the files entirely, so neither is skipped");
+// The suite runner over a list (test:security) follows the same rule, read by `suiteFiles` (lib/wiring.ts).
+const SUITE = "node packages/core/check-all-suite.ts";
+const suites = {
+  "smoke:a": "node tests/a-smoke.mjs",
+  "smoke:b": "node tests/b-smoke.mjs",
+  "test:agg": `${SUITE} tests/a-smoke.mjs tests/b-smoke.mjs`,
+  "test:partial": `${SUITE} tests/a-smoke.mjs tests/new-smoke.mjs`,
+  "test:option": `${SUITE} --only=a tests/a-smoke.mjs tests/b-smoke.mjs`,
+  "test:shell": `${SUITE} tests/a-smoke.mjs tests/b-smoke.mjs && echo done`,
+};
+assert.deepEqual([...coveredAggregates(suites, Object.keys(suites))], [["test:agg", ["smoke:a", "smoke:b"]]], "a suite is skipped only when every file it lists is its own check; one that is not keeps the suite in the run");
 
-// In this repository the security chain is covered, so check-all lists each of its files once.
+// In this repository the security suite is covered, so check-all lists each of its files once.
 const list = spawnSync(process.execPath, [path.join(ROOT, "packages", "core", "check-all.ts"), "--list"], { encoding: "utf8" });
 assert.match(list.stdout, /skipping test:security/, "test:security repeats checks that run on their own");
 assert.equal((list.stdout.match(/skipping test:security/g) ?? []).length, 1, "the covered-aggregate line prints exactly once per run");
@@ -104,6 +115,7 @@ assert.match(guardPlan, /^check-all: run: smoke:workflow-notify$/m, "a copy-pair
 assert.doesNotMatch(guardPlan, /skipping test:security/, "plan mode prints no covered-aggregate skip line");
 const testPlan = planFor("tests/autonomy-selfimprove-smoke.ts");
 assert.match(testPlan, /^check-all: run: smoke:autonomy-selfimprove$/m, "a changed test file plans its own check");
+assert.match(planFor("packages/core/check-all-suite.ts"), /^check-all: run: smoke:check-all-suite$/m, "the suite runner plans the smoke that pins it");
 
 const listLabels = (args: string[]): string[] => {
   const out = spawnSync(process.execPath, [checkAll, "--list", ...args], { encoding: "utf8" });

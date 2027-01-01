@@ -67,6 +67,8 @@ export interface ScheduleDeps {
   /** The node binary and the luna entry the job runs. */
   nodeBin: string;
   lunaBin: string;
+  /** Where this process's open files can be reached by number; absent, FD_DIR. A test names a directory that does not exist. */
+  fdDir?: string;
 }
 
 export const defaultDeps = (): ScheduleDeps => ({
@@ -225,6 +227,8 @@ export function checkAdd(deps: ScheduleDeps, req: AddRequest): string | null {
   for (const [label, p] of [["directory", req.cwd], ["node", deps.nodeBin], ["luna", deps.lunaBin], ["state directory", scheduleDir(deps)]] as const) {
     if (!SAFE_PATH.test(p)) return `the ${label} path ${p} has characters a unit file or crontab line cannot carry safely (allowed: letters, digits, space and _./@+-)`;
   }
+  const lock = lockProblem(deps, req.id);
+  if (lock) return lock;
   try { if (!fs.statSync(req.cwd).isDirectory()) return `${req.cwd} is not a directory`; } catch { return `${req.cwd} does not exist`; }
   if (req.kind === "exec") {
     if (!(req.prompt ?? "").trim()) return "an exec schedule needs a prompt";
@@ -369,16 +373,40 @@ export function removeSchedule(deps: ScheduleDeps, id: string): { ok: boolean; m
 }
 
 /**
+ * The longest socket path this system binds as it is, in bytes: 108 on Linux, 103 and a NUL on macOS
+ * and the BSDs. A longer one (a deep home or XDG_STATE_HOME, a long schedule name) is reached through
+ * the open directory instead, as `/proc/self/fd/<n>/<name>`: a short address for the same socket file.
+ */
+const SOCKET_PATH_MAX = process.platform === "linux" ? 108 : 103;
+const FD_DIR = "/proc/self/fd";
+const bindsByName = (file: string): boolean => Buffer.byteLength(file) <= SOCKET_PATH_MAX;
+const lockFile = (deps: ScheduleDeps, id: string): string => path.join(scheduleDir(deps), `${id}.lock.sock`);
+
+/** Why this system cannot lock a schedule: its lock path is over the limit and there is no /proc; or null. */
+function lockProblem(deps: ScheduleDeps, id: string): string | null {
+  const file = lockFile(deps, id);
+  if (bindsByName(file) || fs.existsSync(deps.fdDir ?? FD_DIR)) return null;
+  return `the run lock ${file} is over ${String(SOCKET_PATH_MAX)} bytes, too long for a socket on this system; use a shorter schedule name or XDG_STATE_HOME`;
+}
+
+/**
  * Hold the run lock of a schedule until `release` (or until this process exits, when the kernel drops
  * it): a listening socket file in the operator-only state directory, mode 0600. The kernel releases
  * the listener when the process exits, so a crashed or killed run never leaves a live lock; a socket
  * file nothing answers on is taken over. A file, not the abstract namespace, keeps another local user
- * from binding or connecting to the lock (DE-118). Null when a live run holds it.
+ * from binding or connecting to the lock (DE-118). The file is the same whatever the path to it, long
+ * or short, so every process that uses this state directory contends for one lock. Null when a live
+ * run holds it; throws, holding nothing, when the lock cannot be made here at all.
  */
 export async function takeRunLock(deps: ScheduleDeps, id: string): Promise<(() => void) | null> {
   const dir = scheduleDir(deps);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const address = path.join(dir, `${id}.lock.sock`);
+  const problem = lockProblem(deps, id);
+  if (problem !== null) throw new Error(problem);
+  const file = lockFile(deps, id);
+  // Open until the lock is released: the listener removes its socket file through this address.
+  const dirFd = bindsByName(file) ? null : fs.openSync(dir, fs.constants.O_RDONLY | fs.constants.O_DIRECTORY);
+  const address = dirFd === null ? file : path.join(deps.fdDir ?? FD_DIR, String(dirFd), path.basename(file));
   const listen = (): Promise<net.Server | "busy"> => new Promise((resolve, reject) => {
     const server = net.createServer();
     server.once("error", (error: NodeJS.ErrnoException) => { if (error.code === "EADDRINUSE") resolve("busy"); else reject(error); });
@@ -389,17 +417,28 @@ export async function takeRunLock(deps: ScheduleDeps, id: string): Promise<(() =
     s.once("connect", () => { s.destroy(); resolve(true); });
     s.once("error", () => resolve(false));
   });
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const got = await listen();
-    if (got !== "busy") {
-      fs.chmodSync(address, 0o600);
-      got.unref();
-      return () => { got.close(); fs.rmSync(address, { force: true }); };
+  let held = false;
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const got = await listen();
+      if (got !== "busy") {
+        try { fs.chmodSync(file, 0o600); } catch (error) { got.close(); throw error; }
+        got.unref();
+        held = true;
+        return () => {
+          if (!held) return;
+          held = false;
+          got.close(); // removes the socket file; a second remove here could delete the next holder's
+          if (dirFd !== null) fs.closeSync(dirFd);
+        };
+      }
+      if (await alive()) return null;
+      fs.rmSync(file, { force: true });
     }
-    if (await alive()) return null;
-    fs.rmSync(address, { force: true });
+    return null;
+  } finally {
+    if (!held && dirFd !== null) fs.closeSync(dirFd);
   }
-  return null;
 }
 
 /** The command line a job runs for a spec: luna exec with the caps, then the prompt after --. */

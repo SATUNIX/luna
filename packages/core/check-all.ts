@@ -52,7 +52,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHECK_NAME_EXACT, CHECK_NAME_PREFIXES, verifyPlan } from "./lib/check-map.ts";
 import { isRecord, parseJson } from "./lib/guard.ts";
-import { describeProblems, findWiringProblems } from "./lib/wiring.ts";
+import { describeProblems, findWiringProblems, isMainModule, suiteFiles } from "./lib/wiring.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -239,11 +239,12 @@ export function unknownSkips(skip: ReadonlySet<string>, known: ReadonlySet<strin
 }
 
 /**
- * Aggregate scripts whose work check-all already does. `test:security` is a chain of
- * `node tests/x.mjs && node tests/y.mjs ...`; when every file in such a chain is also the whole
- * command of another included script, running the chain repeats those checks (about a quarter of a
- * full run). A chain with even one file no other script runs is kept, so adding a file to it without
- * giving it a script of its own never drops that file from the gate. Returns name -> covering scripts.
+ * Aggregate scripts whose work check-all already does: the suite runner over a list of files
+ * (`test:security`; `suiteFiles`, lib/wiring.ts) or a chain of `node tests/x.mjs && node tests/y.mjs ...`.
+ * When every file is also the whole command of another included script, running the aggregate repeats
+ * those checks (about a quarter of a full run). An aggregate with even one file no other script runs is
+ * kept, so adding a file to it without giving it a script of its own never drops that file from the
+ * gate. Returns name -> covering scripts.
  */
 export function coveredAggregates(scripts: Readonly<Record<string, string>>, included: readonly string[]): Map<string, string[]> {
   const singles = new Map<string, string>();
@@ -253,11 +254,11 @@ export function coveredAggregates(scripts: Readonly<Record<string, string>>, inc
   }
   const covered = new Map<string, string[]>();
   for (const name of included) {
-    const parts = (scripts[name] ?? "").split(" && ");
+    const command = scripts[name] ?? "";
+    const parts = suiteFiles(command) ?? command.split(" && ").map((part) => /^node (\S+)$/.exec(part)?.[1]);
     if (parts.length < 2) continue;
     const via: string[] = [];
-    for (const part of parts) {
-      const file = /^node (\S+)$/.exec(part)?.[1];
+    for (const file of parts) {
       const owner = file ? singles.get(file) : undefined;
       if (!owner || owner === name) break;
       via.push(owner);
@@ -650,6 +651,6 @@ async function main(): Promise<void> {
   process.exitCode = await runAll(options, ROOT);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   void main();
 }

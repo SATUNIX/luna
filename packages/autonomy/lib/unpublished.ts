@@ -55,12 +55,21 @@ const revParse = (mirrorDir: string, ref: string): string | null => git(mirrorDi
 
 const isAncestor = (mirrorDir: string, ancestor: string, descendant: string): boolean => git(mirrorDir, ["merge-base", "--is-ancestor", ancestor, descendant]) !== null;
 
-/** The oldest commit on the branch that the remote ref does not have, as a strict ISO committer date. */
+/**
+ * One spelling for a commit date: `2026-09-30T11:00:00Z`, in UTC. git prints `%cI` in the committer's
+ * own offset, and prints UTC as `Z` or `+00:00` depending on its version. Null when it is not a date.
+ */
+function utcStamp(date: string): string | null {
+  const at = new Date(date);
+  return Number.isNaN(at.getTime()) ? null : at.toISOString().replace(".000Z", "Z");
+}
+
+/** The oldest commit on the branch that the remote ref does not have, as its committer date in UTC. */
 function oldestUnpublished(mirrorDir: string, remoteRef: string, branchRef: string): string | null {
   const out = git(mirrorDir, ["log", "--reverse", "--format=%cI", `${remoteRef}..${branchRef}`]);
   if (out === null) return null;
   const first = out.split("\n").find((line) => line.trim() !== "");
-  return first ? first.trim() : null;
+  return first ? utcStamp(first.trim()) : null;
 }
 
 /**

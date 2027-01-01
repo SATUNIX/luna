@@ -210,14 +210,38 @@ try {
     const policy = setEnv("PI_KIT_FIREWALL_POLICY", policyFile);
     assert.equal((await bash(pi, `${delegate} pause run1`, attended().ctx))?.block, true, "a call with another finding above low (the policy's own ask) is decided as usual");
     policy();
-    const realUid = process.getuid;
-    assert.ok(typeof realUid === "function", "a POSIX process has a uid");
-    const myUid = realUid.call(process);
-    process.getuid = () => myUid + 4242;
-    try {
-      assert.equal((await bash(pi, `${delegate} pause run1`, attended().ctx))?.block, true, "a delegate owned by another user: not delegated");
-    } finally {
-      process.getuid = realUid;
+    // Who owns the delegate is what the test says, not who runs it: as root every file here belongs to uid 0,
+    // which the check accepts for anyone. fs.statSync is replaced for this one file, in this process only.
+    const { getuid } = process;
+    assert.ok(typeof getuid === "function", "a POSIX process has a uid");
+    const D = await loadModule<typeof DelegationModule>("extensions/tool-firewall/delegation.ts");
+    const forged = [{ operator: "op", path: delegate, verbs: ["pause"], expires: isoIn(1) }];
+    const realStat = fs.statSync;
+    const ownedBy = async (owner: number, runBy: number, body: () => Promise<void>): Promise<void> => {
+      let asked = 0;
+      const stat = (file: fs.PathLike, options?: fs.StatOptions): unknown => {
+        const st = realStat(file, options);
+        if (file === delegate && st) { asked++; Object.assign(st, { uid: typeof st.uid === "bigint" ? BigInt(owner) : owner }); }
+        return st;
+      };
+      Object.assign(fs, { statSync: stat });
+      process.getuid = () => runBy;
+      try {
+        await body();
+        assert.ok(asked > 0, "the ownership check read the injected owner");
+      } finally {
+        Object.assign(fs, { statSync: realStat });
+        process.getuid = getuid;
+      }
+    };
+    const me = getuid.call(process);
+    for (const runBy of new Set([me, 0, 1000])) {
+      await ownedBy(runBy + 4242, runBy, async () => {
+        assert.equal((await bash(pi, `${delegate} pause run1`, attended().ctx))?.block, true, `a delegate owned by another user: not delegated (run by uid ${runBy})`);
+        assert.equal(D.delegateFileProblem(delegate), "is owned by another user");
+        assert.equal(D.matchDelegation(`${delegate} pause run1`, repo, home, forged), null, "and refused again when the call is matched");
+      });
+      for (const owner of [runBy, 0]) await ownedBy(owner, runBy, async () => { assert.equal(await bash(pi, `${delegate} pause run1`, attended().ctx), undefined, `owned by uid ${owner} and run by uid ${runBy}: delegated`); });
     }
     assert.equal(await bash(pi, `${delegate} pause run1`, attended().ctx), undefined, "and with every guard satisfied it is");
   }

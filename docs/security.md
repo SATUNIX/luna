@@ -574,7 +574,8 @@ is recorded with its risk and the controls that compensate for it.
 
 ## Tests that pin this
 
-`npm run test:security` runs the firewall, shell parser, approvals, outcomes, no-side-effect,
+`npm run test:security` runs every suite named in its script, whichever fails, and lists every failure
+([CI security](ci-security.md#the-security-suite)): the firewall, shell parser, approvals, outcomes, no-side-effect,
 pre-authorisation, unattended-mode, protections-registry, delegation-guard, web-console and
 remote-control suites, plus `secret-guard`. `verify.ts` fails the build if the shipped policy stops being default-deny or
 its destructive patterns stop being a superset of `engagement-governance`'s. As with any

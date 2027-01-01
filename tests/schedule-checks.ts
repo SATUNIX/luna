@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fakePi, loadExtension, setEnv } from "../packages/core/eval/harness.ts";
@@ -262,6 +263,128 @@ try {
     const noPi: ScheduleDeps = { ...w.deps, env: { ...w.deps.env, PATH: "/nonexistent" } };
     assert.match(checkAdd(noPi, { id: "np", when: "hourly", kind: "exec", prompt: "p", cwd: w.work }) ?? "", /pi is not on PATH/);
     ok("the CLI refuses add without a terminal or --yes; run-now runs only a spec matching the digest pinned at add, from pinned paths, one at a time (kernel-released lock)");
+  }
+
+  // 5b. A state directory too deep for a socket address: the same lock, whatever the path to it.
+  if (process.platform !== "win32") {
+    const w = world("deep", () => okRun);
+    // The one real directory, reached by its own path (over 108 bytes, the longest any system binds) and by a short link.
+    const state = path.join(w.home, ...Array.from({ length: 6 }, (_, i) => `a-deep-state-directory-${String(i)}`));
+    fs.mkdirSync(state, { recursive: true });
+    const short = fs.mkdtempSync("/tmp/luna-lock-");
+    try {
+      fs.symlinkSync(state, path.join(short, "s"));
+      const at = (dir: string): ScheduleDeps => ({ ...w.deps, env: { ...w.deps.env, XDG_STATE_HOME: dir } });
+      const [deep, near] = [at(state), at(path.join(short, "s"))];
+      const file = path.join(scheduleDir(deep), "job.lock.sock");
+      const nearFile = path.join(scheduleDir(near), "job.lock.sock");
+      assert.ok(Buffer.byteLength(file) > 108 && Buffer.byteLength(nearFile) < 104, "test premise: one path is over the limit and the other is not");
+      if (fs.existsSync("/proc/self/fd")) {
+        const openDirs = (): number => fs.readdirSync("/proc/self/fd").filter((n) => { try { return fs.readlinkSync(`/proc/self/fd/${n}`) === fs.realpathSync(scheduleDir(deep)); } catch { return false; } }).length;
+        const release = await takeRunLock(deep, "job");
+        assert.ok(release, "the lock is taken under a deep state directory");
+        assert.ok(fs.statSync(file).isSocket() && (fs.statSync(file).mode & 0o777) === 0o600, "an owner-only socket in the state directory itself, not in a shared temporary directory");
+        assert.equal(await takeRunLock(deep, "job"), null, "a second run finds it held");
+        assert.equal(await takeRunLock(near, "job"), null, "and so does one that reaches the directory by a short path");
+        assert.equal(openDirs(), 1, "only the holder keeps the directory open");
+        // What a build without the deep path does: bind the file by name, then connect to see whether it is live.
+        const old = await new Promise<string>((resolve) => { const s = net.createServer(); s.once("error", (e: NodeJS.ErrnoException) => resolve(e.code ?? "")); s.listen(nearFile, () => { s.close(); resolve("bound"); }); });
+        assert.equal(old, "EADDRINUSE", "an older build finds it held too");
+        assert.ok(await new Promise<boolean>((resolve) => { const c = net.connect(nearFile); c.once("connect", () => { c.destroy(); resolve(true); }); c.once("error", () => resolve(false)); }), "and live");
+        release();
+        release();
+        assert.equal(fs.existsSync(file), false, "releasing removes the socket file");
+        assert.equal(openDirs(), 0, "and closes the directory");
+        const older = net.createServer();
+        await new Promise<void>((resolve) => { older.listen(nearFile, resolve); });
+        assert.equal(await takeRunLock(deep, "job"), null, "a lock an older build holds is respected");
+        await new Promise((resolve) => { older.close(resolve); });
+        // A holder killed outright leaves its socket file behind; the next run takes it over.
+        const holder = spawn(process.execPath, ["--input-type=module", "-e", `const m = await import(${JSON.stringify(path.resolve("packages/core/lib/schedule.ts"))}); const r = await m.takeRunLock(${JSON.stringify(deep)}, "job"); console.log(r ? "held" : "busy"); setInterval(() => {}, 1000);`], { stdio: ["ignore", "pipe", "inherit"] });
+        const said = await new Promise<string>((resolve) => holder.stdout.once("data", (d: Buffer) => resolve(d.toString().trim())));
+        assert.equal(said, "held");
+        assert.equal(await takeRunLock(deep, "job"), null, "another process's lock is respected");
+        const gone = new Promise((resolve) => holder.once("exit", resolve));
+        holder.kill("SIGKILL");
+        await gone;
+        assert.ok(fs.existsSync(file), "test premise: the killed holder left its socket file");
+        const next = await takeRunLock(deep, "job");
+        assert.ok(next, "a stale lock clears");
+        next();
+        // The next run may take the lock as soon as the listener has removed its file: what release does after that must not touch it.
+        for (const deps of [deep, near]) {
+          const create = net.createServer;
+          net.createServer = () => {
+            const server = create();
+            const close = server.close.bind(server);
+            server.close = (done) => { close(done); fs.writeFileSync(file, "the next holder's"); return server; };
+            return server;
+          };
+          const last = await takeRunLock(deps, "job").finally(() => { net.createServer = create; });
+          assert.ok(last);
+          last();
+          assert.ok(fs.existsSync(file), "releasing never removes a later holder's file");
+          last();
+          assert.ok(fs.existsSync(file), "nor does releasing again");
+          fs.rmSync(file);
+        }
+        // A lock file that cannot be made owner-only is no lock: nothing keeps listening on it or holds the directory open.
+        const chmod = fs.chmodSync;
+        for (const deps of [deep, near]) {
+          fs.chmodSync = (target, mode) => { if (String(target).endsWith("job.lock.sock")) throw new Error("chmod refused"); chmod(target, mode); };
+          try { await assert.rejects(takeRunLock(deps, "job"), /chmod refused/); } finally { fs.chmodSync = chmod; }
+          assert.equal(fs.existsSync(file), false, "the listener is closed, and its file with it");
+          assert.equal(openDirs(), 0);
+        }
+      } else await assert.rejects(takeRunLock(deep, "job"), /too long for a socket on this system/);
+
+      // The limit is this system's own and counts bytes: at it the path is bound by name, with or without /proc; past it only /proc helps.
+      const max = process.platform === "linux" ? 108 : 103;
+      const sized = (bytes: number, fill: string): ScheduleDeps => {
+        const spare = bytes - Buffer.byteLength(path.join(scheduleDir(at(path.join(short, "x"))), "job.lock.sock")) + 1;
+        const width = Buffer.byteLength(fill);
+        const deps = { ...at(path.join(short, fill.repeat(Math.floor(spare / width)) + "x".repeat(spare % width))), fdDir: "/nonexistent" };
+        assert.equal(Buffer.byteLength(path.join(scheduleDir(deps), "job.lock.sock")), bytes, "test premise");
+        return deps;
+      };
+      for (const fill of ["x", "作"]) {
+        const held = await takeRunLock(sized(max, fill), "job");
+        assert.ok(held, "a path of exactly the limit works without /proc");
+        assert.equal(await takeRunLock(sized(max, fill), "job"), null);
+        held();
+        await assert.rejects(takeRunLock(sized(max + 1, fill), "job"), new RegExp(`job\\.lock\\.sock is over ${String(max)} bytes, too long for a socket on this system; use a shorter schedule name or XDG_STATE_HOME`));
+        if (fs.existsSync("/proc/self/fd")) {
+          const { fdDir: _none, ...withProc } = sized(max + 1, fill);
+          const past = await takeRunLock(withProc, "job");
+          assert.ok(past, "one byte more works through /proc");
+          past();
+        }
+      }
+
+      // Without /proc, `add` refuses such a path before it writes anything, and a schedule already there says why it does not run.
+      const out: string[] = [];
+      const stream = { write: (s: string) => { out.push(s); return true; } };
+      const io: ScheduleIO = { stdout: stream, stderr: stream, interactive: false, ask: async () => "", exec: async () => { out.push("RAN"); return 0; }, autonomy: () => { out.push("RAN"); return 0; } };
+      const add = ["add", "job", "--at", "hourly", "--prompt", "p", "--cwd", w.work, "--yes"];
+      const without: ScheduleDeps = { ...deep, fdDir: "/nonexistent" };
+      assert.equal(await runScheduleCli(add, without, io), 2);
+      assert.match(out.join(""), /^luna schedule: the run lock \S*job\.lock\.sock is over \d+ bytes, too long for a socket on this system; use a shorter schedule name or XDG_STATE_HOME\n$/);
+      assert.deepEqual([listSpecs(without), w.calls], [[], []], "nothing is written or enabled");
+      assert.equal(await runScheduleCli(add, { ...near, fdDir: "/nonexistent" }, io), 0, "a short path needs no /proc");
+      const noLock = async (deps: ScheduleDeps, why: RegExp): Promise<void> => {
+        out.length = 0;
+        assert.equal(await runScheduleCli(["run-now", "job"], deps, io), 1);
+        assert.match(out.join(""), why);
+        assert.equal(out.length, 1, "one line, and the job does not run");
+      };
+      await noLock(without, /^luna schedule: schedule job does not run, because its run lock cannot be taken: the run lock \S* is over \d+ bytes, [^\n]*\n$/);
+      fs.mkdirSync(file); // a directory in the lock's place: nothing can listen there, and it is not a stale socket to clear
+      await noLock(near, /^luna schedule: schedule job does not run, because its run lock cannot be taken: [^\n]+\n$/);
+      fs.rmdirSync(file);
+    } finally {
+      fs.rmSync(short, { recursive: true, force: true });
+    }
+    ok("the run lock works under a state directory deeper than a socket address: one file for every path to it and every build, stale locks clear, release leaves the next holder's; a lock that cannot be taken is said by add and run-now");
   }
 
   // 6. The real luna binary, with only a fake systemctl and crontab on PATH.

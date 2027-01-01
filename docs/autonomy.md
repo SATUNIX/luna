@@ -477,7 +477,7 @@ otherwise). It never fetches and never writes a ref: it compares
 
 `unpublished:` means the work is merged locally but not on the git remote. The cause is the last
 `publish failed` line in the supervisor log; the timestamp is that line's, else the oldest
-unpublished commit's. A run with no integration branch, no configured remote or no fetched remote
+unpublished commit's, in UTC whatever offset or spelling git prints (`tests/autonomy-cli-smoke.ts`). A run with no integration branch, no configured remote or no fetched remote
 ref is `unknown`, and so is a run whose branch has diverged from that ref; a run whose local branch
 ref is missing is `absent`. Neither is flagged, so `doctor` can pass while such a run holds work
 that has not been published.

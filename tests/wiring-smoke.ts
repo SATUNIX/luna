@@ -34,7 +34,9 @@ try {
     });
     assert.deepEqual([...t.keys()].sort(), ["tests/a-smoke.mjs", "tests/b-smoke.mjs", "tests/c-smoke.mjs", "tests/d.sh"]);
     assert.deepEqual(t.get("tests/a-smoke.mjs"), ["a", "d"]);
-    ok("script targets: flags skipped, chains split, shared files listed once per script");
+    const suite = scriptTargets({ "test:suite": "node packages/core/check-all-suite.ts tests/a-smoke.ts ./tests/b-smoke.ts", "smoke:a": "node tests/a-smoke.ts" });
+    assert.deepEqual([...suite], [["packages/core/check-all-suite.ts", ["test:suite"]], ["tests/a-smoke.ts", ["test:suite", "smoke:a"]], ["tests/b-smoke.ts", ["test:suite"]]]);
+    ok("script targets: flags skipped, chains split, shared files listed once per script, a suite's list read file by file");
   }
 
   // 2. an unwired test is reported; a wired one and a harness a wired test names are not.
@@ -58,7 +60,9 @@ try {
     try {
       const p = findWiringProblems({ root: dir, scripts: { "smoke:real": "node tests/real-smoke.mjs", "smoke:gone": "node tests/renamed-smoke.mjs" }, manual: {} });
       assert.deepEqual(p.missingTargets, [{ script: "smoke:gone", file: "tests/renamed-smoke.mjs" }]);
-      ok("a script that runs a missing test file is reported");
+      const listed = findWiringProblems({ root: dir, scripts: { "smoke:real": "node tests/real-smoke.mjs", "test:security": "node packages/core/check-all-suite.ts tests/real-smoke.mjs tests/renamed-smoke.mjs" }, manual: {} });
+      assert.deepEqual(listed.missingTargets, [{ script: "test:security", file: "tests/renamed-smoke.mjs" }]);
+      ok("a script that runs a missing test file is reported, and so is a missing file in a suite's list");
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   }
 

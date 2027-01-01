@@ -606,7 +606,7 @@ try {
     const { currentNamespaceStanding } = await loadModule<typeof UnattendedModule>("extensions/tool-firewall/unattended.ts");
     const hostNs = currentNamespaceStanding().initialUser;
     const realWhy = hostNs ? /neither on a read-only mount nor owned by another user/ : /not in the initial user namespace/;
-    if (!hostNs) console.log("  NOTE: this process is in a non-initial user namespace, so the real-mount-table cases were checked as refusals for that reason");
+    if (!hostNs) console.log("  SKIP: the mount check of the real-mount-table cases (this process is in a non-initial user namespace, so they were checked as refusals for that reason)");
     Reflect.deleteProperty(globalThis, PROVENANCE);
     await refused("a same-user file, real mount table", envFor(forged), realWhy);
     await refused("even one in the directory the tests call read-only", envFor(contract), realWhy);

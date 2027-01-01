@@ -415,6 +415,8 @@ await check("init --template dispatch, plan and start accept the template, and t
       home, effort: testEffort, isTTY: false, signals: false, pid: 9100, now: () => new Date("2026-10-01T00:00:00.000Z"),
       stdout: { write: (text) => { out.push(text); } }, stderr: { write: (text) => { err.push(text); } },
       spawnSupervisor: () => 4242,
+      // No real engine: podman creates its store in the home directory as soon as it is asked anything.
+      engineCli: () => ({ code: 1, stdout: "" }),
       runtimeFactory: ({ contract, cfg, store }) => new FakeRuntime({ store, cfg, contract }),
     });
     const parsed: unknown = JSON.parse(out.join("") || "{}");

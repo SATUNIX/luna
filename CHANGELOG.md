@@ -44,6 +44,7 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
     (`tests/user-packages-smoke.ts`, `tests/effort-smoke.ts`, `tests/autonomy-lean-smoke.ts`).
   - The `root` job in `ci.yml` runs both as uid 0 with a `TMPDIR` over 108 bytes, through
     `packages/core/check-all-root.sh`, and `ci-complete` needs it.
+
 ### Security
 
 - **dompurify, es-toolkit, parse5, semver, minimatch and hono moved past new advisories.** Finding: the
@@ -74,6 +75,31 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   Fix: the lockfiles of the root, `packages/autonomy/image/tools` and `packages/container/tools` resolve
   8.23.4, the first version outside all four; no override is needed. Verification: `npm run security:audit`
   and `npm audit` in the three lockfiles.
+- **The pre-push leak scan also reads file paths, branch and tag names and annotated tags, not only
+  file content and commit metadata (L-144).** Finding: a private host name, home path or private
+  address in a file or directory name, a rename target, a branch or tag name or an annotated tag's
+  message passed the hook, and the first three passed the `leak-scan` pull-request job too. Root
+  cause: the scan modelled a leak as an added line and read changed paths only for the private-path
+  rule. Fix, in `packages/core/prepush-scan.ts` and `packages/core/lib/leak-scan.ts`:
+  - every path a commit adds, changes or renames to is scanned, including paths git quotes, paths
+    that are not UTF-8 and submodules marked `ignore = all`;
+  - in a path, a branch name or a tag name an underscore separates words, so an identifier right
+    beside one is found;
+  - the hook and the autonomy host's publication scan the name each ref gets on the remote, and each
+    annotated tag's name, tagger and message through nested tags; a ref that names a file or a
+    directory instead of a commit is refused. A ref name may hold any character git allows, and a
+    deletion is never refused;
+  - the caller's `GIT_*` variables and diff, log and encoding settings do not change how a commit is
+    read, and its message and identities are read as stored as well as decoded;
+  - other commit headers (the tag a merge of a signed tag embeds) are scanned, and a local
+    `git replace` no longer hides the commit that is sent;
+  - a path that is itself the leak is reported by its position, never printed, in every finding that
+    names a path;
+  - a path is admitted only by an exception of its own (`path` is `/changed-path`, both values are
+    hashes), read from the trusted base like the others. Existing exceptions are unchanged.
+
+  No pattern, exception or refusal was removed. Verification: `tests/prepush-scan-smoke.ts`,
+  `tests/autonomy-smoke.ts`; the scan of the repository's own history gives the same findings as before.
 
 ## [0.4.0-beta.2]
 

@@ -13,9 +13,12 @@
  * as a whole token; the roadmap is private too), or a term
  * from the operator's private denylist (below). One
  * audited exception admits one exact match on one exact line of one file: it pins the SHA-256 of
- * the match and of the whole line, so any edit to the line needs a new review. The exceptions live
+ * the match and of the whole line, so any edit to the line needs a new review. A match in a file's
+ * path is admitted only by an exception of its own, whose `path` is the marker `PATH_EXCEPTION` and
+ * whose `lineSha256` is the SHA-256 of the whole repository path: the exceptions file is public, so
+ * it never spells the path out. The exceptions live
  * in `packages/core/leak-scan-exceptions.json`. Values are never printed: a finding names the file
- * and line number only.
+ * and line number only (a path that is itself blocked is named by its position in the commit).
  *
  * Operator denylist: when `PI_LEAK_SCAN_DENYLIST` names a file (kept outside the repository, for
  * example in the private sidecar), every non-empty line of it that is not a `#` comment is a
@@ -39,6 +42,11 @@ const ScanExceptionsFileSchema = object({ schemaVersion: optional(number()), sca
 
 /** Where the reviewed exceptions live, relative to the repository root. */
 export const SCAN_EXCEPTIONS_FILE = "packages/core/leak-scan-exceptions.json";
+/**
+ * The `path` of an exception that admits a match in a file's path instead of in one of its lines.
+ * No repository path starts with a slash, so it can never name a file.
+ */
+export const PATH_EXCEPTION = "/changed-path";
 const defaultExceptionsPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../leak-scan-exceptions.json");
 
 // Case-insensitive classes: host suffixes, Linux and Windows home paths (Windows paths are
@@ -86,10 +94,35 @@ export function blockedMatches(line: string): string[] {
   return [...(line.match(BLOCKED) ?? []), ...(line.match(BLOCKED_CASE) ?? []), ...denylistMatches(line)];
 }
 
+// An underscore in a name, or a whole GitHub token, whose own underscore is part of it.
+const NAME_SEPARATOR = /((?<![a-z0-9])(?:gh[pousr]_[a-z0-9]{20,}|github_pat_\w{20,}))|_/gi;
+
+/**
+ * Every blocked identifier in one name: a repository path, or the name of a ref or tag. An underscore
+ * separates words in a name, so it is matched as it is and again with each underscore as a space.
+ */
+export function blockedNameMatches(name: string): string[] {
+  const asIs = blockedMatches(name);
+  const spaced = blockedMatches(name.replace(NAME_SEPARATOR, (_, token: string | undefined) => (token ? ` ${token} ` : " ")));
+  return [...asIs, ...spaced.filter((match) => !asIs.some((known) => known.includes(match)))];
+}
+
+function admits(exceptions: readonly ScanException[], key: string, match: string, line: string): boolean {
+  const matchSha = sha256(match), lineSha = sha256(line);
+  return exceptions.some((e) => e.path === key && e.matchSha256 === matchSha && e.lineSha256 === lineSha);
+}
+
 /** True when an audited exception admits `match` on exactly this `line` of `file`. */
 export function isExcepted(exceptions: readonly ScanException[], file: string, match: string, line: string): boolean {
-  const matchSha = sha256(match), lineSha = sha256(line);
-  return exceptions.some((e) => e.path === file && e.matchSha256 === matchSha && e.lineSha256 === lineSha);
+  return file !== PATH_EXCEPTION && admits(exceptions, file, match, line);
+}
+
+/**
+ * True when an audited path exception admits `match` in exactly this repository path. A content
+ * exception never does. Nothing admits a path that did not decode as UTF-8: its text is not exact.
+ */
+export function isPathExcepted(exceptions: readonly ScanException[], file: string, match: string): boolean {
+  return !file.includes("\uFFFD") && admits(exceptions, PATH_EXCEPTION, match, file);
 }
 
 /** The number of matches on `line` that no exception admits. */

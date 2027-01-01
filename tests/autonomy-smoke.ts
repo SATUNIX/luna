@@ -364,6 +364,48 @@ await check("publication and promotion refuse a push when the host leak scan can
   assert.equal(calls.includes("push"), false, "no push after a failed scan, even on promotion");
 });
 
+await check("the host leak scan refuses a blocked ref name, tag message and file path, and names none of them", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "autonomy-refscan-"));
+  try {
+    const sh = (cwd: string, ...args: string[]): string => {
+      const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args], { cwd, encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim();
+    };
+    const host = "build" + ".internal"; // concatenated, so this file passes the scan it tests
+    const src = path.join(tmp, "source"); fs.mkdirSync(src);
+    sh(src, "init", "--quiet", "-b", "main");
+    fs.writeFileSync(path.join(src, "a.md"), "clean\n"); sh(src, "add", "."); sh(src, "commit", "--quiet", "-m", "base");
+    const remote = path.join(tmp, "remote.git"); sh(tmp, "clone", "--quiet", "--bare", src, remote);
+    sh(src, "tag", "-a", "run/clean", "-m", "clean");
+    sh(src, "tag", "-a", "run/leaky", "-m", `built on ${host}`);
+    sh(src, "switch", "--quiet", "-c", "path");
+    fs.writeFileSync(path.join(src, `${host}.md`), "clean\n"); sh(src, "add", "."); sh(src, "commit", "--quiet", "-m", "add a file");
+    const g = gm.initMirror(path.join(tmp, "mirror.git"));
+    g(["fetch", "--quiet", src, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*"]);
+    const refusal = (...specs: string[]): string => {
+      try { gm.scanPush(g, remote, specs); return ""; } catch (error) { assert.ok(error instanceof gm.PublishBlocked); return error.message; }
+    };
+    assert.equal(refusal("refs/heads/main:refs/heads/next", "refs/tags/run/clean:refs/tags/run/clean"), "", "a clean branch and annotated tag are accepted");
+    const named = refusal("refs/heads/main:refs/heads/next", `refs/heads/main:refs/heads/${host}`);
+    assert.match(named, /leak scan: [0-9a-f]{12} pushed ref 2 of 2 \(its name\): blocked identifier \(value redacted\)$/);
+    const tagged = refusal("refs/tags/run/leaky:refs/tags/run/leaky");
+    assert.match(tagged, /leak scan: tag [0-9a-f]{12} message line 1: blocked identifier \(value redacted\)$/);
+    const filed = refusal("refs/heads/path:refs/heads/path");
+    assert.match(filed, /leak scan: [0-9a-f]{12} changed path 1 of 1: blocked identifier \(value redacted\)$/);
+    // A tag the destination already has at this object is not published again, so it does not block the rest; a new object is.
+    sh(src, "push", "--quiet", remote, "refs/tags/run/leaky");
+    assert.equal(refusal("refs/heads/main:refs/heads/next", "refs/tags/run/leaky:refs/tags/run/leaky"), "", "a tag already there does not block a clean branch");
+    const elsewhere = refusal("refs/tags/run/leaky:refs/tags/run/copy");
+    assert.match(elsewhere, /message line 1: blocked identifier/, "the same object under a new name is scanned");
+    sh(src, "tag", "-f", "-a", "run/leaky", "-m", `rebuilt on ${host}`);
+    g(["fetch", "--quiet", src, "+refs/tags/run/leaky:refs/tags/run/leaky"]);
+    const moved = refusal("refs/tags/run/leaky:refs/tags/run/leaky");
+    assert.match(moved, /message line 1: blocked identifier/, "a tag moved to another object is scanned");
+    for (const message of [named, tagged, filed, elsewhere, moved]) assert.ok(!message.includes(host), "the blocker names a position, never the value");
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 await check("cycle reminders and automatic restart briefings use stream bookkeeping paths and preserve legacy defaults", async () => {
   for (const stream of [false, true]) {
     const bookkeeping = stream ? { proposals: "autonomy/proposals/ux-01-<slug>.md" } : undefined;

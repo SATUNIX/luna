@@ -422,7 +422,7 @@ export function publish(g: HostGit, cfg: MirrorConfig, lastPushed: string | null
  * value), first reason first; empty when it does not. The one rule for scanPush and scanCycle.
  */
 function leakRefusals(result: ScanResult): string[] {
-  const reasons = result.findings.map((f) => `${f.commit} ${f.where}: ${f.problem}`);
+  const reasons = result.findings.map((f) => `${f.object ? `${f.object} ` : ""}${f.commit} ${f.where}: ${f.problem}`);
   if (result.exceptionsChanged && result.otherChanged) reasons.push("scan exceptions changed together with other files");
   return reasons;
 }
@@ -456,7 +456,8 @@ export function scanCycle(g: HostGit, cfg: Pick<MirrorConfig, "integrationBranch
 /** A publication blocker, containing locations only, never the matched values. */
 export class PublishBlocked extends Error {}
 
-/** Scan every commit any pushed ref would expose, including unmerged cycle/abandoned tags.
+/** Scan every commit any pushed ref would expose, including unmerged cycle/abandoned tags, with
+ * the name on the remote, and any annotated tag object, of each ref the push creates or moves.
  * The source base is supervisor-held; worker edits cannot grant scan exceptions.
  * Fresh destination refs define the range, excluding history already on main/master.
  * With no known destination history, scan the entire history.
@@ -476,6 +477,9 @@ export function scanPush(g: HostGit, url: string, specs: readonly string[], trus
     const localHeads: string[] = [];
     const remoteHeads: string[] = [];
     for (const ref of refs) localHeads.push(g(["rev-parse", "--verify", `${ref.source}^{commit}`]));
+    // A ref the destination already has at this very object publishes nothing, though every run tag is offered each time.
+    const pushed = refs.map((ref, i) => ({ name: ref.remote, oid: g(["rev-parse", "--verify", ref.source]), label: `pushed ref ${i + 1} of ${refs.length}` }))
+      .filter((ref) => remoteRefs.get(ref.name) !== ref.oid);
     const destinations = [...remoteRefs];
     if (destinations.length) g(["fetch", "--quiet", "--no-tags", url, ...destinations.map(([ref], i) => `+${ref}:refs/publish-scan/${i}`)]);
     for (const [i, [, before]] of destinations.entries()) {
@@ -483,7 +487,7 @@ export function scanPush(g: HostGit, url: string, specs: readonly string[], trus
       if (g(["rev-parse", tracking]) !== before) throw new Error("destination moved during scan; retry later");
       remoteHeads.push(g(["rev-parse", `${tracking}^{commit}`]));
     }
-    const [refused] = leakRefusals(scanCommits(g.gitDir, [...localHeads, ...(remoteHeads.length ? ["--not", ...remoteHeads] : [])], trustedBase ? exceptionsAt(g.gitDir, trustedBase) : []));
+    const [refused] = leakRefusals(scanCommits(g.gitDir, [...localHeads, ...(remoteHeads.length ? ["--not", ...remoteHeads] : [])], trustedBase ? exceptionsAt(g.gitDir, trustedBase) : [], [], pushed));
     if (refused !== undefined) throw new PublishBlocked(`publication blocked by pre-push leak scan: ${refused}`);
   } catch (error) {
     if (error instanceof PublishBlocked) throw error;

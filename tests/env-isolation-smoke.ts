@@ -93,6 +93,7 @@ const KEPT: Readonly<Record<string, string>> = {
   FUZZ_RUNS: "chooses the inputs of a fuzz test", FUZZ_SEED: "chooses the inputs of a fuzz test",
   npm_config_registry: "npm's own setting: a registry to read", NPM_CONFIG_REGISTRY: "npm's own setting: a registry to read",
   GIT_SSH_COMMAND: "git's own setting: a program",
+  GIT_EXEC_PATH: "where git's own programs are",
   LEAN_CTX_BIN: "a program", LMSTUDIO_BASE_URL: "a local inference endpoint; keeps nothing", DUAL_REVIEW_MODEL: "a model name",
   NOTIFY_SOCKET: "read only to be removed from a child's environment",
   AUTONOMY_ROOTLESS: "set for a run's container, never read on the host",
@@ -210,12 +211,12 @@ function insideTmp(target: string | undefined): boolean {
 }
 
 // 1f. Unit: the whole class, not the names above. Every variable the shipped code reads, and every XDG
-// base directory, is set to a sentinel; isolateKitEnv() leaves none of them in place, and its closure
+// base directory and GIT_WORK_TREE, is set to a sentinel; isolateKitEnv() leaves none of them in place, and its closure
 // puts all of them back. A new variable in the shipped code that the harness does not match fails here.
 const shipped = shippedVariables();
-const isolated = [...new Set([...shipped, "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"])].filter((name) => !Object.hasOwn(KEPT, name)).sort();
+const isolated = [...new Set([...shipped, "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "GIT_WORK_TREE"])].filter((name) => !Object.hasOwn(KEPT, name)).sort();
 {
-  for (const name of ["PI_CODING_AGENT_DIR", "PI_KIT_VAULT", "PENTEST_DATA_ROOT", "LUNA_AGENT_STATE_DIR", "LUNA_MAILBOX_DIR", "PI_AUTONOMY_HOME", "PI_REMOTE_STATE_DIR", "PI_CONSOLE_TOKEN_FILE"]) assert.ok(isolated.includes(name), `the search of the shipped code finds ${name}`);
+  for (const name of ["PI_CODING_AGENT_DIR", "PI_KIT_VAULT", "PENTEST_DATA_ROOT", "LUNA_AGENT_STATE_DIR", "LUNA_MAILBOX_DIR", "PI_AUTONOMY_HOME", "PI_REMOTE_STATE_DIR", "PI_CONSOLE_TOKEN_FILE", "GIT_DIR"]) assert.ok(isolated.includes(name), `the search of the shipped code finds ${name}`);
   assert.deepEqual(Object.keys(KEPT).filter((name) => !shipped.has(name)), [], "KEPT lists only variables the shipped code still names");
   const sentinel = (name: string): string => `/sentinel/${name}`;
   const restores = isolated.map((name) => setEnv(name, sentinel(name)));

@@ -1078,7 +1078,9 @@ branch (for example `integration/luna`), with `requiresOperatorApproval: false`.
 publication/promotion push first calls the repository's `packages/core/prepush-scan.ts` library on
 commits the destination does not already hold, including all tags about to be published. It fetches
 fresh destination refs, excludes known published main/master history, and reads exceptions from the
-supervisor-held source base, never worker changes. The same scan first runs at each cycle's
+supervisor-held source base, never worker changes. For each ref the push creates or moves it
+also scans the name on the destination and any annotated tag's own text; a tag the destination already
+has at the same object is not scanned again (`tests/autonomy-smoke.ts`). The same scan first runs at each cycle's
 close-out, on the cycle's own commits (excluding the integration head and the base), with the same
 exceptions: a cycle the push would refuse is refused there, before the acceptance run, the review or
 the merge. Its reason names commit and location only, its tag is `<prefix>refused/cycle-NN`, which

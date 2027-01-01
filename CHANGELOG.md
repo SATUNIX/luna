@@ -44,6 +44,7 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
     (`tests/user-packages-smoke.ts`, `tests/effort-smoke.ts`, `tests/autonomy-lean-smoke.ts`).
   - The `root` job in `ci.yml` runs both as uid 0 with a `TMPDIR` over 108 bytes, through
     `packages/core/check-all-root.sh`, and `ci-complete` needs it.
+
 ### Security
 
 - **dompurify, es-toolkit, parse5, semver, minimatch and hono moved past new advisories.** Finding: the
@@ -74,9 +75,6 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   Fix: the lockfiles of the root, `packages/autonomy/image/tools` and `packages/container/tools` resolve
   8.23.4, the first version outside all four; no override is needed. Verification: `npm run security:audit`
   and `npm audit` in the three lockfiles.
-
-### Security
-
 - **The pre-push leak scan also reads file paths, branch and tag names and annotated tags, not only
   file content and commit metadata (L-144).** Finding: a private host name, home path or private
   address in a file or directory name, a rename target, a branch or tag name or an annotated tag's

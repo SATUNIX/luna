@@ -544,7 +544,7 @@ try {
   // A user profile is read only from a directory and parent its owner alone can write, which the system's /tmp is not.
   const userProfile = path.join(scratchTmp, "mine", "profiles", "mine.json");
   fs.mkdirSync(path.dirname(userProfile), { recursive: true, mode: 0o700 });
-  fs.writeFileSync(userProfile, JSON.stringify({ name: "mine", extends: "balanced" }));
+  fs.writeFileSync(userProfile, JSON.stringify({ name: "mine", extends: "balanced" }), { mode: 0o600 });
   const profiles = listProfiles();
   assert.ok(profiles.length > 0, "at least one shipped profile");
   for (const args of [...profiles.map((name) => ["packages/core/profile-check.ts", "--profile", name]), ["packages/core/profile-check.ts", "--user", userProfile], ["tests/update-notice-smoke.ts"]]) {

@@ -4,7 +4,8 @@
 # the last longer than a Unix socket address (108 bytes). A check that relies on file modes stopping
 # it, on whose files it sees or on a short temporary path fails here and nowhere else.
 #
-# Usage, as root, in a checkout root owns with its dependencies installed:
+# Usage, as root, in a checkout root owns with its dependencies installed, below directories that root
+# owns or that everyone may enter (a sandbox's user namespace cannot pass another user's closed one):
 #   bash packages/core/check-all-root.sh test:security
 #   bash packages/core/check-all-root.sh check:all -- --jobs=4 --check-timeout=600
 #

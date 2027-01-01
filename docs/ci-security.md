@@ -109,7 +109,9 @@ such a container, run a check the same way:
 bash packages/core/check-all-root.sh check:all -- --jobs=4 --check-timeout=600
 ```
 
-It needs a checkout owned by root with its dependencies installed. It is not a claim about every host:
+It needs a checkout owned by root with its dependencies installed, below directories that root owns or
+that everyone may enter: a sandbox's user namespace cannot pass another user's closed home directory, so
+the job opens the runner's for entry. It is not a claim about every host:
 the firewall rates a write under `/root`, `/opt` and other system directories as a system write, so
 `smoke:protected-paths-corpus` fails with a `TMPDIR` there, and the script keeps its scratch directory
 under `/tmp`.

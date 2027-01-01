@@ -541,7 +541,9 @@ try {
   const movedCache = path.join(ROOT, "node_modules", ".cache", `pi-kit-env-isolation-${process.pid}`);
   fallbackHomes.push(movedCache);
   const movedEnv: NodeJS.ProcessEnv = { ...bareEnv, ...Object.fromEntries(isolated.map((name) => [name, path.join(movedHome, "moved", name)])), HOME: movedHome, USERPROFILE: movedHome, HERDR_ENV: "1", PI_EVAL_CACHE_DIR: movedCache };
-  const userProfile = path.join(scratchTmp, "mine.json");
+  // A user profile is read only from a directory and parent its owner alone can write, which the system's /tmp is not.
+  const userProfile = path.join(scratchTmp, "mine", "profiles", "mine.json");
+  fs.mkdirSync(path.dirname(userProfile), { recursive: true, mode: 0o700 });
   fs.writeFileSync(userProfile, JSON.stringify({ name: "mine", extends: "balanced" }));
   const profiles = listProfiles();
   assert.ok(profiles.length > 0, "at least one shipped profile");

@@ -97,6 +97,7 @@ export function rootProblems(body: string): string[] {
   const out = shardProblems("root", body.replace(as0, "- run: npm run -s "));
   if (!body.includes(`${as0}check:all -- `)) out.push("ci.yml root: does not run check:all as root through packages/core/check-all-root.sh");
   if (!body.includes('      - if: matrix.shard == 1\n        run: sudo env "PATH=$PATH" bash packages/core/check-all-root.sh test:security\n')) out.push("ci.yml root: does not run test:security as root");
+  if (!body.includes('      - run: sudo chown -R root:root . && chmod o+x "$HOME"\n')) out.push("ci.yml root: root does not own a checkout that a user namespace can reach");
   return out;
 }
 
@@ -344,6 +345,7 @@ const mutations: Array<[string, string, string, RegExp]> = [
   ["the root job not needed", "ci.yml", ci.replace("pi-compat, root, android]", "pi-compat, android]"), /ci-complete: does not need root/],
   ["the root job running check:all as the runner user", "ci.yml", ci.replace('sudo env "PATH=$PATH" CI=true bash packages/core/check-all-root.sh check:all', "npm run -s check:all"), /root: does not run check:all as root/],
   ["the root job skipping test:security", "ci.yml", ci.replace("check-all-root.sh test:security", "check-all-root.sh smoke:docs"), /root: does not run test:security as root/],
+  ["the root job under a home directory closed to others", "ci.yml", ci.replace(' && chmod o+x "$HOME"', ""), /root: root does not own a checkout that a user namespace can reach/],
   ["the root job missing a shard", "ci.yml", ci.replace(/(\n {2}root:[\s\S]*?)shard: \[1, 2, 3, 4\]/, "$1shard: [1, 2, 3]"), /root: --shard=\.\.\.\/4 does not match the 3 matrix shards/],
   ["verify not running check:all", "ci.yml", ci.replace("- run: npm run -s check:all -- --shard", "- run: npm run -s verify -- --shard"), /verify: does not run npm run -s check:all/],
   ["check:all in the runner's own home", "ci.yml", ci.replace("          HOME: ${{ runner.temp }}/empty-home\n", "          LANG: C.UTF-8\n"), /verify: check:all does not run with HOME at the empty directory/],

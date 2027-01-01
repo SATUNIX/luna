@@ -8,6 +8,37 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
 
 ## [Unreleased]
 
+### Security
+
+- **dompurify, es-toolkit, parse5, semver, minimatch and hono moved past new advisories.** Finding: the
+  `dependencies` job failed on main after GHSA-hrxw-jjj6-2g2j (dompurify 3.4.17), GHSA-mc5p-3gj7-h877
+  (es-toolkit 1.52.0) and GHSA-wp8c-jm64-5g84 (parse5 8.1.0), all high, were published against the
+  development tree. GHSA-rfgr-cjwv-66j6 (semver 7.8.5, moderate), GHSA-3924-r96c-gp9w (minimatch 11.0.8,
+  low) and GHSA-fchq-xxfc-3c5m (hono 4.13.18, low) were published against packages that pi and the MCP
+  servers install. Cause: the lockfiles held the affected versions, pi 1.4.0 pins semver to exactly
+  7.8.5, and the earlier minimatch override pinned 11.0.8. Fix: the root lockfile resolves dompurify
+  3.5.1, es-toolkit 1.54.0 and parse5 8.1.1; the overrides in the root,
+  `packages/autonomy/image/tools` and `packages/container/tools` pin semver 7.8.6 and minimatch 11.0.10
+  (moved again in the next entry); and both MCP server lockfiles resolve hono 4.13.28. The overrides reach
+  what runs under plain `node`: ESLint, and the tests and scripts that import pi's library. They do not
+  reach Luna's extensions inside the `pi` command, which is a bundle with its own copies of semver and
+  minimatch that change only with pi. Verification: `npm run security:audit`, `npm run security:lockfile`,
+  and `npm audit` in every lockfile.
+- **minimatch moved to 11.0.25.** Finding: GHSA-p9q2-3w37-w9wr (moderate, slow pattern compilation) affects
+  minimatch 11.0.0 to 11.0.24, and the required `osv-scanner` job fails on any finding. Cause: the
+  overrides pinned an affected version. Fix: the overrides in the root, `packages/autonomy/image/tools` and
+  `packages/container/tools` pin 11.0.25, the first version outside the range of every published minimatch
+  advisory; those three lockfiles also resolve @isaacs/nonrecursive-glob-match 1.1.13 and gain a nested
+  brace-expansion 5.1.6, which it requires. The release dates from 25 December 2026. Verification:
+  `npm audit` reports nothing in the five lockfiles, and 11.0.10 and 11.0.25 gave the same result for every
+  glob pattern found in this repository.
+- **ws moved to 8.23.4.** Finding: GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w and
+  GHSA-25qv-j4h4-x525, all high, affect ws 8.23.1, which pi's library installs through its model clients, so
+  the required `dependencies` and `osv-scanner` jobs fail. Cause: three lockfiles held the affected version.
+  Fix: the lockfiles of the root, `packages/autonomy/image/tools` and `packages/container/tools` resolve
+  8.23.4, the first version outside all four; no override is needed. Verification: `npm run security:audit`
+  and `npm audit` in the three lockfiles.
+
 ## [0.4.0-beta.2]
 
 ### Added

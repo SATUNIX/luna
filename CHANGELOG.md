@@ -32,6 +32,12 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   brace-expansion 5.1.6, which it requires. The release dates from 25 December 2026. Verification:
   `npm audit` reports nothing in the five lockfiles, and 11.0.10 and 11.0.25 gave the same result for every
   glob pattern found in this repository.
+- **ws moved to 8.23.4.** Finding: GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w and
+  GHSA-25qv-j4h4-x525, all high, affect ws 8.23.1, which pi's library installs through its model clients, so
+  the required `dependencies` and `osv-scanner` jobs fail. Cause: three lockfiles held the affected version.
+  Fix: the lockfiles of the root, `packages/autonomy/image/tools` and `packages/container/tools` resolve
+  8.23.4, the first version outside all four; no override is needed. Verification: `npm run security:audit`
+  and `npm audit` in the three lockfiles.
 
 ## [0.4.0-beta.2]
 

@@ -593,6 +593,23 @@ session". It is the regression and tuning tool:
 - in a root-over-ssh ops session on srv02 (29 prompts), one session allow on the first card
   sends the other 28 to the judge, which asks you only about steps that differ from it.
 
+A stricter gate asks more often. `tests/firewall-card-count-smoke.ts`
+(`npm run smoke:firewall-card-count`, also in `npm run test:security`) puts a budget on how often. It takes
+a synthetic 60-call session, an ordinary feature branch on a Node project
+(`tests/fixtures/firewall-card-count/session.jsonl`), counts the calls that stop in manual mode in two ways,
+and fails when either count is over 12:
+
+- the replay above, which rates each call by itself with the classifier and the shipped policy's tool
+  entries and default. It does not see the policy's command rules, what the session did before, or approvals;
+- the extension's own handlers, given the calls in order as one session with every card answered "Allow
+  once", which do see them.
+
+Today each count is 7, and in auto mode 2 calls go straight to you. A refused call counts as a stop, and a
+call sent to a judge in manual mode, which has none, fails the test. It is the other side of
+`tests/firewall-tier-ratchet-smoke.ts` ([CI security](ci-security.md#classifier-tier-ratchet)), which fails
+when the classifier rates something lower. Not covered: learning, remembered and session-wide approvals, the
+other guards, the judge's answers, and sessions unlike this one. The auto-mode count is printed, not checked.
+
 ## Limits
 
 Where the gate sits among Luna's trust boundaries, and what it is not meant to stop, is in the

@@ -113,6 +113,13 @@ Versions before `0.2.1-beta.0` were internal; their numbers do not correspond to
   inputs or hold a raised rating, never lower one. The CPU limit in `tests/firewall-shell-smoke.ts` is now
   measured as CPU time, so a busy machine no longer fails it. Verification:
   `tests/firewall-tier-ratchet-smoke.ts`.
+- **A budget for approval cards in an ordinary session.** Finding: nothing counted how often the firewall
+  stops routine work, so a stricter rule could make it ask about everything unnoticed. Fix:
+  `smoke:firewall-card-count` (in `test:security`) takes a synthetic 60-call session through
+  `firewall-replay` and through the extension's own handlers in manual mode, and fails when more than 12
+  calls stop by either count or one goes to a judge; today 7 ask by each (2 in auto mode). The second count
+  sees what the replay does not: the policy's command rules and what the session did before. Verification:
+  `tests/firewall-card-count-smoke.ts`.
 
 ## [0.4.0-beta.2]
 

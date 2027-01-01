@@ -1709,9 +1709,11 @@ export default function (pi: ExtensionAPI) {
   let lastReport: UpdateReport | null = null;
 
   async function check(cwd: string): Promise<UpdateReport> {
+    // Resolved before the lookups: the check can outlive the environment it started in.
+    const target = stateFile();
     lastReport = await checkForUpdates(cwd, fetchImpl);
     try {
-      writeJsonAtomic(stateFile(), { checkedAt: lastReport.checkedAt, summary: summaryLine(lastReport), available: hasUpdates(lastReport) });
+      writeJsonAtomic(target, { checkedAt: lastReport.checkedAt, summary: summaryLine(lastReport), available: hasUpdates(lastReport) });
     } catch {
       /* the throttle file is best-effort */
     }

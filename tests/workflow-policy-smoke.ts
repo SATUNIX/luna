@@ -20,14 +20,20 @@
  *     the measure-only `coverage` job also runs a four-way shard matrix of `npm run coverage`,
  *     passing `--coverage-out`, and `coverage-merge` downloads the raw and eval-cache artifacts
  *     before running a report-only `coverage --report`; and ci.yml and security.yml gate pull
- *     requests to `main` and `integration/**`.
+ *     requests to `main` and `integration/**`;
+ *   - the `verify` job runs check:all with HOME at an empty directory and the XDG base directories at
+ *     their defaults below it, and then fails if anything was written there, whether or not the suite
+ *     passed (a failed suite still fails the job); that step's own script is run here against an
+ *     untouched, a written, a back-dated, a written-then-cleaned and a missing directory.
  * Each rule is also run against a mutated copy, so the checker is shown to fail.
  *
  * The repository has no YAML dependency: this reads the subset the workflows use (two-space job
  * keys under `jobs:`, four-space job fields). A workflow that stops fitting fails loudly.
  */
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { array, number, object, parseJsonAs, record, string, unknownValue } from "../packages/core/lib/guard.ts";
@@ -86,6 +92,43 @@ export function shardProblems(job: string, body: string): string[] {
 /** The verify job's shard matrix, kept as a named entry point. */
 export function verifyShardProblems(body: string): string[] {
   return shardProblems("verify", body);
+}
+
+/** One job's steps, each as its own text, in order (comment lines dropped). */
+function stepsOf(body: string): string[] {
+  return code(body).join("\n").split(/^(?= {6}- )/m).slice(1);
+}
+
+/** The `run: |` script of a step, dedented; undefined when it has none. */
+function scriptOf(step: string | undefined): string | undefined {
+  return step?.match(/^ {8}run: \|\n((?: {10}.*\n?|\s*\n)+)/m)?.[1]?.replace(/^ {10}/gm, "");
+}
+
+const HOME_CHECK_STEP = "      - name: The suite wrote nothing to its home directory\n";
+const HOME_CHECK = `${HOME_CHECK_STEP}        if: \${{ !cancelled() }}\n`;
+
+/**
+ * The verify job's home check: check:all runs with HOME at the directory an earlier step creates
+ * empty and with no XDG base directory elsewhere, and the next step looks for writes there. That step
+ * runs after a failed suite too, and only its own condition may say so: the suite step has neither
+ * `if:` nor `continue-on-error` (fileProblems refuses the latter anywhere), so its failure fails the
+ * job whatever the check finds. No other step may touch the directory or its time stamp. What the
+ * check's script does is tested by running it (below), not by reading it.
+ */
+export function homeCheckProblems(body: string): string[] {
+  const out: string[] = [];
+  const steps = stepsOf(body);
+  const suite = steps.findIndex((s) => /^ {6}- run: npm run -s check:all\b/.test(s));
+  const made = steps.findIndex((s) => /^ {10}mkdir "\$RUNNER_TEMP\/empty-home"$/m.test(s));
+  const checked = steps.findIndex((s) => s.startsWith(HOME_CHECK_STEP));
+  if (!/^ {8}env:\n(?: {10}.*\n)*? {10}HOME: \$\{\{ runner\.temp \}\}\/empty-home$/m.test(steps[suite] ?? "")) out.push("ci.yml verify: check:all does not run with HOME at the empty directory");
+  for (const name of ["CACHE", "CONFIG", "DATA", "STATE"]) if (!new RegExp(`^ {8}env:\\n(?: {10}.*\\n)*? {10}XDG_${name}_HOME: ""$`, "m").test(steps[suite] ?? "")) out.push(`ci.yml verify: check:all runs with the runner's XDG_${name}_HOME`);
+  if (/^ {8}(?:if|continue-on-error):/m.test(steps[suite] ?? "")) out.push("ci.yml verify: a failed check:all must fail the job");
+  if (made < 0 || made > suite) out.push("ci.yml verify: no step creates the empty home directory before check:all");
+  if (checked < suite || checked < 0) out.push("ci.yml verify: no step after check:all checks that nothing was written to HOME");
+  else if (steps[checked]?.match(/^ {8}if: (.*)$/m)?.[1] !== "${{ !cancelled() }}") out.push("ci.yml verify: the home directory check must run after a failed suite as well as a passed one");
+  if (checked !== suite + 1 || steps.some((s, i) => ![made, suite, checked].includes(i) && s.includes("empty-home"))) out.push("ci.yml verify: another step comes between check:all and the home directory check, or touches the directory");
+  return out;
 }
 
 /**
@@ -215,7 +258,7 @@ export function fileProblems(file: string, text: string): string[] {
     for (const [job, body] of jobs) {
       if (job === "verify" || runsCheckAll(body)) out.push(...shardProblems(job, body));
     }
-    out.push(...coverageProblems(jobs));
+    out.push(...coverageProblems(jobs), ...homeCheckProblems(jobs.get("verify") ?? ""));
   }
   if (file === "ci.yml" || file === "security.yml") out.push(...pullRequestBranchProblems(file, text));
   return out;
@@ -287,6 +330,15 @@ const mutations: Array<[string, string, string, RegExp]> = [
   ["pi-compat shard count disagrees", "ci.yml", ci.replace(/(\n {2}pi-compat:[\s\S]*?)shard: \[1, 2, 3, 4\]/, "$1shard: [1, 2, 3]"), /pi-compat: --shard=\.\.\.\/4 does not match the 3 matrix shards/],
   ["pi-compat without a shard axis", "ci.yml", ci.replace(/(\n {2}pi-compat:[\s\S]*?)\n {6}matrix:\n {8}shard: \[1, 2, 3, 4\]/, "$1"), /pi-compat: no matrix\.shard list/],
   ["verify not running check:all", "ci.yml", ci.replace("- run: npm run -s check:all -- --shard", "- run: npm run -s verify -- --shard"), /verify: does not run npm run -s check:all/],
+  ["check:all in the runner's own home", "ci.yml", ci.replace("          HOME: ${{ runner.temp }}/empty-home\n", "          LANG: C.UTF-8\n"), /verify: check:all does not run with HOME at the empty directory/],
+  ["the empty home is never made", "ci.yml", ci.replace('          mkdir "$RUNNER_TEMP/empty-home"\n', ""), /verify: no step creates the empty home directory/],
+  ["no home check", "ci.yml", ci.replace(HOME_CHECK_STEP, "      - name: Something else\n"), /verify: no step after check:all checks/],
+  ["a home check only after a failure", "ci.yml", ci.replace(HOME_CHECK, `${HOME_CHECK_STEP}        if: failure()\n`), /verify: the home directory check must run after a failed suite as well/],
+  ["a home check only after a pass", "ci.yml", ci.replace(HOME_CHECK, HOME_CHECK_STEP), /verify: the home directory check must run after a failed suite as well/],
+  ["a suite step whose failure does not count", "ci.yml", ci.replace("          XDG_STATE_HOME: \"\"\n", "          XDG_STATE_HOME: \"\"\n        continue-on-error: true\n"), /verify: a failed check:all must fail the job/],
+  ["a suite step that can be skipped", "ci.yml", ci.replace("          XDG_STATE_HOME: \"\"\n", "          XDG_STATE_HOME: \"\"\n        if: github.ref != 'x'\n"), /verify: a failed check:all must fail the job/],
+  ...["CACHE", "CONFIG", "DATA", "STATE"].map((name): [string, string, string, RegExp] => [`the runner's XDG_${name}_HOME`, "ci.yml", ci.replace(`          XDG_${name}_HOME: ""\n`, ""), new RegExp(`verify: check:all runs with the runner's XDG_${name}_HOME`)]),
+  ["a step that renews the time stamp", "ci.yml", ci.replace(HOME_CHECK_STEP, `      - run: touch "$RUNNER_TEMP/empty-home.stamp"\n${HOME_CHECK_STEP}`), /verify: another step comes between check:all and the home directory check/],
   ["ci.yml PRs without integration/**", "ci.yml", ci.replace('branches: [main, "integration/**"]', "branches: [main]"), /ci.yml: pull_request does not run on integration\/\*\*/],
   ["security.yml PRs without integration/**", "security.yml", security.replace('branches: [main, "integration/**"]', "branches: [main]"), /security.yml: pull_request does not run on integration\/\*\*/],
   ["ci.yml PRs without main", "ci.yml", ci.replace('branches: [main, "integration/**"]', 'branches: ["integration/**"]'), /ci.yml: pull_request does not run on main/],
@@ -297,6 +349,42 @@ for (const [label, file, text, expected] of mutations) {
   assert.ok(found.some((p) => expected.test(p)), `mutation "${label}" is caught (got: ${found.join("; ")})`);
 }
 ok(`each of ${mutations.length} mutations is caught`);
+
+// The home check's own script, run as the runner runs it (`bash -e`): only an untouched directory passes.
+{
+  const verify = stepsOf(jobsOf(ci).get("verify") ?? "");
+  const prepare = scriptOf(verify.find((s) => s.includes('mkdir "$RUNNER_TEMP/empty-home"')));
+  const verdict = scriptOf(verify.find((s) => s.startsWith(HOME_CHECK_STEP)));
+  assert.ok(prepare !== undefined && verdict !== undefined, "both home check steps have a script");
+  const cases: Array<[label: string, act: (home: string) => void, passes: boolean]> = [
+    ["an untouched home", () => undefined, true],
+    ["a file left behind", (home) => { fs.mkdirSync(path.join(home, ".pi", "agent"), { recursive: true }); fs.writeFileSync(path.join(home, ".pi", "agent", "x.json"), "{}"); }, false],
+    ["an empty directory left behind", (home) => { fs.mkdirSync(path.join(home, ".pi")); }, false],
+    ["a file written and deleted again", (home) => { fs.writeFileSync(path.join(home, "x"), ""); fs.rmSync(path.join(home, "x")); }, false],
+    ["a file left behind with every date reset", (home) => { fs.writeFileSync(path.join(home, "x"), ""); for (const entry of [path.join(home, "x"), home]) fs.utimesSync(entry, 1, 1); }, false],
+    ["a home that is gone", (home) => { fs.rmdirSync(home); }, false],
+  ];
+  for (const [label, act, passes] of cases) {
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "workflow-policy-home-"));
+    try {
+      const envFile = path.join(temp, "github-env");
+      const run = (script: string): ReturnType<typeof spawnSync> => spawnSync("bash", ["-e", "-c", script], { encoding: "utf8", env: { ...process.env, RUNNER_TEMP: temp, GITHUB_ENV: envFile } });
+      const prepared = run(prepare);
+      assert.equal(prepared.status, 0, `the prepare step runs: ${String(prepared.stderr)}`);
+      const exported = fs.readFileSync(envFile, "utf8");
+      assert.match(exported, /^npm_config_cache=\/.+$/m, "npm's cache is named outside the empty home");
+      assert.ok(exported.includes(`DOCKER_CONFIG=${temp}/docker-config\n`) && !exported.includes("/empty-home"), "nothing is exported into the empty home");
+      const stamped = fs.statSync(path.join(temp, "empty-home.stamp")).mtimeMs;
+      while (Date.now() <= stamped + 20) await new Promise((resolve) => setTimeout(resolve, 5)); // past the file system's clock tick
+      act(path.join(temp, "empty-home"));
+      const result = run(verdict);
+      assert.equal(result.status === 0, passes, `${label}: exit ${String(result.status)}\n${String(result.stdout)}${String(result.stderr)}`);
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
+    }
+  }
+  ok(`the home check passes an untouched directory and fails ${cases.length - 1} kinds of write`);
+}
 
 // .github/zizmor.yml pins its ignores to lines; each must still hold a `uses: ./` call.
 const zizmor = fs.readFileSync(path.join(ROOT, ".github", "zizmor.yml"), "utf8");

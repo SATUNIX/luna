@@ -37,6 +37,16 @@ variables that test needs; the gate must pass with the operator's `PI_KIT_*` env
 present (an ambient `PI_KIT_FIREWALL_POLICY`, for example, otherwise overrides the shipped
 policy and changes the decision under test).
 
+`isolateKitEnv()` also points `HOME`, `PI_CODING_AGENT_DIR` and `PI_KIT_VAULT` at a scratch
+directory, sets `PI_OFFLINE=1`, and clears every other variable that says where an installation
+keeps its state, so a test never reads or writes your own `~/.pi`. Do not unset those four again,
+except in a test of the fallback itself. A test of the online path, or of another reason to stay
+offline (which could not fail otherwise), unsets `PI_OFFLINE` and injects its `fetch` and `git`. An
+environment variable that the harness does not clear fails `smoke:env-isolation` until it is
+cleared, or listed there with a reason. Work an extension starts in the background must end before
+the test restores the environment. CI runs the suite with an empty `HOME` and fails if anything was
+written there ([CI security](docs/ci-security.md#workflows)).
+
 `npm run coverage` runs the same checks with line, branch and function coverage measured and
 prints a summary ([CI security](docs/ci-security.md#test-coverage)).
 

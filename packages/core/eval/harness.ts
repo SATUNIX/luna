@@ -35,8 +35,8 @@ import { WORKSPACE_ROOT } from "../lib/paths.ts";
 export const ROOT = WORKSPACE_ROOT;
 // `check-all --jobs` gives each concurrent worker its own cache directory through this variable,
 // so two checks never rewrite (or import) the same cached module. A sequential run keeps the
-// shared checkout cache. The name is deliberately not `PI_KIT_*`: isolateKitEnv() strips those
-// before a test loads an extension, and the cache is infrastructure, not kit configuration.
+// shared checkout cache. isolateKitEnv() keeps this variable, the one PI_* name it does: the cache
+// is infrastructure of the test run, not configuration of an installation.
 const CACHE_DIR = process.env.PI_EVAL_CACHE_DIR
   ? path.resolve(process.env.PI_EVAL_CACHE_DIR)
   : path.join(ROOT, "node_modules", ".cache", "pi-kit-eval");
@@ -422,22 +422,54 @@ export function setEnv(name: string, value: string | undefined): () => void {
   };
 }
 
-// Ambient kit configuration must not leak into a test: the autonomy runtime and a developer's
-// shell set PI_KIT_AUTO_MODE, PI_KIT_FIREWALL_POLICY, PI_CODING_AGENT_DIR and friends, all of
-// which change firewall decisions and state paths. Tests call isolateKitEnv() before loading the
-// extension under test, then setEnv() only what that test needs. The returned closure restores
-// exactly the variables that were present. Matching by prefix (not a fixed list) so new kit
-// variables are covered automatically.
+// Every scratch home isolateKitEnv() created in this process. The exit hook removes them all again,
+// restored or not: a test that ends through process.exit() never restores, and work an extension
+// left running can recreate a directory after the restore removed it.
+const isolatedHomes = new Set<string>();
+
+// The variables that belong to an installation rather than to a test: everything named by the kit, by
+// pi, or by a service the kit reports to or stores memories in, and the XDG base directories. They
+// choose a firewall policy, or say where state, logs, tokens and configuration are kept, or which
+// live service receives them. Matching by prefix covers a new variable automatically, and
+// tests/env-isolation-smoke.ts fails when the shipped code reads one that is neither matched here
+// nor listed there with a reason.
+const AMBIENT_VARIABLE = /^(?:PI_|LUNA_|PENTEST_|HERDR_|MEM0_|MEMORY_MCP_|XDG_[A-Z]+_HOME$)/;
+
+// Neither ambient kit configuration nor a real installation's state may reach a test. Every variable
+// above is cleared. An extension that finds no PI_CODING_AGENT_DIR falls back to the home directory,
+// so clearing is not enough: HOME (USERPROFILE on Windows, which is what os.homedir() reads there),
+// the agent directory and the memory vault are pointed at a scratch directory laid out like a real
+// home, and PI_OFFLINE=1 stops an update check. Tests call isolateKitEnv() before loading the
+// extension under test, then setEnv() only what that test needs; one that tests the online path, or
+// another reason for staying offline, unsets PI_OFFLINE itself and injects its fetch and git. The
+// returned closure puts back every variable changed here, absent ones included, and removes the
+// scratch directory; nested calls must be restored innermost first. Pinned by
+// tests/env-isolation-smoke.ts.
 export function isolateKitEnv(): () => void {
+  const root = fs.mkdtempSync(path.join(path.resolve(os.tmpdir()), "pi-kit-isolated-"));
+  if (isolatedHomes.size === 0) process.on("exit", () => { for (const dir of isolatedHomes) rmWorkspace(dir); });
+  isolatedHomes.add(root);
+  const home = path.join(root, "home");
+  fs.mkdirSync(home);
+  const redirected: Record<string, string> = {
+    HOME: home,
+    USERPROFILE: home,
+    PI_CODING_AGENT_DIR: path.join(home, ".pi", "agent"),
+    PI_KIT_VAULT: path.join(home, ".pi", "vault"),
+    PI_OFFLINE: "1",
+  };
   const saved = new Map<string, string | undefined>();
+  const change = (key: string, value: string | undefined): void => {
+    if (!saved.has(key)) saved.set(key, process.env[key]);
+    setEnv(key, value);
+  };
   for (const key of Object.keys(process.env)) {
-    if (key === "PI_CODING_AGENT_DIR" || key.startsWith("PI_KIT_") || key.startsWith("PI_SUBAGENT_") || key.startsWith("PI_SUBAGENTS_")) {
-      saved.set(key, process.env[key]);
-      Reflect.deleteProperty(process.env, key);
-    }
+    if (AMBIENT_VARIABLE.test(key) && key !== "PI_EVAL_CACHE_DIR") change(key, undefined);
   }
+  for (const [key, value] of Object.entries(redirected)) change(key, value);
   return () => {
-    for (const [key, value] of saved) process.env[key] = value;
+    for (const [key, value] of saved) setEnv(key, value);
+    rmWorkspace(root);
   };
 }
 

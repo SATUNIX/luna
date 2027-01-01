@@ -1,21 +1,31 @@
 #!/usr/bin/env node
 // Regression for kit env isolation. The autonomy runtime and a developer's shell export
-// PI_KIT_* / PI_CODING_AGENT_DIR, which change firewall decisions and state paths. Smoke tests
-// must clear them with isolateKitEnv() (packages/core/eval/harness.ts) before loading the
-// extension under test; eval fixtures must relocate their own state. This test proves both:
-//   1. isolateKitEnv() clears kit-owned variables and its closure restores them exactly, and
-//      installDelegation()'s cleanup restores the caller's environment (1c/1d);
+// PI_KIT_* / PI_CODING_AGENT_DIR, which change firewall decisions and state paths, and an extension
+// that finds no agent directory writes into the home directory. Smoke tests must call
+// isolateKitEnv() (packages/core/eval/harness.ts) before loading the extension under test; eval
+// fixtures must relocate their own state. This test proves both:
+//   1. isolateKitEnv() clears kit-owned variables and points the home, agent and vault directories
+//      at a scratch directory; its closure restores every variable exactly, absent ones included,
+//      and removes the scratch (nested calls too, 1e), and installDelegation()'s cleanup restores
+//      the caller's environment (1c/1d). Every environment variable the shipped code reads is
+//      cleared or redirected, or listed in KEPT below with the reason it is not (1f);
 //   2. the four smoke tests that inherited the ambient env pass under a polluted environment, and
 //      leave the whole pi-kit/ state subtree unchanged under an isolated fallback HOME;
 //   3. `npm run eval` leaves the whole pi-kit/ state subtree unchanged under the ambient
 //      PI_CODING_AGENT_DIR;
-//   4. tests/tool-firewall-smoke.ts leaves the whole pi-kit/ state subtree unchanged under an isolated HOME.
+//   4. tests/tool-firewall-smoke.ts leaves the whole pi-kit/ state subtree unchanged under an isolated HOME;
+//   5. profile:check (every shipped profile, and a user profile through --user) and
+//      tests/update-notice-smoke.ts write nothing at all under HOME when PI_CODING_AGENT_DIR is
+//      unset, nor anywhere else when every variable of 1f names a place of the operator's, and leave
+//      no scratch home behind.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { ROOT, isolateKitEnv, rmWorkspace, setEnv, tmpWorkspace } from "../packages/core/eval/harness.ts";
 import { installDelegation } from "../packages/core/eval/delegation.ts";
+import { listProfiles } from "../packages/core/lib/profiles.ts";
 
 // Recursively read a directory into a plain object of relativePath -> file contents, plus a
 // "<dir>" sentinel for every directory (including the root as "." when it exists). A missing
@@ -69,8 +79,72 @@ function snapshotDir(dir: string): Record<string, string> {
   return out;
 }
 
-// 1. Unit: isolateKitEnv clears kit-owned variables, and the closure restores exactly.
+/**
+ * Environment variables the shipped code names that isolateKitEnv() leaves alone, each with the reason.
+ * Anything that says where state, data, logs, tokens or configuration are kept does not belong here:
+ * it belongs in the harness's AMBIENT_VARIABLE pattern.
+ */
+const KEPT: Readonly<Record<string, string>> = {
+  PI_EVAL_CACHE_DIR: "the test run's own transpile cache, one per check-all worker",
+  TMPDIR: "where the scratch home itself is made",
+  PATH: "how a test finds node and git",
+  TERM: "terminal type", NO_COLOR: "terminal output", WT_SESSION: "terminal detection", KITTY_WINDOW_ID: "terminal detection",
+  CI: "says that this is a CI run", GITHUB_ACTIONS: "set by the CI runner", GITHUB_REF: "set by the CI runner", GITHUB_SHA: "set by the CI runner", GITHUB_STEP_SUMMARY: "set by the CI runner; only the coverage report writes there",
+  FUZZ_RUNS: "chooses the inputs of a fuzz test", FUZZ_SEED: "chooses the inputs of a fuzz test",
+  npm_config_registry: "npm's own setting: a registry to read", NPM_CONFIG_REGISTRY: "npm's own setting: a registry to read",
+  GIT_SSH_COMMAND: "git's own setting: a program",
+  LEAN_CTX_BIN: "a program", LMSTUDIO_BASE_URL: "a local inference endpoint; keeps nothing", DUAL_REVIEW_MODEL: "a model name",
+  NOTIFY_SOCKET: "read only to be removed from a child's environment",
+  AUTONOMY_ROOTLESS: "set for a run's container, never read on the host",
+  CHECK_ID: "read inside a run's check container", CHECK_SHA: "read inside a run's check container", CHECK_BRANCH: "read inside a run's check container",
+  CLAUDE_CONFIG_DIR: "a name the firewall looks for in a command; its value is never read", CODEX_HOME: "a name the firewall looks for in a command; its value is never read",
+  BISECT_LOG: "not a variable: a file in git's directory",
+};
+
+/**
+ * Every environment variable the shipped TypeScript names: a member of something called env (env.X,
+ * env["X"], or destructured from process.env), an extension manifest's `env` list, and any string that
+ * is a whole upper-case name ending in a word for a location, since a helper such as read("X_DIR")
+ * takes the name as an argument.
+ */
+function shippedVariables(): Set<string> {
+  const names = new Set<string>();
+  const variable = /^(?:[A-Z][A-Z0-9_]*|[a-z]+_[a-z_]+)$/;
+  const files = fs.globSync("packages/**/*.{ts,mts,js,mjs,json}", { cwd: ROOT }).filter((file) => !/(?:^|[\\/])(?:node_modules|tests|public)[\\/]/.test(file));
+  assert.ok(files.length > 200, `the shipped code is found (${files.length} files)`);
+  for (const file of files) {
+    const manifest = path.basename(file) === "extension.json";
+    if (file.endsWith(".json") && !manifest) continue;
+    const text = fs.readFileSync(path.join(ROOT, file), "utf8");
+    const found = manifest
+      ? [...(text.match(/"env":\s*\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1])
+      : [
+          ...[...text.matchAll(/\b\w*env(?:ironment)?\s*\??(?:\.\s*([A-Za-z_]\w*)|(?:\.\s*)?\[\s*["'`]([^"'`]+)["'`]\s*\])/gi)].map((m) => m[1] ?? m[2]),
+          ...[...text.matchAll(/\{([^{}]*)\}\s*=\s*process\.env\b/g)].flatMap((m) => (m[1] ?? "").split(",").map((part) => part.split(/[:=]/)[0]?.trim())),
+          ...[...text.matchAll(/(["'`])([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:CACHE|CONFIG|DATA|DATABASE|DB|DIR|DIRS|DIRECTORY|FILE|HOME|LEDGER|LOG|PATH|ROOT|SOCKET|STATE|STORE|TOKEN|VAULT|WORKSPACE))\1/g)].map((m) => m[2]),
+        ];
+    for (const name of found) if (name !== undefined && variable.test(name)) names.add(name);
+  }
+  return names;
+}
+
+/** True when `target` is strictly below the system temporary directory. */
+function insideTmp(target: string | undefined): boolean {
+  if (target === undefined || !path.isAbsolute(target)) return false;
+  const rel = path.relative(os.tmpdir(), target);
+  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
+// 1. Unit: isolateKitEnv clears kit-owned variables and redirects the directories, and the closure
+// restores exactly.
 {
+  const redirected = ["HOME", "USERPROFILE", "PI_CODING_AGENT_DIR", "PI_KIT_VAULT"] as const;
+  const restoreHome = setEnv("HOME", "sentinel-home");
+  const restoreProfile = setEnv("USERPROFILE", undefined);
+  const restoreVault = setEnv("PI_KIT_VAULT", "sentinel-vault");
+  const restoreOffline = setEnv("PI_OFFLINE", undefined);
+  const restoreXdg = setEnv("XDG_STATE_HOME", "sentinel-xdg-state");
+  const restoreAutonomy = setEnv("PI_AUTONOMY_HOME", "sentinel-autonomy");
   const restorePolicy = setEnv("PI_KIT_FIREWALL_POLICY", "sentinel-policy");
   const restoreAgentDir = setEnv("PI_CODING_AGENT_DIR", "sentinel-agent-dir");
   const restoreUpdate = setEnv("PI_KIT_UPDATE_CHECK", "sentinel-update");
@@ -79,11 +153,27 @@ function snapshotDir(dir: string): Record<string, string> {
   try {
     const restore = isolateKitEnv();
     assert.equal(process.env.PI_KIT_FIREWALL_POLICY, undefined, "PI_KIT_FIREWALL_POLICY must be cleared");
-    assert.equal(process.env.PI_CODING_AGENT_DIR, undefined, "PI_CODING_AGENT_DIR must be cleared");
+    const scratch = redirected.map((key) => process.env[key]);
+    redirected.forEach((key, i) => assert.ok(insideTmp(scratch[i]), `${key} must resolve inside os.tmpdir(), not ${String(scratch[i])}`));
+    assert.ok(insideTmp(os.homedir()), `os.homedir() must follow the redirect, not ${os.homedir()}`);
+    assert.equal(process.env.PI_CODING_AGENT_DIR, path.join(os.homedir(), ".pi", "agent"), "the agent directory is where an extension's own fallback finds it");
+    assert.equal(process.env.PI_KIT_VAULT, path.join(os.homedir(), ".pi", "vault"), "the vault is where an extension's own fallback finds it");
+    assert.equal(process.env.PI_OFFLINE, "1", "PI_OFFLINE must be 1, so no update check reaches the network");
+    assert.equal(process.env.XDG_STATE_HOME, undefined, "XDG_STATE_HOME must be cleared, or state escapes the scratch home");
+    assert.equal(process.env.PI_AUTONOMY_HOME, undefined, "PI_AUTONOMY_HOME must be cleared, or run state escapes the scratch home");
+    fs.mkdirSync(path.join(os.homedir(), ".pi", "agent"), { recursive: true });
+    const scratchHome = os.homedir();
     assert.equal(process.env.PI_KIT_UPDATE_CHECK, undefined, "PI_KIT_UPDATE_CHECK must be cleared");
     assert.equal(process.env.PI_SUBAGENT_CHILD, undefined, "PI_SUBAGENT_CHILD must be cleared (kit extensions skip in provider children)");
     assert.equal(process.env.PI_SUBAGENTS_WORKTREE_DIR, undefined, "PI_SUBAGENTS_* must be cleared");
     restore();
+    assert.ok(!fs.existsSync(path.dirname(scratchHome)), `the closure must remove the scratch directory (${path.dirname(scratchHome)})`);
+    assert.equal(process.env.HOME, "sentinel-home", "the closure must restore HOME exactly");
+    assert.equal(process.env.PI_KIT_VAULT, "sentinel-vault", "the closure must restore PI_KIT_VAULT exactly");
+    assert.equal(process.env.XDG_STATE_HOME, "sentinel-xdg-state", "the closure must restore XDG_STATE_HOME exactly");
+    assert.equal(process.env.PI_AUTONOMY_HOME, "sentinel-autonomy", "the closure must restore PI_AUTONOMY_HOME exactly");
+    assert.ok(!("USERPROFILE" in process.env), "a USERPROFILE that was absent must be absent again");
+    assert.ok(!("PI_OFFLINE" in process.env), "a PI_OFFLINE that was absent must be absent again");
     assert.equal(process.env.PI_KIT_FIREWALL_POLICY, "sentinel-policy", "the closure must restore PI_KIT_FIREWALL_POLICY exactly");
     assert.equal(process.env.PI_CODING_AGENT_DIR, "sentinel-agent-dir", "the closure must restore PI_CODING_AGENT_DIR exactly");
     assert.equal(process.env.PI_KIT_UPDATE_CHECK, "sentinel-update", "the closure must restore PI_KIT_UPDATE_CHECK exactly");
@@ -95,6 +185,68 @@ function snapshotDir(dir: string): Record<string, string> {
     restorePolicy();
     restoreSubagentChild();
     restoreSubagentRepo();
+    restoreAutonomy();
+    restoreXdg();
+    restoreOffline();
+    restoreVault();
+    restoreProfile();
+    restoreHome();
+  }
+}
+
+// 1e. Unit: nested calls (a test that isolates, then a helper that isolates again) each get a scratch
+// home, and unwinding them returns to the outer one and then to the caller's environment.
+{
+  const callerHome = process.env.HOME;
+  const outer = isolateKitEnv();
+  const outerHome = process.env.HOME;
+  const inner = isolateKitEnv();
+  assert.notEqual(process.env.HOME, outerHome, "a nested call gets its own scratch home");
+  inner();
+  assert.equal(process.env.HOME, outerHome, "the inner closure returns to the outer scratch home");
+  assert.ok(fs.existsSync(outerHome ?? ""), "the inner closure leaves the outer scratch in place");
+  outer();
+  assert.equal(process.env.HOME, callerHome, "the outer closure returns to the caller's home");
+}
+
+// 1f. Unit: the whole class, not the names above. Every variable the shipped code reads, and every XDG
+// base directory, is set to a sentinel; isolateKitEnv() leaves none of them in place, and its closure
+// puts all of them back. A new variable in the shipped code that the harness does not match fails here.
+const shipped = shippedVariables();
+const isolated = [...new Set([...shipped, "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"])].filter((name) => !Object.hasOwn(KEPT, name)).sort();
+{
+  for (const name of ["PI_CODING_AGENT_DIR", "PI_KIT_VAULT", "PENTEST_DATA_ROOT", "LUNA_AGENT_STATE_DIR", "LUNA_MAILBOX_DIR", "PI_AUTONOMY_HOME", "PI_REMOTE_STATE_DIR", "PI_CONSOLE_TOKEN_FILE"]) assert.ok(isolated.includes(name), `the search of the shipped code finds ${name}`);
+  assert.deepEqual(Object.keys(KEPT).filter((name) => !shipped.has(name)), [], "KEPT lists only variables the shipped code still names");
+  const sentinel = (name: string): string => `/sentinel/${name}`;
+  const restores = isolated.map((name) => setEnv(name, sentinel(name)));
+  const cache = setEnv("PI_EVAL_CACHE_DIR", sentinel("PI_EVAL_CACHE_DIR"));
+  try {
+    const restore = isolateKitEnv();
+    const survivors = isolated.filter((name) => process.env[name] === sentinel(name));
+    const present = isolated.filter((name) => process.env[name] !== undefined);
+    const keptCache = process.env.PI_EVAL_CACHE_DIR;
+    restore();
+    assert.deepEqual(survivors, [], "isolateKitEnv() must clear or redirect these: match them in AMBIENT_VARIABLE (packages/core/eval/harness.ts)");
+    assert.deepEqual(present, ["HOME", "PI_CODING_AGENT_DIR", "PI_KIT_VAULT", "PI_OFFLINE"], "everything that is not redirected is absent");
+    assert.equal(keptCache, sentinel("PI_EVAL_CACHE_DIR"), "a child of the test keeps its worker's own transpile cache");
+    assert.deepEqual(isolated.filter((name) => process.env[name] !== sentinel(name)), [], "the closure must restore every one of them exactly");
+  } finally {
+    cache();
+    for (const restore of restores) restore();
+  }
+}
+
+// 1g. Unit: a relative TMPDIR still gives an absolute scratch home, so a test that changes directory
+// keeps writing there and the closure still removes it.
+{
+  const relative = setEnv("TMPDIR", path.relative(process.cwd(), os.tmpdir()));
+  try {
+    const restore = isolateKitEnv();
+    const home = process.env.HOME ?? "";
+    restore();
+    assert.ok(path.isAbsolute(home), `HOME must be absolute under a relative TMPDIR, not ${home}`);
+  } finally {
+    relative();
   }
 }
 
@@ -371,6 +523,44 @@ try {
     homeBefore,
     `tool-firewall-smoke.ts must not change the pi-kit/ state dir under HOME (${homePiKitDir})`,
   );
+
+  // 5. The home directory stays empty. Both of these used to fall back to it: profile:check loads
+  // every extension of a profile and fires session_start, and update-notice-smoke's background check
+  // could outlive the environment it started in. A scratch TMPDIR shows that the isolated homes are
+  // removed too, although profile:check never restores.
+  const sentinel = tmpWorkspace("pi-kit-env-isolation-sentinel-");
+  const movedHome = tmpWorkspace("pi-kit-env-isolation-moved-");
+  const scratchTmp = tmpWorkspace("pi-kit-env-isolation-tmp-");
+  fallbackHomes.push(sentinel, movedHome, scratchTmp);
+  const bareEnv: NodeJS.ProcessEnv = { ...process.env, HOME: sentinel, USERPROFILE: sentinel, TMPDIR: scratchTmp, TEMP: scratchTmp, TMP: scratchTmp };
+  for (const key of Object.keys(bareEnv)) if ((isolated.includes(key) || /^(?:PI_|LUNA_|XDG_.*_HOME$)/.test(key)) && key !== "HOME" && key !== "PI_EVAL_CACHE_DIR") Reflect.deleteProperty(bareEnv, key);
+  // The operator who has moved everything: each variable names a place of its own under a second
+  // sentinel. HERDR_ENV is a switch: only "1" makes the terminal integration report. The two environments of a row run side by side, so this one has a transpile cache of its own,
+  // under node_modules, where a compiled module still resolves the repository's imports.
+  const movedCache = path.join(ROOT, "node_modules", ".cache", `pi-kit-env-isolation-${process.pid}`);
+  fallbackHomes.push(movedCache);
+  const movedEnv: NodeJS.ProcessEnv = { ...bareEnv, ...Object.fromEntries(isolated.map((name) => [name, path.join(movedHome, "moved", name)])), HOME: movedHome, USERPROFILE: movedHome, HERDR_ENV: "1", PI_EVAL_CACHE_DIR: movedCache };
+  // A user profile is read only from a directory and parent its owner alone can write, which the system's /tmp is not.
+  const userProfile = path.join(scratchTmp, "mine", "profiles", "mine.json");
+  fs.mkdirSync(path.dirname(userProfile), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(userProfile, JSON.stringify({ name: "mine", extends: "balanced" }), { mode: 0o600 });
+  const profiles = listProfiles();
+  assert.ok(profiles.length > 0, "at least one shipped profile");
+  for (const args of [...profiles.map((name) => ["packages/core/profile-check.ts", "--profile", name]), ["packages/core/profile-check.ts", "--user", userProfile], ["tests/update-notice-smoke.ts"]]) {
+    const runs = await Promise.all(([["HOME", bareEnv, sentinel], ["a place the environment names", movedEnv, movedHome]] as const).map(async ([where, env, dir]) => {
+      const child = spawn(process.execPath, args, { cwd: ROOT, env, timeout: 180000 });
+      let output = "";
+      for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (chunk: string) => { output += chunk; });
+      const status = await new Promise((resolve) => child.on("close", resolve));
+      return { where, dir, status, output };
+    }));
+    for (const { where, dir, status, output } of runs) {
+      assert.deepEqual(snapshotDir(dir), { ".": "<dir>" }, `${args.join(" ")} must write nothing under ${where} (${dir})`);
+      assert.equal(status, 0, `${args.join(" ")} must pass: status=${String(status)}\n${output}`);
+    }
+    assert.deepEqual(fs.readdirSync(scratchTmp).filter((name) => name.startsWith("pi-kit-isolated-")), [], `${args.join(" ")} must remove its isolated home`);
+  }
+  console.log("[env-isolation-smoke] nothing written under HOME or a moved directory by profile:check or update-notice-smoke");
 
   console.log("[env-isolation-smoke] OK");
 } finally {

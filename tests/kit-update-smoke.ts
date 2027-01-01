@@ -1212,26 +1212,38 @@ const tests: Record<string, () => void | Promise<void>> = {
     }
   },
 
-  "session start does nothing without a UI or when disabled": async () => {
+  "session start does nothing without a UI, offline or when disabled": async () => {
     const w = makeWorld();
-    const restore = setEnv("PI_KIT_UPDATE_CHECK", "0");
+    const result = path.join(w.agent, "pi-kit", "update-check.json");
+    let fetched = 0;
+    const realFetch = globalThis.fetch;
+    const unreachable: KitUpdate.FetchLike = async () => { fetched++; return { ok: false, json: async () => ({}) }; };
+    globalThis.fetch = unreachable as typeof fetch;
+    // Each row leaves exactly one reason to stay quiet, so no gate can hide behind another
+    // (isolateKitEnv() sets PI_OFFLINE=1). The last row leaves none: the same call then does check.
+    const rows: Array<[label: string, hasUI: boolean, env: Record<string, string>, checks: boolean]> = [
+      ["PI_KIT_UPDATE_CHECK=0", true, { PI_KIT_UPDATE_CHECK: "0" }, false],
+      ["no UI", false, {}, false],
+      ["PI_OFFLINE=1", true, { PI_OFFLINE: "1" }, false],
+      ["no reason to stay quiet", true, {}, true],
+    ];
     try {
-      const pi = fakePi();
-      kitUpdate(pi.api);
-      let fetched = 0;
-      const realFetch = globalThis.fetch;
-      const unreachable: KitUpdate.FetchLike = async () => { fetched++; return { ok: false, json: async () => ({}) }; };
-      globalThis.fetch = unreachable as typeof fetch;
-      try {
-        await pi.handlers.get("session_start")({}, { hasUI: true, cwd: w.cwd, ui: { notify() {}, setStatus() {} } });
-        restore();
-        await pi.handlers.get("session_start")({}, { hasUI: false, cwd: w.cwd, ui: { notify() {}, setStatus() {} } });
-      } finally {
-        globalThis.fetch = realFetch;
+      for (const [label, hasUI, env, checks] of rows) {
+        const restores = ["PI_KIT_UPDATE_CHECK", "PI_OFFLINE"].map((name) => setEnv(name, env[name]));
+        try {
+          const pi = fakePi();
+          kitUpdate(pi.api);
+          await pi.handlers.get("session_start")({}, { hasUI, cwd: w.cwd, ui: { notify() {}, setStatus() {} } });
+          assert.equal(fetched > 0, checks, `${label}: ${checks ? "the background check must run" : "no lookup may start"}`);
+          // The background check must end before the environment it reads is put back.
+          for (let i = 0; checks && i < 500 && !fs.existsSync(result); i++) await new Promise((resolve) => setTimeout(resolve, 10));
+          assert.equal(fs.existsSync(result), checks, `${label}: ${checks ? "the check must record its result" : "nothing may be recorded"}`);
+        } finally {
+          for (const restore of restores) restore();
+        }
       }
-      assert.equal(fetched, 0);
     } finally {
-      restore();
+      globalThis.fetch = realFetch;
       w.cleanup();
     }
   },

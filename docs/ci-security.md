@@ -41,6 +41,26 @@ the command and the `integration/**` pull request filters). `npm run coverage` r
 above 1: the concurrent checks transpile into per-run caches that `check:all` removes, so coverage
 could not attribute those modules.
 
+The `verify` job runs its shard with `HOME` at an empty directory and the XDG base directories at
+their defaults below it (the runner image points `XDG_CONFIG_HOME` into its own home), and its last
+step fails the job if any check created or removed anything there. Between them the four shards show
+that the whole suite leaves the home directory alone. That matters outside CI: an extension that
+finds no `PI_CODING_AGENT_DIR` keeps its state in `~/.pi`, which on a developer's machine is a real
+pi installation. The step also runs after a failed suite, which fails the job by itself, so that a
+leak is reported together with the failure. Only two things are moved out of that directory by name,
+because a tool rather than a check owns them: npm's cache and the Docker client's configuration.
+`tests/workflow-policy-smoke.ts` keeps the step wired and runs its script against an untouched, a
+written, a back-dated, a written-then-cleaned and a missing directory. Not covered: a write outside
+the home directory, a check that skips on the runner, and the `pi-compat`, `coverage` and Windows
+jobs, which use the runner's own home.
+
+`isolateKitEnv()` in `packages/core/eval/harness.ts` gives a test a scratch home, agent directory
+and vault with update checks off, and clears every other variable of an installation, by prefix:
+`PI_`, `LUNA_`, `PENTEST_`, `HERDR_`, `MEM0_`, `MEMORY_MCP_` and the `XDG_*_HOME` base directories.
+`tests/env-isolation-smoke.ts` pins it and `profile:check`, which uses it: the test collects the
+environment variables that the shipped TypeScript reads, and one that the harness neither clears nor
+redirects fails it unless it is listed there with a reason.
+
 `check:all --for-changed=<a,b>` maps the named changed paths to the checks they imply, through the
 data table in `packages/core/lib/check-map.ts` plus the checks whose `package.json` script directly
 runs a changed file (`lib/wiring.ts` `scriptTargets`): a changed test file, or either side of a

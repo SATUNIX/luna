@@ -173,6 +173,55 @@ A counterexample is triaged like any other finding ([Vulnerability management](v
 and the fix adds it as a fixed case to the matching example-based suite, as
 `tests/firewall-shell-smoke.ts` did for the classifier crash on an ANSI-C escape with no hex digits.
 
+## Classifier tier ratchet
+
+`tests/firewall-tier-ratchet-smoke.ts` (`npm run smoke:firewall-tier-ratchet`, also in
+`npm run test:security`) answers one question about a change to the tool firewall's classifier: is
+anything rated lower than its baseline says? It classifies every input held in
+`tests/fixtures/firewall-tier-baseline.json` and fails, naming the input, when its tier is lower than
+the one recorded there, in manual or in auto mode. A higher tier is allowed and counted.
+
+The inputs are every command and tool call that `tests/firewall-shell-smoke.ts` and
+`tests/firewall-must-block-corpus-smoke.ts` give the classifier; 2,000 generated with
+`packages/core/eval/fuzz.ts` from a fixed seed; and a fixed list in the test (`COVER`) with at least one
+input above the lowest tier for every command handler that can give one, every program the shell parser looks
+through, the nesting limits and the classes of path and credential, so that losing one of them lowers
+something. An input at the lowest tier in both modes cannot be rated lower, so the baseline leaves it out
+and the test only counts it. The baseline carries the inputs themselves, so removing a corpus row or
+changing the generator does not shrink what is compared. The test runs the two suites with a recorder
+(`tests/firewall-input-recorder.ts`) to see what they hold today, and prints every count that matters to a
+reader: inputs above the lowest tier that no baseline holds, which are not compared, and baseline inputs no
+longer in a corpus, which still are.
+
+Ratings are taken in one fixed setting (workspace, home, known hosts, no environment, an empty file
+system), so they do not depend on the machine, the account or `TMPDIR`.
+
+**A raised rating is not held until a later baseline carries it.** Until then the input is held at the
+rating recorded before, so a change that takes the raise back passes; the test prints how many ratings are
+in that state. To hold them, and to cover inputs added since, write a further file and append it, with its
+digest and commit, to `BASELINES` in the test:
+
+```sh
+npm run smoke:firewall-tier-ratchet -- --write=tests/fixtures/firewall-tier-baseline-2.json
+```
+
+The new file holds the inputs no baseline has and those now rated higher than any baseline says, and it is
+not written while anything is rated lower. An input in several files is held to the highest tier recorded
+for it in each mode, whatever the order, so a further file can raise what is held and never lower it.
+
+**A baseline file is never edited or removed.** The test pins its SHA-256, so a changed row also needs a
+changed digest in the test; a diff that touches either is a loosening of the firewall and is reviewed as one
+(`tests/` is owned in `.github/CODEOWNERS`).
+
+Not covered:
+
+- The tier only: a change of finding code, reason or approval family, or of any other fact an assessment
+  carries for later decisions, is not looked at.
+- The classifier only: not the decision the gate takes from the tier, approvals, the judge, the
+  trajectory across calls, unattended mode or the other guards.
+- Loosenings no input shows: a program no input names, or a rating that depends on something the fixed
+  setting leaves out.
+
 ## Checks
 
 | Area | Tool | Blocks on | Config |

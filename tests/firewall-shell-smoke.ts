@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { loadModule, isolateKitEnv, setEnv } from "../packages/core/eval/harness.ts";
 import type * as Classify from "../packages/extensions/src/tool-firewall/classify.ts";
 import type * as Shell from "../packages/core/shared/shell.ts";
+import { assertCpuWithin } from "./timing.ts";
 
 const restoreIsolation = isolateKitEnv();
 // The rows are strings about a fixture operator (`env.home` below) who has not moved the agent directory,
@@ -804,13 +805,11 @@ console.log(`  OK: ${rows.length - 1} commands classified as expected (manual/au
   for (const cmd of ["mytool \"pi-autonomy status\rpi-autonomy promote\"", "mytool \"pi-autonomy status\vpi-autonomy promote\"", "mytool \"pi-autonomy status pi-autonomy promote\"",
     "mytool \"pi-autonomy\rpromote\"", "mytool \"pi-autonomy\u0085promote\"", "mytool \"pi-autonomy\x1cpromote\"", "mytool --exec=\"pi-autonomy\x1fpromote\""]) expect(cmd, "high", "autonomy_control", "a word split two ways");
   // A long run of operators stuck to a token is trimmed in linear time (CodeQL js/redos on the regex it replaced):
-  // the word still reads as a control launch, and classifying it stays fast.
-  {
-    const started = Date.now();
+  // the word still reads as a control launch, and classifying it stays fast (CPU time: see ./timing.ts).
+  assertCpuWithin("classifying a long && chain", 5000, () => {
     expect(`mytool --exec="pi-autonomy promote${"&&".repeat(20000)}!"`, "high", "autonomy_control", "a long && chain");
     expect(`mytool "pi-autonomy status${"&&".repeat(20000)}"`, "medium", null, "a long && chain after a read verb");
-    assert.ok(Date.now() - started < 5000, `a long && chain took ${Date.now() - started} ms`);
-  }
+  }, 1);
   // The other side: a system program by a path that stays in its directory, PATH made only of system directories
   // and the inherited $PATH, and a sourced file with no operands keep their rating.
   for (const cmd of ["/usr/bin/grep pi-autonomy README.md", "/usr/bin/../bin/grep pi-autonomy README.md", "PATH=/usr/bin:/bin grep pi-autonomy README.md", "PATH=/usr/bin:$PATH grep pi-autonomy README.md",
